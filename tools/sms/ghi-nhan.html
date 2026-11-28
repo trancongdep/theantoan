@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ghi Nhận Nhanh Hiện Trường — Đội QLLĐ 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container" id="viewQuick">
+    <section class="kpi-grid">
+      <div class="kpi-card"><div><div class="kpi-label">Tổng phiếu ghi nhận</div><div class="kpi-val" id="kpiTotal">0</div></div><div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📋</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Mới tiếp nhận</div><div class="kpi-val" id="kpiNew">0</div></div><div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⚡</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Ưu tiên Khẩn cấp / Cao</div><div class="kpi-val" id="kpiUrgent">0</div></div><div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">🚨</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Tổng hình ảnh</div><div class="kpi-val" id="kpiImages">0</div></div><div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">📷</div></div>
+    </section>
+
+    <section class="main-grid quick-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✍️ Gửi thông tin &amp; hình ảnh hiện trường</div>
+        </div>
+        <div class="card-body">
+          <form id="intakeForm" novalidate>
+            <div class="form-grid">
+              <div class="field"><label for="nguoiGui">Người gửi <span class="req">*</span></label><input id="nguoiGui" type="text" required /></div>
+              <div class="field"><label for="donVi">Chức vụ / Nhóm</label><input id="donVi" type="text" /></div>
+              <div class="field full" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:9px;">
+                <label style="margin-bottom:6px;color:#0c4a6e;">Chọn nhanh Tuyến &amp; Vị trí trụ (tự điền vị trí)</label>
+                <div class="form-grid">
+                  <select id="qRoutePick"><option value="">-- Chọn tuyến --</option></select>
+                  <select id="qPolePick"><option value="">-- Chọn vị trí trụ --</option></select>
+                </div>
+              </div>
+              <div class="field full"><label for="tieuDe">Tiêu đề báo cáo / ghi nhận <span class="req">*</span></label><input id="tieuDe" type="text" placeholder="VD: Phát hiện cây xanh vi phạm hành lang..." required /></div>
+              <div class="field full">
+                <label for="phanLoai">Phân loại thông tin</label>
+                <select id="phanLoai">
+                  <option value="Kiểm tra định kỳ">Kiểm tra định kỳ</option>
+                  <option value="Phát hiện tồn tại">Phát hiện tồn tại</option>
+                  <option value="Sự cố khẩn cấp">Sự cố khẩn cấp</option>
+                  <option value="Khảo sát hiện trường">Khảo sát hiện trường</option>
+                  <option value="Báo cáo tiến độ">Báo cáo tiến độ</option>
+                  <option value="Ghi nhận khác">Ghi nhận khác</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Mức độ ưu tiên</label>
+                <div class="priority-row" id="priorityRow">
+                  <button type="button" class="prio-btn" data-val="Thấp">Thấp</button>
+                  <button type="button" class="prio-btn active" data-val="Bình thường">Bình thường</button>
+                  <button type="button" class="prio-btn" data-val="Cao">Cao</button>
+                  <button type="button" class="prio-btn" data-val="Khẩn cấp">Khẩn cấp</button>
+                </div>
+              </div>
+              <div class="field full"><label for="viTri">Vị trí / Địa điểm</label><input id="viTri" type="text" placeholder="Tự điền khi chọn Tuyến/Trụ hoặc nhập tay..." /></div>
+              <div class="field full">
+                <label for="gps"><span>Tọa độ GPS</span><a id="gpsMapLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:11.5px;color:var(--primary);">Xem bản đồ ↗</a></label>
+                <div class="gps-row"><input id="gps" type="text" placeholder="10.823100, 106.629700" /><button type="button" class="btn btn-outline btn-sm" id="btnGetGps">📍 Lấy GPS</button></div>
+              </div>
+              <div class="field full"><label for="noiDung"><span>Nội dung chi tiết <span class="req">*</span></span><span id="charCount" style="font-size:11px;color:var(--text-muted);font-weight:500;">0 ký tự</span></label><textarea id="noiDung" placeholder="Mô tả chi tiết tình trạng hiện trường..." required></textarea></div>
+            </div>
+
+            <div class="field">
+              <label><span>Hình ảnh hiện trường (Tối đa 10 ảnh)</span><span id="imgCountLabel" style="color:var(--primary);">0 ảnh</span></label>
+              <div class="dropzone" id="dropzone">
+                <div style="font-size:12.5px;font-weight:700;">📷 Kéo thả hoặc chọn hình ảnh hiện trường</div>
+                <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnPickFiles">🖼️ Chọn nhiều ảnh</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCaptureCamera">📸 Chụp camera</button>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" multiple hidden />
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+              </div>
+              <label class="checkbox-row"><input type="checkbox" id="watermarkToggle" checked /><span>Tự động đóng dấu ngày giờ + tọa độ GPS lên ảnh</span></label>
+              <div class="preview-grid" id="previewGrid"></div>
+            </div>
+
+            <div class="progress-box" id="progressBox"><div class="progress-text" id="progressText">Đang gửi...</div><div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div></div>
+            <button type="submit" class="btn btn-primary btn-submit" id="btnSubmit">🚀 Gửi thông tin hiện trường</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📡 Danh sách tiếp nhận hiện trường</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">📥 Xuất CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSyncSheet">🔄 Đồng bộ</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><input type="search" id="searchInput" placeholder="🔍 Tìm mã phiếu, tiêu đề, người gửi, vị trí..." /></div>
+          <div class="filter-pills" id="statusFilters">
+            <button type="button" class="filter-pill active" data-status="ALL">Tất cả</button>
+            <button type="button" class="filter-pill" data-status="Mới tiếp nhận">Mới</button>
+            <button type="button" class="filter-pill" data-status="Đang xử lý">Đang xử lý</button>
+            <button type="button" class="filter-pill" data-status="Đã hoàn thành">Hoàn thành</button>
+          </div>
+        </div>
+        <div class="feed-list" id="feedList"><div class="empty-state">Đang tải dữ liệu...</div></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { initAppShell, escapeHtml } from './app-shell.js';
+    import { KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
+
+    const app = initAppShell('quick', ({ profile }) => {
+      if (profile) {
+        document.getElementById('nguoiGui').value = profile.name;
+        document.getElementById('donVi').value = `${profile.chucVu} (${profile.nhom})`;
+      }
+    });
+    const { db, config, showToast, openLightbox, compressImageFile, getCurrentGps, requireAuthorizedUser } = app;
+
+    const qRoutePick = document.getElementById('qRoutePick');
+    const qPolePick = document.getElementById('qPolePick');
+    qRoutePick.innerHTML = `<option value="">-- Chọn tuyến --</option>` + KTDK_ROUTES.map((r) => `<option value="${escapeHtml(r.id)}">[${escapeHtml(r.sheet)}] ${escapeHtml(r.lineMain.substring(0, 55))}</option>`).join('');
+    qRoutePick.addEventListener('change', () => {
+      const rid = qRoutePick.value, rt = KTDK_ROUTES.find((r) => r.id === rid), poles = KTDK_POLES_BY_ROUTE[rid] || [];
+      qPolePick.innerHTML = `<option value="">-- Chọn trụ (${poles.length}) --</option>` + poles.map((p) => `<option value="${escapeHtml(p[0])}">${escapeHtml(p[0])} (${escapeHtml(p[2])})</option>`).join('');
+      if (rt) document.getElementById('viTri').value = `[${rt.sheet}] ${rt.lineMain}`;
+    });
+    qPolePick.addEventListener('change', () => {
+      const rt = KTDK_ROUTES.find((r) => r.id === qRoutePick.value);
+      if (rt && qPolePick.value) document.getElementById('viTri').value = `Trụ ${qPolePick.value} — [${rt.sheet}] ${rt.lineMain}`;
+    });
+
+    let selectedPriority = 'Bình thường', selectedStatusFilter = 'ALL', pendingImages = [], allRecords = [];
+    const qEl = {
+      nguoiGui: document.getElementById('nguoiGui'), donVi: document.getElementById('donVi'), tieuDe: document.getElementById('tieuDe'),
+      phanLoai: document.getElementById('phanLoai'), viTri: document.getElementById('viTri'), gps: document.getElementById('gps'),
+      gpsMapLink: document.getElementById('gpsMapLink'), noiDung: document.getElementById('noiDung'), charCount: document.getElementById('charCount'),
+      imgCountLabel: document.getElementById('imgCountLabel'), previewGrid: document.getElementById('previewGrid'), wmToggle: document.getElementById('watermarkToggle'),
+      progressBox: document.getElementById('progressBox'), progressText: document.getElementById('progressText'), progressFill: document.getElementById('progressFill'),
+      btnSubmit: document.getElementById('btnSubmit'), feedList: document.getElementById('feedList'), searchInput: document.getElementById('searchInput')
+    };
+
+    onValue(ref(db, config.FB_QUICK_PATH), (snap) => {
+      allRecords = Object.values(snap.val() || {}).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      document.getElementById('kpiTotal').textContent = allRecords.length;
+      document.getElementById('kpiNew').textContent = allRecords.filter((r) => (r.trangThai || 'Mới tiếp nhận') === 'Mới tiếp nhận').length;
+      document.getElementById('kpiUrgent').textContent = allRecords.filter((r) => r.mucDoUuTien === 'Khẩn cấp' || r.mucDoUuTien === 'Cao').length;
+      document.getElementById('kpiImages').textContent = allRecords.reduce((s, r) => s + (Number(r.imageCount) || (r.images ? r.images.length : 0)), 0);
+      renderFeed();
+    });
+
+    function renderFeed() {
+      const q = qEl.searchInput.value.trim().toLowerCase();
+      const flt = allRecords.filter((r) => {
+        if (selectedStatusFilter !== 'ALL' && (r.trangThai || 'Mới tiếp nhận') !== selectedStatusFilter) return false;
+        return !q || `${r.recordId} ${r.tieuDe} ${r.nguoiGui} ${r.donVi} ${r.viTri} ${r.noiDung}`.toLowerCase().includes(q);
+      });
+      qEl.feedList.innerHTML = flt.length ? '' : `<div class="empty-state">Chưa có phiếu phù hợp.</div>`;
+      flt.forEach((rec) => {
+        const card = document.createElement('article'); card.className = 'record-card';
+        const st = rec.trangThai || 'Mới tiếp nhận';
+        const stCls = st === 'Đã hoàn thành' ? 'b-green' : (st === 'Đang xử lý' ? 'b-blue' : 'b-amber');
+        const imgs = Array.isArray(rec.images) ? rec.images : [];
+        card.innerHTML = `
+          <div class="record-top"><span class="rec-id">${escapeHtml(rec.recordId)}</span><div class="badges"><span class="badge b-cat">${escapeHtml(rec.phanLoai || 'Ghi nhận')}</span><span class="badge b-prio-${escapeHtml(rec.mucDoUuTien || 'Bình thường')}">${escapeHtml(rec.mucDoUuTien || 'Bình thường')}</span><span class="badge ${stCls}">${escapeHtml(st)}</span></div></div>
+          <div class="rec-title">${escapeHtml(rec.tieuDe)}</div>
+          <div class="rec-meta"><span>👤 <b>${escapeHtml(rec.nguoiGui)}</b>${rec.donVi ? ' • ' + escapeHtml(rec.donVi) : ''}</span><span>🕒 ${escapeHtml(rec.timestamp)}</span>${rec.viTri ? `<span>📍 ${escapeHtml(rec.viTri)}</span>` : ''}</div>
+          <div class="rec-body">${escapeHtml(rec.noiDung)}</div>
+          ${imgs.length ? `<div class="rec-thumbs">${imgs.map((im, i) => `<div class="rec-thumb" data-p="${escapeHtml(im.previewUrl || im.url)}" data-d="${escapeHtml(im.url)}" data-c="${escapeHtml(rec.recordId + ' #' + (i + 1))}"><img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" loading="lazy" /></div>`).join('')}</div>` : ''}
+          <div class="rec-footer">
+            <div>${rec.folderUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rec.folderUrl)}" target="_blank">📁 Ảnh (${imgs.length})</a>` : ''}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select class="q-st" style="width:auto;padding:5px 8px;font-size:12px;"><option ${st === 'Mới tiếp nhận' ? 'selected' : ''}>Mới tiếp nhận</option><option ${st === 'Đang xử lý' ? 'selected' : ''}>Đang xử lý</option><option ${st === 'Đã hoàn thành' ? 'selected' : ''}>Đã hoàn thành</option></select>
+              <input type="text" class="q-note" value="${escapeHtml(rec.ghiChuXuLy || '')}" placeholder="Ghi chú..." style="width:165px;padding:5px 8px;font-size:12px;" />
+              <button type="button" class="btn btn-outline btn-sm q-save">💾 Lưu</button>
+            </div>
+          </div>`;
+        card.querySelectorAll('.rec-thumb').forEach((th) => th.addEventListener('click', () => openLightbox(th.dataset.p, th.dataset.d, th.dataset.c)));
+        card.querySelector('.q-save').addEventListener('click', async (ev) => {
+          const actor = requireAuthorizedUser('cập nhật trạng thái'); if (!actor) return;
+          const b = ev.currentTarget; b.disabled = true; b.textContent = '⏳';
+          const newStatus = card.querySelector('.q-st').value, newNote = card.querySelector('.q-note').value.trim();
+          try {
+            await update(ref(db, `${config.FB_QUICK_PATH}/${rec.recordId}`), { trangThai: newStatus, ghiChuXuLy: newNote });
+            const r = await fetch(config.GAS_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateStatus', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, recordId: rec.recordId, status: newStatus, note: newNote }) });
+            const d = await r.json(); if (!d.ok) throw new Error(d.error);
+            showToast(`Đã cập nhật ${escapeHtml(rec.recordId)} → ${escapeHtml(newStatus)}`, 'success');
+          } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
+          finally { b.disabled = false; b.textContent = '💾 Lưu'; }
+        });
+        qEl.feedList.appendChild(card);
+      });
+    }
+
+    document.getElementById('priorityRow').addEventListener('click', (e) => { const b = e.target.closest('.prio-btn'); if (!b) return; document.querySelectorAll('#priorityRow .prio-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active'); selectedPriority = b.dataset.val; });
+    qEl.noiDung.addEventListener('input', () => { qEl.charCount.textContent = `${qEl.noiDung.value.length} ký tự`; });
+    document.getElementById('btnGetGps').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
+      try { const c = await getCurrentGps(); qEl.gps.value = c; qEl.gpsMapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(c)}`; qEl.gpsMapLink.style.display = 'inline'; showToast(`GPS: ${c}`, 'success'); }
+      catch (err) { showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error'); }
+      finally { b.disabled = false; b.textContent = '📍 Lấy GPS'; }
+    });
+    async function handleFiles(fl) {
+      for (const f of Array.from(fl || []).filter((x) => x.type.startsWith('image/')).slice(0, config.MAX_IMAGES - pendingImages.length)) {
+        pendingImages.push(await compressImageFile(f, { watermark: qEl.wmToggle.checked, gps: qEl.gps.value.trim(), label: qEl.viTri.value.trim() }));
+      }
+      qEl.imgCountLabel.textContent = `${pendingImages.length} ảnh`; qEl.previewGrid.innerHTML = '';
+      pendingImages.forEach((im) => {
+        const d = document.createElement('div'); d.className = 'preview-item';
+        d.innerHTML = `<img src="${im.base64}" /><div class="preview-meta">${im.sizeKB}KB</div><button type="button" class="preview-del">×</button>`;
+        d.querySelector('.preview-del').addEventListener('click', () => { pendingImages = pendingImages.filter((x) => x.id !== im.id); handleFiles([]); });
+        qEl.previewGrid.appendChild(d);
+      });
+    }
+    document.getElementById('btnPickFiles').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('fileInput').click(); });
+    document.getElementById('btnCaptureCamera').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('cameraInput').click(); });
+    document.getElementById('dropzone').addEventListener('click', () => document.getElementById('fileInput').click());
+    document.getElementById('fileInput').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('cameraInput').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+
+    document.getElementById('intakeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const actor = requireAuthorizedUser('gửi thông tin hiện trường'); if (!actor) return;
+      const nguoiGui = qEl.nguoiGui.value.trim(), donVi = qEl.donVi.value.trim(), tieuDe = qEl.tieuDe.value.trim(), noiDung = qEl.noiDung.value.trim();
+      if (!nguoiGui || !tieuDe || !noiDung) { showToast('Nhập đủ Người gửi, Tiêu đề và Nội dung.', 'error'); return; }
+      qEl.btnSubmit.disabled = true; qEl.progressBox.classList.add('show'); qEl.progressText.textContent = 'Đang gửi dữ liệu & ảnh...'; qEl.progressFill.style.width = '60%';
+      try {
+        const res = await fetch(config.GAS_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, nguoiGui, donVi, tieuDe, phanLoai: qEl.phanLoai.value, mucDoUuTien: selectedPriority, viTri: qEl.viTri.value.trim(), gps: qEl.gps.value.trim(), noiDung, images: pendingImages.map((i) => ({ name: i.name, mimeType: i.mimeType, base64: i.base64 })) }) });
+        const r = await res.json(); if (!r.ok) throw new Error(r.error);
+        await set(ref(db, `${config.FB_QUICK_PATH}/${r.recordId}`), { recordId: r.recordId, timestamp: r.timestamp, createdAtMs: Date.now(), nguoiGui, donVi, tieuDe, phanLoai: qEl.phanLoai.value, mucDoUuTien: selectedPriority, viTri: qEl.viTri.value.trim(), gps: qEl.gps.value.trim(), noiDung, imageCount: r.imageCount || 0, folderUrl: r.folderUrl || '', images: r.images || [], trangThai: 'Mới tiếp nhận', ghiChuXuLy: '' });
+        showToast(`Đã gửi phiếu <b>${escapeHtml(r.recordId)}</b>!`, 'success');
+        qEl.tieuDe.value = ''; qEl.noiDung.value = ''; pendingImages = []; handleFiles([]);
+      } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
+      finally { qEl.btnSubmit.disabled = false; qEl.progressBox.classList.remove('show'); }
+    });
+    qEl.searchInput.addEventListener('input', renderFeed);
+    document.getElementById('statusFilters').addEventListener('click', (e) => { const b = e.target.closest('.filter-pill'); if (!b) return; document.querySelectorAll('#statusFilters .filter-pill').forEach((x) => x.classList.remove('active')); b.classList.add('active'); selectedStatusFilter = b.dataset.status; renderFeed(); });
+    document.getElementById('btnSyncSheet').addEventListener('click', async () => {
+      const actor = requireAuthorizedUser('đồng bộ dữ liệu'); if (!actor) return;
+      const res = await fetch(`${config.GAS_WEBAPP_URL}?action=list&limit=100`); const data = await res.json();
+      if (data.ok) { for (const r of (data.records || [])) if (r.recordId) await update(ref(db, `${config.FB_QUICK_PATH}/${r.recordId}`), r); showToast(`Đã đồng bộ ${data.records?.length || 0} phiếu!`, 'success'); }
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!allRecords.length) return;
+      const hdr = ['Ma_Phieu','Thoi_Gian','Nguoi_Gui','Don_Vi','Tieu_De','Phan_Loai','Uu_Tien','Vi_Tri','GPS','Noi_Dung','So_Anh','Link_Anh','Trang_Thai','Ghi_Chu'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [hdr.join(','), ...allRecords.map((r) => [r.recordId,r.timestamp,r.nguoiGui,r.donVi,r.tieuDe,r.phanLoai,r.mucDoUuTien,r.viTri,r.gps,r.noiDung,r.imageCount||0,r.folderUrl||'',r.trangThai||'',r.ghiChuXuLy||''].map(esc).join(','))].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `GhiNhan_HienTruong_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    });
+  </script>
+</body>
+</html>

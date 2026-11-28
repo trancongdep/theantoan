@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đo Điện Trở Tiếp Đất (Mẫu 11) — Đội QLLĐ 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <main class="container" id="specRoot"></main>
+  <script type="module">
+    import { initAppShell } from './app-shell.js';
+    import { initSpecializedWorkspace } from './specialized-reports.js';
+
+    let specCtrl = null;
+    const app = initAppShell('dien_tro', ({ profile }) => {
+      if (specCtrl && profile) specCtrl.switchType('dien_tro');
+    });
+    specCtrl = initSpecializedWorkspace({ container: document.getElementById('specRoot'), ...app });
+    specCtrl.switchType('dien_tro');
+  </script>
+</body>
+</html>

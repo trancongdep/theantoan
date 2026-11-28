@@ -309,7 +309,7 @@ export function initSpecializedWorkspace(ctx) {
               <!-- QUICK POLE SELECTOR FOR ADDING ROWS -->
               <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;">
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-                  <span style="font-size:12px;font-weight:800;color:#0c4a6e;">Chọn nhanh Trụ PMIS của tuyến:</span>
+                  <span style="font-size:12px;font-weight:800;color:#0c4a6e;">Chọn nhanh vị trí trụ của tuyến:</span>
                   <select id="spQuickPoleSel" style="flex:1;min-width:160px;padding:6px 8px;font-size:12.5px;"></select>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap;">${quickToolsHtml}</div>
@@ -320,7 +320,7 @@ export function initSpecializedWorkspace(ctx) {
 
               <!-- PHOTOS -->
               <div class="field">
-                <label><span>Hình ảnh minh chứng / Ảnh camera nhiệt (lưu Google Drive)</span><span id="spImgCnt" style="color:var(--primary);">0 ảnh</span></label>
+                <label><span>Hình ảnh minh chứng / Ảnh camera nhiệt</span><span id="spImgCnt" style="color:var(--primary);">0 ảnh</span></label>
                 <div class="dropzone" id="spDropzone">
                   <div style="font-size:12px;font-weight:700;">📷 Chọn ảnh hiện trường hoặc ảnh chụp nhiệt FLIR</div>
                   <input type="file" id="spFileInput" accept="image/*" multiple hidden />
@@ -334,7 +334,7 @@ export function initSpecializedWorkspace(ctx) {
               </div>
 
               <button type="submit" class="btn btn-primary btn-submit" id="spBtnSubmit">
-                🚀 Lưu ${meta.shortName} (Google Sheet + Drive + Firebase)
+                🚀 Lưu phiếu ${meta.shortName}
               </button>
             </form>
           </div>
@@ -374,13 +374,13 @@ export function initSpecializedWorkspace(ctx) {
 
     container.querySelector('#spRouteInfo').innerHTML = `
       <div class="ri-line">${esc(selectedRoute.lineMain)}</div>
-      <div class="ri-sub"><b>Chung trụ:</b> ${esc(selectedRoute.lineShared || 'Không')} • <b>Cấp ĐA:</b> ${esc(selectedRoute.voltage)} • <b>${selectedRoute.poleCount} trụ PMIS</b></div>
+      <div class="ri-sub"><b>Chung trụ:</b> ${esc(selectedRoute.lineShared || 'Không')} • <b>Cấp ĐA:</b> ${esc(selectedRoute.voltage)} • <b>${selectedRoute.poleCount} trụ</b></div>
     `;
     container.querySelector('#spNhanSu').value = (selectedRoute.inspectors || []).map((p) => p.name).join(', ');
 
     const poles = getRoutePoles();
     const qSel = container.querySelector('#spQuickPoleSel');
-    qSel.innerHTML = poles.map((p) => `<option value="${esc(p[0])}">${esc(p[0])} (${esc(p[2])})</option>`).join('') || `<option value="">(Tuyến chưa có trụ PMIS)</option>`;
+    qSel.innerHTML = poles.map((p) => `<option value="${esc(p[0])}">${esc(p[0])} (${esc(p[2])})</option>`).join('') || `<option value="">(Tuyến chưa có danh sách trụ)</option>`;
 
     currentEntries = [makeDefaultEntry(activeType)];
     renderEntries();
@@ -685,7 +685,7 @@ export function initSpecializedWorkspace(ctx) {
       const pBox = container.querySelector('#spProgressBox');
       const pTxt = container.querySelector('#spProgressText');
       const pFill = container.querySelector('#spProgressFill');
-      btn.disabled = true; pBox.classList.add('show'); pTxt.textContent = 'Đang lưu Google Sheet & Drive...'; pFill.style.width = '55%';
+      btn.disabled = true; pBox.classList.add('show'); pTxt.textContent = 'Đang lưu dữ liệu phiếu...'; pFill.style.width = '55%';
 
       const period = container.querySelector('#spPeriod').value;
       const ngayKT = formatIsoToVn(container.querySelector('#spNgay').value);
@@ -723,7 +723,7 @@ export function initSpecializedWorkspace(ctx) {
         const r = await res.json();
         if (!r.ok) throw new Error(r.error || 'Apps Script error');
 
-        pTxt.textContent = 'Đang đồng bộ lên Firebase RTDB...'; pFill.style.width = '88%';
+        pTxt.textContent = 'Đang đồng bộ hệ thống...'; pFill.style.width = '88%';
         const fbObj = {
           ...payload,
           apiToken: undefined,

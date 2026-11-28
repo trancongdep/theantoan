@@ -3,490 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Đội QLLĐ 2 — Phiếu KTĐK Ngày & Tiếp Nhận Hiện Trường | theantoan.vn</title>
+  <title>Kiểm Tra Định Kỳ Ngày — Đội QLLĐ 2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --navy: #0f172a;
-      --navy-2: #1e293b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --accent: #f59e0b;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --warning: #ea580c;
-      --warning-soft: #ffedd5;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* TOPBAR */
-    .topbar {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #172554 100%);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
-    }
-    .topbar-inner {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #3b82f6, #06b6d4);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px;
-      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35); flex-shrink: 0;
-    }
-    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-    .brand-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-    .status-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
-      background: rgba(255, 255, 255, 0.08); color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.12); text-decoration: none; cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .pill:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
-    .dot.ok { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
-    .dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
-    .dot.err { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
-
-    /* MODE SWITCHER */
-    .mode-bar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    .mode-bar-inner {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .mode-tab {
-      padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border);
-      background: var(--surface-soft); color: var(--navy-2); font-family: inherit;
-      font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s;
-      display: inline-flex; align-items: center; gap: 7px;
-    }
-    .mode-tab:hover { border-color: #94a3b8; }
-    .mode-tab.active {
-      background: var(--navy); color: #fff; border-color: var(--navy);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
-    }
-
-    /* CONTAINER */
-    .container { max-width: 1460px; margin: 0 auto; padding: 18px 20px; }
-    .hidden { display: none !important; }
-
-    /* KPI / PROGRESS STRIP */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px 16px; box-shadow: var(--shadow-sm);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1.15; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-    .kpi-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
-
-    .team-progress-bar {
-      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
-      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    }
-    .team-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .team-chip {
-      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border);
-      background: var(--surface-soft); font-size: 12px; font-weight: 700; color: var(--navy-2);
-      cursor: pointer; transition: all 0.15s;
-    }
-    .team-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .team-chip .cnt { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.88; margin-left: 4px; }
-
-    /* MAIN 2-COLUMN GRID */
-    .main-grid { display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 18px; align-items: start; }
-    .main-grid.quick-grid { grid-template-columns: 460px minmax(0, 1fr); }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 108px;
-    }
-    .card-header {
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    }
-    .card-title { font-size: 14.5px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 8px; }
-    .card-body { padding: 18px; }
-
-    /* FORM CONTROLS */
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 12px; }
-    .field.full { grid-column: 1 / -1; }
-    label {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 700; color: var(--navy-2); margin-bottom: 5px;
-    }
-    .req { color: var(--danger); margin-left: 2px; }
-    input[type="text"], input[type="search"], input[type="date"], input[type="time"], input[type="month"], select, textarea {
-      width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 9px;
-      font-family: inherit; font-size: 13px; color: var(--text); background: #fff;
-      transition: border-color 0.15s, box-shadow 0.15s; outline: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    textarea { resize: vertical; min-height: 76px; }
-
-    .route-info-box {
-      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
-      padding: 11px 13px; margin-bottom: 14px; font-size: 12.5px;
-    }
-    .route-info-box .ri-line { font-weight: 800; color: #0c4a6e; margin-bottom: 4px; }
-    .route-info-box .ri-sub { color: #334155; font-size: 12px; margin-bottom: 3px; }
-    .route-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-
-    /* BUTTONS */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 13px; border-radius: 9px; border: 1px solid transparent;
-      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      transition: all 0.15s ease; white-space: nowrap; text-decoration: none;
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #15803d; }
-    .btn-danger-soft { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-    .btn-outline { background: #fff; border-color: var(--border); color: var(--navy-2); }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: #cbd5e1; }
-    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
-    .btn-submit { width: 100%; padding: 12px 16px; font-size: 14px; }
-
-    .checkbox-row {
-      display: flex; align-items: center; justify-content: flex-start; gap: 8px;
-      margin-top: 8px; margin-bottom: 0; font-size: 12.5px; font-weight: 500;
-      color: var(--text-muted); cursor: pointer; user-select: none;
-    }
-    .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
-
-    /* CHECKLIST ACCORDION */
-    .cl-toolbar {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;
-      padding: 10px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
-    }
-    .cl-toolbar input { flex: 1; min-width: 170px; padding: 7px 10px; font-size: 12.5px; }
-    .cl-sections { max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-    details.cl-sec { border-bottom: 1px solid var(--border); }
-    details.cl-sec:last-child { border-bottom: none; }
-    details.cl-sec > summary {
-      padding: 10px 12px; background: #f8fafc; cursor: pointer; font-weight: 800; font-size: 12.5px;
-      color: var(--navy); display: flex; justify-content: space-between; align-items: center; user-select: none;
-      list-style: none;
-    }
-    details.cl-sec > summary::-webkit-details-marker { display: none; }
-    .cl-sub-hdr {
-      padding: 6px 12px; background: #eff6ff; color: #1e40af; font-size: 11.5px; font-weight: 700;
-      border-top: 1px solid #dbeafe;
-    }
-    .cl-item {
-      padding: 9px 12px; border-top: 1px solid #f1f5f9; transition: background 0.12s;
-    }
-    .cl-item.is-abn { background: #fef2f2; }
-    .cl-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .cl-item-text { font-size: 12.5px; color: #1e293b; flex: 1; }
-    .cl-code {
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
-      color: #475569; background: #e2e8f0; padding: 1px 5px; border-radius: 4px; margin-right: 5px;
-    }
-    .cl-toggle-group { display: flex; gap: 4px; flex-shrink: 0; }
-    .cl-tbtn {
-      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff;
-      font-size: 11px; font-weight: 700; cursor: pointer; color: #64748b;
-    }
-    .cl-tbtn.ok-active { background: #dcfce7; border-color: #22c55e; color: #15803d; }
-    .cl-tbtn.abn-active { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
-
-    /* ABNORMAL ENTRY DRAWER */
-    .abn-drawer {
-      margin-top: 9px; padding: 10px; background: #fff; border: 1.5px solid #fca5a5; border-radius: 9px;
-      display: flex; flex-direction: column; gap: 9px;
-    }
-    .abn-entry {
-      padding: 9px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px;
-    }
-    .abn-entry-hdr {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;
-      font-size: 11.5px; font-weight: 800; color: #9a3412;
-    }
-    .pole-picker-box {
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 8px;
-    }
-    .pole-mode-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; flex-wrap: wrap; }
-    .pole-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-
-    /* PRIORITY & DROPZONE & PREVIEWS */
-    .priority-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .prio-btn {
-      border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
-      padding: 7px 6px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700;
-      cursor: pointer; text-align: center;
-    }
-    .prio-btn.active[data-val="Thấp"] { background: #f1f5f9; border-color: #64748b; color: #334155; }
-    .prio-btn.active[data-val="Bình thường"] { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
-    .prio-btn.active[data-val="Cao"] { background: #ffedd5; border-color: #ea580c; color: #c2410c; }
-    .prio-btn.active[data-val="Khẩn cấp"] { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
-
-    .gps-row { display: flex; gap: 6px; }
-    .gps-row input { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-
-    .dropzone {
-      border: 2px dashed #cbd5e1; border-radius: 10px; padding: 14px; text-align: center;
-      background: var(--surface-soft); cursor: pointer;
-    }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
-    .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .preview-item {
-      position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
-      aspect-ratio: 4/3; background: #0f172a;
-    }
-    .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .preview-meta {
-      position: absolute; top: 4px; left: 4px; padding: 2px 6px; border-radius: 5px;
-      background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 10px; font-family: 'JetBrains Mono', monospace;
-    }
-    .preview-del {
-      position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
-      border: none; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-
-    .progress-box {
-      display: none; margin: 10px 0; padding: 11px; border-radius: 9px;
-      background: #eff6ff; border: 1px solid #bfdbfe;
-    }
-    .progress-box.show { display: block; }
-    .progress-text { font-size: 12px; font-weight: 700; color: #1e40af; margin-bottom: 6px; }
-    .progress-bar-bg { height: 7px; border-radius: 99px; background: #dbeafe; overflow: hidden; }
-    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #06b6d4); transition: width 0.3s ease; }
-
-    /* FEED & REPORT CARDS */
-    .toolbar {
-      padding: 12px 18px; border-bottom: 1px solid var(--border);
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface-soft);
-    }
-    .toolbar .search-wrap { flex: 1; min-width: 180px; }
-    .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-    .filter-pill {
-      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
-      font-size: 11.5px; font-weight: 600; color: var(--text-muted); cursor: pointer;
-    }
-    .filter-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-
-    .feed-list { padding: 14px 18px; display: flex; flex-direction: column; gap: 13px; max-height: 78vh; overflow-y: auto; }
-    .record-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .record-card:hover { border-color: #cbd5e1; box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08); }
-    .record-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
-    .rec-id {
-      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
-      color: var(--primary); background: var(--primary-soft); padding: 3px 8px; border-radius: 6px;
-    }
-    .badges { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
-    .b-cat { background: #f1f5f9; color: #334155; }
-    .b-blue { background: #dbeafe; color: #1d4ed8; }
-    .b-green { background: #dcfce7; color: #15803d; }
-    .b-amber { background: #fef3c7; color: #92400e; }
-    .b-red { background: #fee2e2; color: #b91c1c; }
-    .b-prio-Khẩn\ cấp { background: #fee2e2; color: #b91c1c; }
-    .b-prio-Cao { background: #ffedd5; color: #c2410c; }
-    .b-prio-Bình\ thường { background: #e0f2fe; color: #0369a1; }
-    .b-prio-Thấp { background: #f1f5f9; color: #475569; }
-
-    .rec-title { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
-    .rec-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
-    .rec-meta a { color: var(--primary); text-decoration: none; font-weight: 600; }
-    .rec-body {
-      font-size: 13px; color: #334155; white-space: pre-wrap; background: var(--surface-soft);
-      padding: 9px 11px; border-radius: 8px; border: 1px solid #f1f5f9; margin-bottom: 10px;
-    }
-    .abn-summary-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
-    .abn-summary-item {
-      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 10px; font-size: 12px;
-    }
-    .rec-thumbs { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; }
-    .rec-thumb {
-      width: 82px; height: 62px; border-radius: 7px; overflow: hidden; border: 1px solid var(--border);
-      cursor: pointer; background: #0f172a;
-    }
-    .rec-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-    .rec-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding-top: 9px; border-top: 1px dashed var(--border);
-    }
-    .approval-box {
-      margin-top: 10px; padding: 11px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
-    }
-    .empty-state { text-align: center; padding: 40px 18px; color: var(--text-muted); font-size: 13px; }
-
-    /* TOAST & LIGHTBOX */
-    .toast-wrap { position: fixed; right: 18px; top: 82px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 410px; }
-    .toast {
-      background: var(--navy); color: #fff; padding: 12px 15px; border-radius: 11px; font-size: 12.5px;
-      font-weight: 600; box-shadow: var(--shadow-lg); border-left: 4px solid #3b82f6; cursor: pointer;
-    }
-    .toast.success { border-left-color: #22c55e; }
-    .toast.error { border-left-color: #ef4444; }
-    .toast a { color: #93c5fd; text-decoration: underline; }
-
-    .lightbox {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 120;
-      display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
-    }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 10px; }
-    .lightbox-bar { margin-top: 12px; display: flex; gap: 10px; align-items: center; color: #e2e8f0; font-size: 13px; }
-
-    /* AUTH BANNER & ACCOUNT PILL */
-    .auth-user-pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
-      background: rgba(22, 163, 74, 0.22); border: 1px solid rgba(74, 222, 128, 0.45); color: #dcfce7;
-      font-size: 11.5px; font-weight: 700;
-    }
-    .auth-user-pill.denied {
-      background: rgba(220, 38, 38, 0.25); border-color: rgba(248, 113, 113, 0.5); color: #fee2e2;
-    }
-    .auth-banner {
-      max-width: 1460px; margin: 12px auto 0; padding: 11px 18px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      font-size: 12.5px; font-weight: 600;
-    }
-    .auth-banner.guest { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
-    .auth-banner.ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
-    .auth-banner.denied { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
-
-    .auth-modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 180;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .auth-modal-bg.open { display: flex; }
-    .auth-modal-card {
-      background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px;
-      box-shadow: var(--shadow-lg); text-align: center;
-    }
-
-    @media (max-width: 1140px) {
-      .main-grid, .main-grid.quick-grid { grid-template-columns: 1fr; }
-      .feed-list { max-height: none; }
-    }
-    @media (max-width: 680px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .form-grid, .form-grid-3, .pole-row-2 { grid-template-columns: 1fr; }
-      .container { padding: 12px; }
-    }
-  </style>
 </head>
 <body>
-  <!-- TOPBAR -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon">LĐ2</div>
-        <div>
-          <div class="brand-title">Đội QLLĐ 2 — Kiểm Tra Định Kỳ Ngày &amp; Tiếp Nhận Hiện Trường</div>
-          <div class="brand-sub">Chuẩn 35 tuyến • 2.076 trụ PMIS • 65 hạng mục KTĐK • Firebase RTDB + Google Sheets + Drive</div>
-        </div>
-      </div>
-      <div class="status-group">
-        <span class="pill"><span class="dot warn" id="fbDot"></span><span id="fbStatusText">Firebase: Đang kết nối...</span></span>
-        <span class="pill"><span class="dot warn" id="gasDot"></span><span id="gasStatusText">Apps Script: Đang kiểm tra...</span></span>
-        <a class="pill" href="https://docs.google.com/spreadsheets/d/1NGwvZzxBq_nM5z5WS7BlPkE62zbkV92M5LWd3vZ_taM/edit" target="_blank" rel="noopener">📊 Google Sheet</a>
-        <a class="pill" href="https://drive.google.com/drive/folders/1eX7JGORmY27JZF4sh2cF29yEYCQCALWP" target="_blank" rel="noopener">🖼️ Drive Ảnh</a>
-        <span id="authProfilePill" class="auth-user-pill hidden"></span>
-        <button class="pill" id="authBtn" type="button">🔐 Đăng nhập Gmail LĐ2</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- MODE SWITCHER -->
-  <nav class="mode-bar">
-    <div class="mode-bar-inner">
-      <div class="mode-tabs">
-        <button type="button" class="mode-tab active" data-mode="ktdk">📋 KTĐK Ngày (Tháng)</button>
-        <button type="button" class="mode-tab" data-mode="ktd_dem">🌙 KT Đêm (Quý)</button>
-        <button type="button" class="mode-tab" data-mode="nhiet_do">🌡️ Nhiệt Độ (Mẫu 10)</button>
-        <button type="button" class="mode-tab" data-mode="pha_dat">📏 Pha – Đất (Mẫu 9)</button>
-        <button type="button" class="mode-tab" data-mode="dien_tro">⚡ Điện Trở (Mẫu 11)</button>
-        <button type="button" class="mode-tab" data-mode="quick">📝 Ghi nhận nhanh</button>
-      </div>
-      <div style="font-size:12px;color:var(--text-muted);font-weight:600;">
-        Chọn sẵn Tuyến &amp; Trụ PMIS Đội QLLĐ 2 — chống nhập nhầm
-      </div>
-    </div>
-  </nav>
-
-  <!-- MANDATORY GMAIL AUTH STATUS BANNER -->
-  <div style="padding:0 20px;">
-    <div id="authGateBanner" class="auth-banner guest">
-      <span id="authBannerText">🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật dữ liệu hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2 (Phụ lục 1)</b>.</span>
-      <button type="button" class="btn btn-primary btn-sm" id="authBannerBtn">🔐 Đăng nhập Gmail Đội QLLĐ 2</button>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODE 1: PHIẾU KIỂM TRA ĐỊNH KỲ NGÀY (1 THÁNG/LẦN)                     -->
-  <!-- ===================================================================== -->
   <main class="container" id="viewKtdk">
-    <!-- KPI STRIP -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div>
@@ -508,7 +33,7 @@
         <div>
           <div class="kpi-label">Điểm bất thường phát hiện</div>
           <div class="kpi-val" id="kKpiAbnormals">0</div>
-          <div class="kpi-sub">Theo 65 hạng mục quy định</div>
+          <div class="kpi-sub">Theo biểu mẫu quy định</div>
         </div>
         <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">⚠️</div>
       </div>
@@ -516,13 +41,12 @@
         <div>
           <div class="kpi-label">Ảnh hiện trường KTĐK</div>
           <div class="kpi-val" id="kKpiPhotos">0</div>
-          <div class="kpi-sub">Lưu thư mục Drive theo tháng</div>
+          <div class="kpi-sub">Lưu trữ theo tháng</div>
         </div>
         <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">📷</div>
       </div>
     </section>
 
-    <!-- MONTHLY TEAM PROGRESS BAR -->
     <section class="team-progress-bar">
       <div class="team-chips" id="kTeamProgressChips">
         <div style="display:flex;align-items:center;gap:6px;">
@@ -532,12 +56,11 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-success btn-sm" id="btnExportMonthWorkbook">📦 Xuất Excel Trọn Bộ Tháng (.xlsx)</button>
-        <button type="button" class="btn btn-outline btn-sm" id="btnSyncKtdkSheet">🔄 Đồng bộ từ Sheet</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnSyncKtdkSheet">🔄 Đồng bộ dữ liệu</button>
       </div>
     </section>
 
     <section class="main-grid">
-      <!-- LEFT: PHIẾU KTĐK FORM -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📝 Lập Phiếu Kiểm Tra Định Kỳ Đường Dây</div>
@@ -546,14 +69,8 @@
         <div class="card-body">
           <form id="ktdkForm" novalidate>
             <div class="form-grid-3">
-              <div class="field">
-                <label for="kKyThang">Kỳ tháng <span class="req">*</span></label>
-                <input id="kKyThang" type="month" required />
-              </div>
-              <div class="field">
-                <label for="kNgayKT">Ngày kiểm tra <span class="req">*</span></label>
-                <input id="kNgayKT" type="date" required />
-              </div>
+              <div class="field"><label for="kKyThang">Kỳ tháng <span class="req">*</span></label><input id="kKyThang" type="month" required /></div>
+              <div class="field"><label for="kNgayKT">Ngày kiểm tra <span class="req">*</span></label><input id="kNgayKT" type="date" required /></div>
               <div class="field">
                 <label>Giờ KT (Từ - Đến)</label>
                 <div style="display:flex;gap:4px;">
@@ -564,39 +81,25 @@
             </div>
 
             <div class="form-grid">
-              <div class="field">
-                <label for="kNhom">Nhóm kiểm tra (Đội QLLĐ 2) <span class="req">*</span></label>
-                <select id="kNhom"></select>
-              </div>
-              <div class="field">
-                <label for="kTuyen">Chọn Tuyến đường dây <span class="req">*</span></label>
-                <select id="kTuyen"></select>
-              </div>
+              <div class="field"><label for="kNhom">Nhóm kiểm tra <span class="req">*</span></label><select id="kNhom"></select></div>
+              <div class="field"><label for="kTuyen">Chọn Tuyến đường dây <span class="req">*</span></label><select id="kTuyen"></select></div>
             </div>
 
-            <!-- AUTO-FILLED ROUTE INFO -->
             <div class="route-info-box" id="kRouteInfoBox"></div>
 
             <div class="form-grid">
-              <div class="field">
-                <label for="kChtt">Chỉ huy trực tiếp <span class="req">*</span></label>
-                <input id="kChtt" type="text" required />
-              </div>
-              <div class="field">
-                <label for="kThanhVien">Thành viên nhóm kiểm tra</label>
-                <input id="kThanhVien" type="text" placeholder="Họ tên (Chức danh); ..." />
-              </div>
+              <div class="field"><label for="kChtt">Chỉ huy trực tiếp <span class="req">*</span></label><input id="kChtt" type="text" required /></div>
+              <div class="field"><label for="kThanhVien">Thành viên nhóm kiểm tra</label><input id="kThanhVien" type="text" placeholder="Họ tên (Chức danh); ..." /></div>
             </div>
 
             <label class="checkbox-row" style="margin-bottom:12px;">
               <input type="checkbox" id="kHasCable" checked />
-              <span>Tuyến có đoạn Cáp ngầm (áp dụng Phần V - 7 hạng mục cáp ngầm)</span>
+              <span>Tuyến có đoạn Cáp ngầm (áp dụng mục Cáp ngầm)</span>
             </label>
 
-            <!-- 65 CHECKLIST ITEMS -->
             <div class="field">
               <label>
-                <span>V. Kết quả kiểm tra dọc tuyến (65 hạng mục chuẩn quy định)</span>
+                <span>V. Kết quả kiểm tra dọc tuyến</span>
                 <span style="font-size:11px;color:var(--text-muted);font-weight:500;">Mặc định Bình thường — chạm "Bất thường" ở mục có lỗi</span>
               </label>
               <div class="cl-toolbar">
@@ -607,19 +110,15 @@
               <div class="cl-sections" id="kChecklistWrap"></div>
             </div>
 
-            <!-- VI. NHẬN XÉT & ẢNH CHUNG -->
             <div class="field">
               <label for="kNhanXet">VI. Nhận xét, đề xuất, kiến nghị của Nhóm kiểm tra</label>
-              <textarea id="kNhanXet" placeholder="VD: Đường dây vận hành an toàn. Đề xuất lập PA chặt tỉa cây xanh tại khoảng trụ..."></textarea>
+              <textarea id="kNhanXet" placeholder="Nhận xét tình trạng đường dây và đề xuất xử lý..."></textarea>
             </div>
 
             <div class="field">
-              <label>
-                <span>Ảnh tổng quan tuyến (tùy chọn, ngoài ảnh theo từng điểm bất thường)</span>
-                <span id="kGenImgCount" style="color:var(--primary);">0 ảnh</span>
-              </label>
+              <label><span>Ảnh tổng quan tuyến (tùy chọn)</span><span id="kGenImgCount" style="color:var(--primary);">0 ảnh</span></label>
               <div class="dropzone" id="kGenDropzone">
-                <div style="font-size:12.5px;font-weight:700;">📷 Chọn hoặc chụp ảnh tổng quan hiện trường</div>
+                <div style="font-size:12.5px;font-weight:700;">📷 Chọn hoặc chụp ảnh hiện trường</div>
                 <div style="margin-top:7px;display:flex;gap:8px;justify-content:center;">
                   <button type="button" class="btn btn-outline btn-sm" id="kBtnGenPick">🖼️ Chọn ảnh</button>
                   <button type="button" class="btn btn-outline btn-sm" id="kBtnGenCam">📸 Camera</button>
@@ -629,33 +128,28 @@
               </div>
               <label class="checkbox-row">
                 <input type="checkbox" id="kWatermarkToggle" checked />
-                <span>Tự động đóng dấu ngày giờ + GPS + Mã tuyến/trụ lên ảnh</span>
+                <span>Tự động đóng dấu ngày giờ + GPS + vị trí lên ảnh</span>
               </label>
               <div class="preview-grid" id="kGenPreviewGrid"></div>
             </div>
 
             <div class="progress-box" id="kProgressBox">
-              <div class="progress-text" id="kProgressText">Đang lưu phiếu KTĐK...</div>
+              <div class="progress-text" id="kProgressText">Đang lưu phiếu...</div>
               <div class="progress-bar-bg"><div class="progress-bar-fill" id="kProgressFill"></div></div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-submit" id="kBtnSubmit">
-              🚀 Lưu Phiếu KTĐK (Google Sheet + Drive + Firebase)
-            </button>
+            <button type="submit" class="btn btn-primary btn-submit" id="kBtnSubmit">🚀 Lưu Phiếu Kiểm Tra Định Kỳ</button>
           </form>
         </div>
       </div>
 
-      <!-- RIGHT: DANH SÁCH PHIẾU KTĐK & XUẤT BÁO CÁO -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📑 Hồ sơ Phiếu KTĐK &amp; Xuất Báo Cáo Chuẩn Quy Định</div>
+          <div class="card-title">📑 Hồ sơ Phiếu KTĐK &amp; Xuất Báo Cáo</div>
           <span class="badge b-cat" id="kListCountBadge">0 phiếu</span>
         </div>
         <div class="toolbar">
-          <div class="search-wrap">
-            <input type="search" id="kSearchReports" placeholder="🔍 Tìm mã phiếu, tên tuyến, trụ bất thường, người KT..." />
-          </div>
+          <div class="search-wrap"><input type="search" id="kSearchReports" placeholder="🔍 Tìm mã phiếu, tên tuyến, trụ bất thường, người KT..." /></div>
           <select id="kFilterApproval" style="width:auto;padding:6px 9px;font-size:12px;font-weight:600;">
             <option value="ALL">Mọi trạng thái duyệt</option>
             <option value="Chờ Tổ trưởng duyệt">Chờ Tổ trưởng duyệt</option>
@@ -663,506 +157,26 @@
             <option value="Đã duyệt hoàn tất">Đã duyệt hoàn tất</option>
           </select>
         </div>
-        <div class="feed-list" id="kReportsFeed">
-          <div class="empty-state">Đang tải hồ sơ KTĐK từ Firebase...</div>
-        </div>
+        <div class="feed-list" id="kReportsFeed"><div class="empty-state">Đang tải hồ sơ...</div></div>
       </div>
     </section>
   </main>
-
-  <!-- ===================================================================== -->
-  <!-- MODE 1B: 4 BÁO CÁO CHUYÊN ĐỀ (KT ĐÊM, NHIỆT ĐỘ, PHA-ĐẤT, ĐIỆN TRỞ)    -->
-  <!-- ===================================================================== -->
-  <main class="container hidden" id="viewSpecialized"></main>
-
-  <!-- ===================================================================== -->
-  <!-- MODE 2: GHI NHẬN NHANH HIỆN TRƯỜNG (v1.0 + BỘ CHỌN TUYẾN/TRỤ LĐ2)    -->
-  <!-- ===================================================================== -->
-  <main class="container hidden" id="viewQuick">
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div><div class="kpi-label">Tổng phiếu nhanh</div><div class="kpi-val" id="kpiTotal">0</div></div>
-        <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📋</div>
-      </div>
-      <div class="kpi-card">
-        <div><div class="kpi-label">Mới tiếp nhận</div><div class="kpi-val" id="kpiNew">0</div></div>
-        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⚡</div>
-      </div>
-      <div class="kpi-card">
-        <div><div class="kpi-label">Ưu tiên Khẩn cấp / Cao</div><div class="kpi-val" id="kpiUrgent">0</div></div>
-        <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">🚨</div>
-      </div>
-      <div class="kpi-card">
-        <div><div class="kpi-label">Tổng ảnh lưu Drive</div><div class="kpi-val" id="kpiImages">0</div></div>
-        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">📷</div>
-      </div>
-    </section>
-
-    <section class="main-grid quick-grid">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">✍️ Gửi thông tin &amp; hình ảnh nhanh</div>
-          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Lưu Sheet + Drive + Firebase</span>
-        </div>
-        <div class="card-body">
-          <form id="intakeForm" novalidate>
-            <div class="form-grid">
-              <div class="field">
-                <label for="nguoiGui">Người gửi <span class="req">*</span></label>
-                <input id="nguoiGui" type="text" placeholder="VD: Trần Công Đẹp" required />
-              </div>
-              <div class="field">
-                <label for="donVi">Đơn vị / Tổ công tác</label>
-                <input id="donVi" type="text" placeholder="VD: Đội QLLĐ 2" />
-              </div>
-              <!-- QUICK ROUTE/POLE PICKER -->
-              <div class="field full" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:9px;">
-                <label style="margin-bottom:6px;color:#0c4a6e;">⚡ Chọn nhanh Tuyến &amp; Trụ PMIS Đội QLLĐ 2 (tự điền vị trí)</label>
-                <div class="form-grid">
-                  <select id="qRoutePick"><option value="">-- Chọn tuyến LĐ2 --</option></select>
-                  <select id="qPolePick"><option value="">-- Chọn vị trí trụ --</option></select>
-                </div>
-              </div>
-              <div class="field full">
-                <label for="tieuDe">Tiêu đề báo cáo / ghi nhận <span class="req">*</span></label>
-                <input id="tieuDe" type="text" placeholder="VD: Phát hiện cây xanh vi phạm hành lang..." required />
-              </div>
-              <div class="field full">
-                <label for="phanLoai">Phân loại thông tin</label>
-                <select id="phanLoai">
-                  <option value="Kiểm tra định kỳ">Kiểm tra định kỳ</option>
-                  <option value="Phát hiện tồn tại">Phát hiện tồn tại</option>
-                  <option value="Sự cố khẩn cấp">Sự cố khẩn cấp</option>
-                  <option value="Khảo sát hiện trường">Khảo sát hiện trường</option>
-                  <option value="Báo cáo tiến độ">Báo cáo tiến độ</option>
-                  <option value="Ghi nhận khác">Ghi nhận khác</option>
-                </select>
-              </div>
-              <div class="field full">
-                <label>Mức độ ưu tiên</label>
-                <div class="priority-row" id="priorityRow">
-                  <button type="button" class="prio-btn" data-val="Thấp">Thấp</button>
-                  <button type="button" class="prio-btn active" data-val="Bình thường">Bình thường</button>
-                  <button type="button" class="prio-btn" data-val="Cao">Cao</button>
-                  <button type="button" class="prio-btn" data-val="Khẩn cấp">Khẩn cấp</button>
-                </div>
-              </div>
-              <div class="field full">
-                <label for="viTri">Vị trí / Địa điểm</label>
-                <input id="viTri" type="text" placeholder="Tự điền khi chọn Tuyến/Trụ hoặc nhập tay..." />
-              </div>
-              <div class="field full">
-                <label for="gps">
-                  <span>Tọa độ GPS</span>
-                  <a id="gpsMapLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:11.5px;color:var(--primary);">Xem bản đồ ↗</a>
-                </label>
-                <div class="gps-row">
-                  <input id="gps" type="text" placeholder="10.823100, 106.629700" />
-                  <button type="button" class="btn btn-outline btn-sm" id="btnGetGps">📍 Lấy GPS</button>
-                </div>
-              </div>
-              <div class="field full">
-                <label for="noiDung"><span>Nội dung chi tiết <span class="req">*</span></span><span id="charCount" style="font-size:11px;color:var(--text-muted);font-weight:500;">0 ký tự</span></label>
-                <textarea id="noiDung" placeholder="Mô tả chi tiết tình trạng hiện trường..." required></textarea>
-              </div>
-            </div>
-
-            <div class="field">
-              <label><span>Hình ảnh hiện trường (Tối đa 10 ảnh)</span><span id="imgCountLabel" style="color:var(--primary);">0 ảnh</span></label>
-              <div class="dropzone" id="dropzone">
-                <div style="font-size:12.5px;font-weight:700;">📷 Kéo thả hoặc chọn hình ảnh hiện trường</div>
-                <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
-                  <button type="button" class="btn btn-outline btn-sm" id="btnPickFiles">🖼️ Chọn nhiều ảnh</button>
-                  <button type="button" class="btn btn-outline btn-sm" id="btnCaptureCamera">📸 Chụp camera</button>
-                </div>
-                <input type="file" id="fileInput" accept="image/*" multiple hidden />
-                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-              </div>
-              <label class="checkbox-row">
-                <input type="checkbox" id="watermarkToggle" checked />
-                <span>Tự động đóng dấu ngày giờ + tọa độ GPS lên góc dưới ảnh</span>
-              </label>
-              <div class="preview-grid" id="previewGrid"></div>
-            </div>
-
-            <div class="progress-box" id="progressBox">
-              <div class="progress-text" id="progressText">Đang gửi...</div>
-              <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-submit" id="btnSubmit">🚀 Gửi thông tin &amp; Lưu Drive / Sheet / Firebase</button>
-          </form>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">📡 Danh sách tiếp nhận nhanh thời gian thực</div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">📥 Xuất CSV</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnSyncSheet">🔄 Đồng bộ Sheet</button>
-          </div>
-        </div>
-        <div class="toolbar">
-          <div class="search-wrap"><input type="search" id="searchInput" placeholder="🔍 Tìm mã phiếu, tiêu đề, người gửi, vị trí..." /></div>
-          <div class="filter-pills" id="statusFilters">
-            <button type="button" class="filter-pill active" data-status="ALL">Tất cả</button>
-            <button type="button" class="filter-pill" data-status="Mới tiếp nhận">Mới</button>
-            <button type="button" class="filter-pill" data-status="Đang xử lý">Đang xử lý</button>
-            <button type="button" class="filter-pill" data-status="Đã hoàn thành">Hoàn thành</button>
-          </div>
-        </div>
-        <div class="feed-list" id="feedList"><div class="empty-state">Đang tải dữ liệu từ Firebase...</div></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- LIGHTBOX -->
-  <div class="lightbox" id="lightbox">
-    <img id="lightboxImg" src="" alt="Preview" />
-    <div class="lightbox-bar">
-      <span id="lightboxCaption"></span>
-      <a id="lightboxDriveLink" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Mở trên Google Drive ↗</a>
-      <button type="button" class="btn btn-outline btn-sm" id="lightboxClose">✕ Đóng</button>
-    </div>
-  </div>
-
-  <!-- LOGIN GATE MODAL -->
-  <div class="auth-modal-bg" id="authGateModal">
-    <div class="auth-modal-card">
-      <div style="font-size:36px;margin-bottom:8px;">🔐</div>
-      <h3 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px;">Yêu cầu đăng nhập Gmail Đội QLLĐ 2</h3>
-      <p id="authModalMsg" style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
-        Để cập nhật hoặc phê duyệt thông tin, nhân viên bắt buộc đăng nhập bằng tài khoản Gmail đã đăng ký trong danh sách <b>LĐ2 - Phụ lục 1</b>.
-      </p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="authModalLoginBtn">🔐 Đăng nhập bằng Google</button>
-        <button type="button" class="btn btn-outline" id="authModalCloseBtn">Đóng (Chỉ xem)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOASTS -->
-  <div class="toast-wrap" id="toastWrap"></div>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-    import { getDatabase, ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+    import { ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { initAppShell, escapeHtml, formatIsoToVn } from './app-shell.js';
     import { KTDK_TEAMS, KTDK_CHECKLIST, KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
     import { exportSingleReportExcel, exportBatchWorkbookExcel, openOfficialPrintView } from './ktdk-export.js';
-    import { initSpecializedWorkspace } from './specialized-reports.js';
-    import { DEFAULT_LD2_ROSTER, findEmployeeByEmail, formatEmployeeLabel } from './ld2-auth.js';
 
-    const APP_CONFIG = {
-      GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzJOxOdtgn9ETeaxSgw0eupYvyey8On0ICPI_adn4hqj7749dTWYZgr5V2tfZaN0a_D1w/exec',
-      API_SECRET_TOKEN: 'TNHT_2026_EVN_SECURE_KEY',
-      FB_QUICK_PATH: 'field_intake/records',
-      FB_KTDK_PATH: 'field_intake/meta/ktdk_reports',
-      MAX_IMAGES: 10,
-      MAX_IMG_DIM: 1600,
-      JPEG_QUALITY: 0.82
-    };
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAT0HsIPakq4kQ5metSQuNIO_opQoA2UTY",
-      authDomain: "ldct-opms-v1.firebaseapp.com",
-      databaseURL: "https://ldct-opms-v1-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "ldct-opms-v1",
-      storageBucket: "ldct-opms-v1.firebasestorage.app",
-      messagingSenderId: "1050649873198",
-      appId: "1:1050649873198:web:24d1e2c56ad7e3e7bfc8bf",
-      measurementId: "G-G3C7S70E05"
-    };
-
-    const fbApp = initializeApp(firebaseConfig);
-    const db = getDatabase(fbApp);
-    const auth = getAuth(fbApp);
-    const googleProvider = new GoogleAuthProvider();
-
-    // =========================================================================
-    // SHARED HELPERS, MANDATORY LD2 GMAIL AUTH & IMAGE COMPRESSION
-    // =========================================================================
-    let currentUser = null;
-    let ld2Roster = [...DEFAULT_LD2_ROSTER];
-    let authorizedProfile = null;
-
-    // Silently refresh live employee whitelist from Google Sheet tab DM_NhanSu_LD2
-    fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=roster`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d && d.ok && Array.isArray(d.roster) && d.roster.length > 0) {
-          ld2Roster = d.roster;
-          refreshAuthUI();
-        }
-      })
-      .catch(() => {});
-
-    const authGateModal = document.getElementById('authGateModal');
-    const authModalMsg = document.getElementById('authModalMsg');
-    document.getElementById('authModalCloseBtn').addEventListener('click', () => authGateModal.classList.remove('open'));
-    authGateModal.addEventListener('click', (e) => { if (e.target === authGateModal) authGateModal.classList.remove('open'); });
-
-    async function triggerGoogleLogin() {
-      googleProvider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await signInWithPopup(auth, googleProvider);
-        authGateModal.classList.remove('open');
-      } catch (err) {
-        showToast(`Lỗi đăng nhập Google: ${escapeHtml(err.message)}`, 'error');
-      }
-    }
-    document.getElementById('authModalLoginBtn').addEventListener('click', triggerGoogleLogin);
-    document.getElementById('authBannerBtn').addEventListener('click', () => {
-      if (currentUser && !authorizedProfile) triggerGoogleLogin();
-      else if (!currentUser) triggerGoogleLogin();
-      else signOut(auth).then(() => showToast('Đã đăng xuất tài khoản.', 'info'));
-    });
-
-    function requireAuthorizedUser(actionLabel = 'cập nhật dữ liệu') {
-      if (!currentUser) {
-        authModalMsg.innerHTML = `Bạn cần đăng nhập bằng <b>Gmail đã đăng ký trong danh sách Đội QLLĐ 2</b> để thực hiện: <b>${escapeHtml(actionLabel)}</b>.`;
-        authGateModal.classList.add('open');
-        showToast(`🔒 Bắt buộc đăng nhập Gmail Đội QLLĐ 2 để ${escapeHtml(actionLabel)}!`, 'error');
-        return null;
-      }
-      if (!authorizedProfile) {
-        authModalMsg.innerHTML = `Gmail <b>${escapeHtml(currentUser.email)}</b> chưa có trong danh sách <b>LĐ2 - Phụ lục 1 (tab DM_NhanSu_LD2)</b>. Vui lòng chọn đúng Gmail đã đăng ký!`;
-        authGateModal.classList.add('open');
-        showToast(`⛔ Tài khoản ${escapeHtml(currentUser.email)} không có quyền cập nhật!`, 'error', 6000);
-        return null;
-      }
-      return authorizedProfile;
-    }
-
-    function refreshAuthUI() {
-      const pill = document.getElementById('authProfilePill');
-      const banner = document.getElementById('authGateBanner');
-      const bText = document.getElementById('authBannerText');
-      const bBtn = document.getElementById('authBannerBtn');
-
-      if (!currentUser) {
-        authorizedProfile = null;
-        pill.classList.add('hidden');
-        authBtn.textContent = '🔐 Đăng nhập Gmail LĐ2';
-        banner.className = 'auth-banner guest';
-        bText.innerHTML = `🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật dữ liệu hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2 (LĐ2 - Phụ lục 1)</b>.`;
-        bBtn.textContent = '🔐 Đăng nhập Gmail Đội QLLĐ 2';
-        bBtn.className = 'btn btn-primary btn-sm';
-        return;
-      }
-
-      authorizedProfile = findEmployeeByEmail(ld2Roster, currentUser.email);
-      if (authorizedProfile) {
-        pill.className = 'auth-user-pill';
-        pill.textContent = `👤 ${authorizedProfile.name} • ${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
-        authBtn.textContent = '🚪 Đăng xuất';
-        banner.className = 'auth-banner ok';
-        bText.innerHTML = `✅ <b>Tài khoản đã xác thực:</b> <b>${escapeHtml(authorizedProfile.name)}</b> (MSNV: ${escapeHtml(authorizedProfile.msnv)}) — <b>${escapeHtml(authorizedProfile.chucVu)}</b> • <b>${escapeHtml(authorizedProfile.nhom)}</b> <span style="opacity:0.8;">(${escapeHtml(currentUser.email)})</span>`;
-        bBtn.textContent = '🚪 Đăng xuất';
-        bBtn.className = 'btn btn-outline btn-sm';
-
-        // Auto-fill Quick form & select user's assigned team
-        const ng = document.getElementById('nguoiGui');
-        const dv = document.getElementById('donVi');
-        if (ng) ng.value = authorizedProfile.name;
-        if (dv) dv.value = `${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
-        if (KTDK_TEAMS.includes(authorizedProfile.nhom)) {
-          const kn = document.getElementById('kNhom');
-          if (kn && kn.value !== authorizedProfile.nhom) {
-            kn.value = authorizedProfile.nhom;
-            kn.dispatchEvent(new Event('change'));
-          }
-        }
-      } else {
-        pill.className = 'auth-user-pill denied';
-        pill.textContent = `⛔ ${currentUser.email} (Chưa đăng ký LĐ2)`;
-        authBtn.textContent = '🔄 Đổi Gmail';
-        banner.className = 'auth-banner denied';
-        bText.innerHTML = `⛔ <b>Tài khoản chưa được cấp quyền:</b> Email <b>${escapeHtml(currentUser.email)}</b> không nằm trong danh sách Gmail đăng ký <b>LĐ2 - Phụ lục 1</b> (tab <code>DM_NhanSu_LD2</code>). Bạn chỉ có quyền xem.`;
-        bBtn.textContent = '🔄 Chọn Gmail khác';
-        bBtn.className = 'btn btn-primary btn-sm';
-      }
-    }
-    const toastWrap = document.getElementById('toastWrap');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxCaption = document.getElementById('lightboxCaption');
-    const lightboxDriveLink = document.getElementById('lightboxDriveLink');
-
-    function showToast(html, type = 'info', duration = 4500) {
-      const t = document.createElement('div');
-      t.className = `toast ${type}`;
-      t.title = 'Nhấn để đóng';
-      t.innerHTML = html;
-      t.addEventListener('click', (e) => { if (e.target.tagName !== 'A') t.remove(); });
-      toastWrap.appendChild(t);
-      setTimeout(() => {
-        if (!t.isConnected) return;
-        t.style.opacity = '0';
-        t.style.transition = 'opacity 0.25s';
-        setTimeout(() => t.remove(), 260);
-      }, duration);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function openLightbox(previewUrl, driveUrl, caption) {
-      lightboxImg.src = previewUrl;
-      lightboxDriveLink.href = driveUrl;
-      lightboxCaption.textContent = caption;
-      lightbox.classList.add('open');
-    }
-    document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
-
-    async function compressImageFile(file, opts = {}) {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const img = await new Promise((resolve, reject) => {
-        const i = new Image();
-        i.onload = () => resolve(i);
-        i.onerror = reject;
-        i.src = dataUrl;
-      });
-      let w = img.naturalWidth || img.width;
-      let h = img.naturalHeight || img.height;
-      const maxDim = APP_CONFIG.MAX_IMG_DIM;
-      if (w > maxDim || h > maxDim) {
-        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-
-      if (opts.watermark) {
-        const nowText = new Date().toLocaleString('vi-VN');
-        const line1 = `⏱ ${nowText}` + (opts.gps ? `  |  GPS: ${opts.gps}` : '');
-        const line2 = opts.label ? `📍 ${opts.label}` : 'Đội QLLĐ 2 • theantoan.vn/tools/sms';
-        const barH = Math.max(46, Math.round(h * 0.085));
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.fillRect(0, h - barH, w, barH);
-        const fontSize = Math.max(13, Math.round(barH * 0.29));
-        ctx.font = `600 ${fontSize}px sans-serif`;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(line1, 14, h - barH + fontSize + 6);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillText(line2, 14, h - 10);
-      }
-
-      const outDataUrl = canvas.toDataURL('image/jpeg', APP_CONFIG.JPEG_QUALITY);
-      return {
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        name: file.name || 'photo.jpg',
-        mimeType: 'image/jpeg',
-        base64: outDataUrl,
-        sizeKB: Math.round((outDataUrl.length * 3) / 4 / 1024)
-      };
-    }
-
-    function getCurrentGps() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error('Trình duyệt không hỗ trợ GPS'));
-        navigator.geolocation.getCurrentPosition(
-          (pos) => resolve(`${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`),
-          (err) => reject(err),
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
-      });
-    }
-
-    // =========================================================================
-    // MODE SWITCHING, AUTH & CONNECTION HEALTH
-    // =========================================================================
-    const viewKtdk = document.getElementById('viewKtdk');
-    const viewSpecialized = document.getElementById('viewSpecialized');
-    const viewQuick = document.getElementById('viewQuick');
-    const specCtrl = initSpecializedWorkspace({
-      container: viewSpecialized,
-      db,
-      config: APP_CONFIG,
-      showToast,
-      compressImageFile,
-      openLightbox,
-      getCurrentUser: () => currentUser,
-      requireAuthorizedUser,
-      getAuthorizedProfile: () => authorizedProfile
-    });
-
-    document.querySelectorAll('.mode-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-tab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const mode = btn.dataset.mode;
-        const isSpec = ['ktd_dem', 'nhiet_do', 'pha_dat', 'dien_tro'].includes(mode);
-        viewKtdk.classList.toggle('hidden', mode !== 'ktdk');
-        viewSpecialized.classList.toggle('hidden', !isSpec);
-        viewQuick.classList.toggle('hidden', mode !== 'quick');
-        if (isSpec) specCtrl.switchType(mode);
-      });
-    });
-
-    const authBtn = document.getElementById('authBtn');
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      refreshAuthUI();
-      if (user && authorizedProfile) {
-        showToast(`Xin chào <b>${escapeHtml(formatEmployeeLabel(authorizedProfile))}</b>!`, 'success');
-      } else if (user && !authorizedProfile) {
-        showToast(`⛔ Email ${escapeHtml(user.email)} không có trong danh sách Đội QLLĐ 2!`, 'error', 6500);
-      }
-    });
-    authBtn.addEventListener('click', async () => {
-      try {
-        if (currentUser && authorizedProfile) {
-          await signOut(auth);
-          showToast('Đã đăng xuất tài khoản Google.', 'info');
-        } else {
-          await triggerGoogleLogin();
-        }
-      } catch (err) { showToast(`Lỗi đăng nhập: ${escapeHtml(err.message)}`, 'error'); }
-    });
-
-    let fbEverConnected = false;
-    onValue(ref(db, '.info/connected'), (snap) => {
-      const dot = document.getElementById('fbDot');
-      const txt = document.getElementById('fbStatusText');
-      if (snap.val() === true) {
-        fbEverConnected = true; dot.className = 'dot ok'; txt.textContent = 'Firebase: Trực tuyến';
-      } else {
-        dot.className = 'dot warn'; txt.textContent = fbEverConnected ? 'Firebase: Kết nối lại...' : 'Firebase: Đang kết nối...';
+    let app = null;
+    app = initAppShell('ktdk', ({ profile }) => {
+      if (profile && KTDK_TEAMS.includes(profile.nhom)) {
+        const kn = document.getElementById('kNhom');
+        if (kn && kn.value !== profile.nhom) { kn.value = profile.nhom; kn.dispatchEvent(new Event('change')); }
       }
     });
 
-    async function pingGas() {
-      const dot = document.getElementById('gasDot');
-      const txt = document.getElementById('gasStatusText');
-      const t0 = performance.now();
-      try {
-        const res = await fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=ping`);
-        const data = await res.json();
-        const ms = Math.round(performance.now() - t0);
-        if (data && data.ok) {
-          dot.className = 'dot ok';
-          txt.textContent = `Apps Script v${data.version || '2.0'} (${ms}ms)`;
-        } else throw new Error(data?.error || 'Ping failed');
-      } catch {
-        dot.className = 'dot err'; txt.textContent = 'Apps Script: Lỗi kết nối';
-      }
-    }
-    pingGas();
-
-    // =========================================================================
-    // MODE 1: PHIẾU KTĐK NGÀY (1 THÁNG/LẦN)
-    // =========================================================================
+    const { db, config, showToast, openLightbox, compressImageFile, getCurrentGps, requireAuthorizedUser } = app;
     const now = new Date();
     const defaultYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const defaultDateISO = `${defaultYM}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1216,93 +230,59 @@
     let selectedTeamFilter = 'ALL';
     let onlyAbnView = false;
     let currentRoute = null;
-    // Map: itemCode -> Array of { id, mode:'single'|'span', pole1, pole2, customVitri, gps, tinhtrang, bienphap, ghichu, images:[] }
     let abnormalMap = {};
     let kGenImages = [];
 
-    function getCurrentRoutePoles() {
-      if (!currentRoute) return [];
-      return KTDK_POLES_BY_ROUTE[currentRoute.id] || [];
-    }
-
-    function formatIsoToVn(iso) {
-      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
-    }
-
-    function initKtdkSelectors() {
-      kEl.nhom.innerHTML = KTDK_TEAMS.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-      populateRouteDropdown();
-    }
-
-    function getCheckedRouteIdsInMonth(ym) {
-      return new Set(ktdkReports.filter((r) => r.kyThang === ym).map((r) => r.maTuyenKtdk));
-    }
+    const getCurrentRoutePoles = () => (currentRoute ? (KTDK_POLES_BY_ROUTE[currentRoute.id] || []) : []);
+    const getCheckedRouteIdsInMonth = (ym) => new Set(ktdkReports.filter((r) => r.kyThang === ym).map((r) => r.maTuyenKtdk));
 
     function populateRouteDropdown() {
       const team = kEl.nhom.value;
       const doneSet = getCheckedRouteIdsInMonth(kEl.kyThang.value);
       const list = KTDK_ROUTES.filter((r) => r.team === team);
       const prevId = kEl.tuyen.value;
-      kEl.tuyen.innerHTML = list.map((r) => {
-        const mark = doneSet.has(r.id) ? '✅ ' : '⬜ ';
-        return `<option value="${escapeHtml(r.id)}">${mark}[${escapeHtml(r.sheet)}] ${escapeHtml(r.lineMain.substring(0, 62))} (${r.poleCount} trụ)</option>`;
-      }).join('');
+      kEl.tuyen.innerHTML = list.map((r) => `<option value="${escapeHtml(r.id)}">${doneSet.has(r.id) ? '✅ ' : '⬜ '}[${escapeHtml(r.sheet)}] ${escapeHtml(r.lineMain.substring(0, 62))}</option>`).join('');
       if (list.some((r) => r.id === prevId)) kEl.tuyen.value = prevId;
       onRouteChanged();
     }
 
     function onRouteChanged() {
-      const rid = kEl.tuyen.value;
-      currentRoute = KTDK_ROUTES.find((r) => r.id === rid) || KTDK_ROUTES[0];
+      currentRoute = KTDK_ROUTES.find((r) => r.id === kEl.tuyen.value) || KTDK_ROUTES[0];
       if (!currentRoute) return;
-
       kEl.routeInfoBox.innerHTML = `
         <div class="ri-line">I. ${escapeHtml(currentRoute.lineMain)}</div>
         <div class="ri-sub"><b>II. Đường dây chung trụ:</b> ${escapeHtml(currentRoute.lineShared || 'Không')}</div>
         <div class="route-badges">
           <span class="badge b-blue">${escapeHtml(currentRoute.voltage)}</span>
           <span class="badge b-cat">${escapeHtml(currentRoute.type)}</span>
-          <span class="badge b-green">${currentRoute.poleCount} trụ PMIS (${currentRoute.opPoleCount} đang VH)</span>
-          <span class="badge b-cat">Tab Excel: ${escapeHtml(currentRoute.sheet)}</span>
+          <span class="badge b-green">${currentRoute.poleCount} vị trí trụ</span>
         </div>
       `;
       kEl.chtt.value = currentRoute.chtt || '';
       kEl.thanhVien.value = (currentRoute.inspectors || []).map((p) => `${p.name} (${p.role})`).join('; ');
       kEl.hasCable.checked = currentRoute.type !== 'ĐDK';
-
-      // Clear previous route's abnormal pole selections when route changes
       abnormalMap = {};
       renderChecklist();
     }
 
+    kEl.nhom.innerHTML = KTDK_TEAMS.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
     kEl.nhom.addEventListener('change', populateRouteDropdown);
     kEl.kyThang.addEventListener('change', populateRouteDropdown);
     kEl.tuyen.addEventListener('change', onRouteChanged);
+    populateRouteDropdown();
 
     function createEmptyAbnEntry() {
       const poles = getCurrentRoutePoles();
-      const firstPole = poles.length ? poles[0][0] : '';
       return {
         id: `abn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        mode: 'single',
-        pole1: firstPole,
-        pole2: poles.length > 1 ? poles[1][0] : firstPole,
-        customVitri: '',
-        gps: '',
-        tinhtrang: '',
-        bienphap: '',
-        ghichu: '',
-        images: []
+        mode: 'single', pole1: poles[0]?.[0] || '', pole2: poles[1]?.[0] || poles[0]?.[0] || '',
+        customVitri: '', gps: '', tinhtrang: '', bienphap: '', ghichu: '', images: []
       };
     }
 
-    function getAbnVitriDisplay(entry) {
-      if (entry.customVitri && entry.customVitri.trim()) return entry.customVitri.trim();
-      if (entry.mode === 'span') {
-        return `Khoảng trụ ${entry.pole1 || '?'} - ${entry.pole2 || '?'}`;
-      }
-      return entry.pole1 ? `Trụ ${entry.pole1}` : '';
+    function getAbnVitriDisplay(e) {
+      if (e.customVitri && e.customVitri.trim()) return e.customVitri.trim();
+      return e.mode === 'span' ? `Khoảng trụ ${e.pole1 || '?'} - ${e.pole2 || '?'}` : (e.pole1 ? `Trụ ${e.pole1}` : '');
     }
 
     function updateAbnCounter() {
@@ -1314,153 +294,91 @@
     function renderChecklist() {
       const q = kEl.clSearch.value.trim().toLowerCase();
       const poles = getCurrentRoutePoles();
-
-      // Group checklist by sec -> sub
       const secGroups = [];
       const secMap = new Map();
       KTDK_CHECKLIST.forEach((hm) => {
         if (hm.isCable && !kEl.hasCable.checked && !(abnormalMap[hm.code]?.length)) return;
-        const isAbn = !!(abnormalMap[hm.code] && abnormalMap[hm.code].length > 0);
+        const isAbn = !!(abnormalMap[hm.code]?.length);
         if (onlyAbnView && !isAbn) return;
-        if (q) {
-          const hay = `${hm.code} ${hm.sec} ${hm.sub} ${hm.item}`.toLowerCase();
-          if (!hay.includes(q)) return;
-        }
-        if (!secMap.has(hm.sec)) {
-          const g = { sec: hm.sec, items: [] };
-          secMap.set(hm.sec, g);
-          secGroups.push(g);
-        }
+        if (q && !`${hm.code} ${hm.sec} ${hm.sub} ${hm.item}`.toLowerCase().includes(q)) return;
+        if (!secMap.has(hm.sec)) { const g = { sec: hm.sec, items: [] }; secMap.set(hm.sec, g); secGroups.push(g); }
         secMap.get(hm.sec).items.push(hm);
       });
 
       kEl.clWrap.innerHTML = '';
-      if (!secGroups.length) {
-        kEl.clWrap.innerHTML = `<div class="empty-state" style="padding:24px;">Không có hạng mục nào khớp bộ lọc.</div>`;
-        updateAbnCounter();
-        return;
-      }
+      if (!secGroups.length) { kEl.clWrap.innerHTML = `<div class="empty-state" style="padding:24px;">Không có hạng mục khớp bộ lọc.</div>`; updateAbnCounter(); return; }
 
       secGroups.forEach((grp, gIdx) => {
         const abnInSec = grp.items.reduce((s, hm) => s + (abnormalMap[hm.code]?.length || 0), 0);
         const det = document.createElement('details');
         det.className = 'cl-sec';
         if (gIdx === 0 || q || onlyAbnView || abnInSec > 0) det.open = true;
-
         const sum = document.createElement('summary');
-        sum.innerHTML = `
-          <span>${escapeHtml(grp.sec)}</span>
-          <span class="badge ${abnInSec > 0 ? 'b-red' : 'b-green'}">${abnInSec > 0 ? `${abnInSec} bất thường` : `${grp.items.length} mục ✓`}</span>
-        `;
+        sum.innerHTML = `<span>${escapeHtml(grp.sec)}</span><span class="badge ${abnInSec > 0 ? 'b-red' : 'b-green'}">${abnInSec > 0 ? `${abnInSec} bất thường` : `${grp.items.length} mục ✓`}</span>`;
         det.appendChild(sum);
 
         let lastSub = '';
         grp.items.forEach((hm) => {
-          if (hm.sub !== lastSub) {
-            lastSub = hm.sub;
-            const sh = document.createElement('div');
-            sh.className = 'cl-sub-hdr';
-            sh.textContent = hm.sub;
-            det.appendChild(sh);
-          }
-
+          if (hm.sub !== lastSub) { lastSub = hm.sub; const sh = document.createElement('div'); sh.className = 'cl-sub-hdr'; sh.textContent = hm.sub; det.appendChild(sh); }
           const entries = abnormalMap[hm.code] || [];
           const isAbn = entries.length > 0;
           const row = document.createElement('div');
           row.className = `cl-item ${isAbn ? 'is-abn' : ''}`;
           row.innerHTML = `
             <div class="cl-item-top">
-              <div class="cl-item-text">
-                <span class="cl-code">${escapeHtml(hm.code)}</span>${escapeHtml(hm.item)}
-                <span style="font-size:11px;color:#64748b;">(${escapeHtml(hm.unit)})</span>
-              </div>
+              <div class="cl-item-text"><span class="cl-code">${escapeHtml(hm.code)}</span>${escapeHtml(hm.item)} <span style="font-size:11px;color:#64748b;">(${escapeHtml(hm.unit)})</span></div>
               <div class="cl-toggle-group">
                 <button type="button" class="cl-tbtn ${!isAbn ? 'ok-active' : ''}" data-act="ok">✓ BT</button>
                 <button type="button" class="cl-tbtn ${isAbn ? 'abn-active' : ''}" data-act="abn">⚠️ Bất thường</button>
               </div>
-            </div>
-          `;
-
-          row.querySelector('[data-act="ok"]').addEventListener('click', () => {
-            delete abnormalMap[hm.code];
-            renderChecklist();
-          });
-          row.querySelector('[data-act="abn"]').addEventListener('click', () => {
-            if (!abnormalMap[hm.code] || !abnormalMap[hm.code].length) {
-              abnormalMap[hm.code] = [createEmptyAbnEntry()];
-              renderChecklist();
-            }
-          });
+            </div>`;
+          row.querySelector('[data-act="ok"]').addEventListener('click', () => { delete abnormalMap[hm.code]; renderChecklist(); });
+          row.querySelector('[data-act="abn"]').addEventListener('click', () => { if (!abnormalMap[hm.code]?.length) { abnormalMap[hm.code] = [createEmptyAbnEntry()]; renderChecklist(); } });
 
           if (isAbn) {
             const drawer = document.createElement('div');
             drawer.className = 'abn-drawer';
-
             entries.forEach((entry, eIdx) => {
               const box = document.createElement('div');
               box.className = 'abn-entry';
-
-              const poleOptionsHtml = (selectedVal) => {
-                if (!poles.length) return `<option value="">(Tuyến chưa có trụ PMIS — nhập ô bên dưới)</option>`;
-                return poles.map((p) => {
-                  const lbl = `${p[0]} ${p[2] !== 'Vận hành' ? `[${p[2]}]` : ''}`;
-                  return `<option value="${escapeHtml(p[0])}" ${p[0] === selectedVal ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
-                }).join('');
-              };
-
+              const opts = (sel) => poles.length ? poles.map((p) => `<option value="${escapeHtml(p[0])}" ${p[0] === sel ? 'selected' : ''}>${escapeHtml(p[0])}${p[2] !== 'Vận hành' ? ` [${p[2]}]` : ''}</option>`).join('') : `<option value="">(Nhập vị trí bên dưới)</option>`;
               box.innerHTML = `
-                <div class="abn-entry-hdr">
-                  <span>Điểm bất thường #${eIdx + 1} (${escapeHtml(hm.code)})</span>
-                  <button type="button" class="btn btn-danger-soft btn-sm btn-rem-entry">✕ Xóa</button>
-                </div>
+                <div class="abn-entry-hdr"><span>Điểm bất thường #${eIdx + 1} (${escapeHtml(hm.code)})</span><button type="button" class="btn btn-danger-soft btn-sm btn-rem-entry">✕ Xóa</button></div>
                 <div class="pole-picker-box">
                   <div class="pole-mode-row">
-                    <span style="font-size:11.5px;font-weight:700;color:#0c4a6e;">Chọn Trụ PMIS (tránh nhập nhầm):</span>
+                    <span style="font-size:11.5px;font-weight:700;color:#0c4a6e;">Chọn vị trí trụ:</span>
                     <button type="button" class="btn btn-sm ${entry.mode === 'single' ? 'btn-primary' : 'btn-outline'} btn-pmode" data-m="single">1 Trụ</button>
                     <button type="button" class="btn btn-sm ${entry.mode === 'span' ? 'btn-primary' : 'btn-outline'} btn-pmode" data-m="span">Khoảng trụ</button>
                     <input type="search" class="pole-filter-inp" placeholder="Lọc mã trụ..." style="width:120px;padding:4px 7px;font-size:11.5px;" />
                   </div>
                   <div class="${entry.mode === 'span' ? 'pole-row-2' : ''}">
-                    <select class="sel-pole1">${poleOptionsHtml(entry.pole1)}</select>
-                    ${entry.mode === 'span' ? `<select class="sel-pole2">${poleOptionsHtml(entry.pole2)}</select>` : ''}
+                    <select class="sel-pole1">${opts(entry.pole1)}</select>
+                    ${entry.mode === 'span' ? `<select class="sel-pole2">${opts(entry.pole2)}</select>` : ''}
                   </div>
-                  <input type="text" class="inp-custom-vt" value="${escapeHtml(entry.customVitri)}" placeholder="Hoặc nhập bổ sung (vd: Hầm cáp H1-H2, Trạm Tao Đàn)..." style="margin-top:6px;padding:6px 8px;font-size:12px;" />
+                  <input type="text" class="inp-custom-vt" value="${escapeHtml(entry.customVitri)}" placeholder="Hoặc nhập bổ sung (vd: Hầm cáp H1-H2)..." style="margin-top:6px;padding:6px 8px;font-size:12px;" />
                 </div>
                 <div class="gps-row" style="margin-bottom:7px;">
-                  <input type="text" class="inp-gps" value="${escapeHtml(entry.gps)}" placeholder="Tọa độ GPS (tự lấy khi bấm GPS)" />
+                  <input type="text" class="inp-gps" value="${escapeHtml(entry.gps)}" placeholder="Tọa độ GPS" />
                   <button type="button" class="btn btn-outline btn-sm btn-entry-gps">📍 GPS</button>
                 </div>
                 <div style="display:grid;gap:6px;">
                   <textarea class="inp-tt" placeholder="Tình trạng bất thường chi tiết (bắt buộc)..." style="min-height:54px;">${escapeHtml(entry.tinhtrang)}</textarea>
                   <input type="text" class="inp-bp" value="${escapeHtml(entry.bienphap)}" placeholder="Biện pháp đề xuất & thời gian xử lý..." />
-                  <input type="text" class="inp-gc" value="${escapeHtml(entry.ghichu)}" placeholder="Ghi chú thêm (nếu có)..." />
+                  <input type="text" class="inp-gc" value="${escapeHtml(entry.ghichu)}" placeholder="Ghi chú thêm..." />
                 </div>
-                <div style="margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-outline btn-sm btn-entry-img">📷 Đính kèm ảnh (${entry.images.length})</button>
-                  <input type="file" class="inp-entry-file" accept="image/*" multiple hidden />
-                </div>
-                <div class="preview-grid entry-previews"></div>
-              `;
-
-              // Wire pole filter
+                <div style="margin-top:7px;"><button type="button" class="btn btn-outline btn-sm btn-entry-img">📷 Đính kèm ảnh (${entry.images.length})</button><input type="file" class="inp-entry-file" accept="image/*" multiple hidden /></div>
+                <div class="preview-grid entry-previews"></div>`;
               const filterInp = box.querySelector('.pole-filter-inp');
               const sel1 = box.querySelector('.sel-pole1');
               const sel2 = box.querySelector('.sel-pole2');
               filterInp.addEventListener('input', () => {
                 const fq = filterInp.value.trim().toLowerCase();
-                const filtered = poles.filter((p) => !fq || p[0].toLowerCase().includes(fq) || p[1].toLowerCase().includes(fq));
-                const buildOpts = (cur) => filtered.map((p) => `<option value="${escapeHtml(p[0])}" ${p[0] === cur ? 'selected' : ''}>${escapeHtml(p[0])}</option>`).join('') || `<option value="">Không thấy trụ khớp</option>`;
-                sel1.innerHTML = buildOpts(entry.pole1);
-                if (filtered.length && !filtered.some((p) => p[0] === entry.pole1)) entry.pole1 = filtered[0][0];
-                if (sel2) {
-                  sel2.innerHTML = buildOpts(entry.pole2);
-                  if (filtered.length && !filtered.some((p) => p[0] === entry.pole2)) entry.pole2 = filtered[0][0];
-                }
+                const flt = poles.filter((p) => !fq || p[0].toLowerCase().includes(fq));
+                const bo = (c) => flt.map((p) => `<option value="${escapeHtml(p[0])}" ${p[0] === c ? 'selected' : ''}>${escapeHtml(p[0])}</option>`).join('') || `<option value="">Không có</option>`;
+                sel1.innerHTML = bo(entry.pole1); if (flt.length && !flt.some((p) => p[0] === entry.pole1)) entry.pole1 = flt[0][0];
+                if (sel2) { sel2.innerHTML = bo(entry.pole2); if (flt.length && !flt.some((p) => p[0] === entry.pole2)) entry.pole2 = flt[0][0]; }
               });
-
-              box.querySelectorAll('.btn-pmode').forEach((mb) => {
-                mb.addEventListener('click', () => { entry.mode = mb.dataset.m; renderChecklist(); });
-              });
+              box.querySelectorAll('.btn-pmode').forEach((mb) => mb.addEventListener('click', () => { entry.mode = mb.dataset.m; renderChecklist(); }));
               sel1.addEventListener('change', () => { entry.pole1 = sel1.value; });
               if (sel2) sel2.addEventListener('change', () => { entry.pole2 = sel2.value; });
               box.querySelector('.inp-custom-vt').addEventListener('input', (e) => { entry.customVitri = e.target.value; });
@@ -1468,100 +386,56 @@
               box.querySelector('.inp-tt').addEventListener('input', (e) => { entry.tinhtrang = e.target.value; });
               box.querySelector('.inp-bp').addEventListener('input', (e) => { entry.bienphap = e.target.value; });
               box.querySelector('.inp-gc').addEventListener('input', (e) => { entry.ghichu = e.target.value; });
-
               box.querySelector('.btn-entry-gps').addEventListener('click', async (ev) => {
-                const b = ev.currentTarget;
-                b.disabled = true; b.textContent = '⏳';
-                try {
-                  const coords = await getCurrentGps();
-                  entry.gps = coords;
-                  box.querySelector('.inp-gps').value = coords;
-                  showToast(`Đã lấy GPS: ${coords}`, 'success');
-                } catch (err) {
-                  showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error');
-                } finally { b.disabled = false; b.textContent = '📍 GPS'; }
+                const b = ev.currentTarget; b.disabled = true; b.textContent = '⏳';
+                try { const c = await getCurrentGps(); entry.gps = c; box.querySelector('.inp-gps').value = c; showToast(`GPS: ${c}`, 'success'); }
+                catch (err) { showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error'); }
+                finally { b.disabled = false; b.textContent = '📍 GPS'; }
               });
-
               box.querySelector('.btn-rem-entry').addEventListener('click', () => {
                 abnormalMap[hm.code] = abnormalMap[hm.code].filter((x) => x.id !== entry.id);
                 if (!abnormalMap[hm.code].length) delete abnormalMap[hm.code];
                 renderChecklist();
               });
-
               const fInp = box.querySelector('.inp-entry-file');
               box.querySelector('.btn-entry-img').addEventListener('click', () => fInp.click());
               fInp.addEventListener('change', async (e) => {
-                const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
-                for (const f of files.slice(0, 5)) {
-                  const compressed = await compressImageFile(f, {
-                    watermark: kEl.wmToggle.checked,
-                    gps: entry.gps,
-                    label: `${currentRoute?.sheet || ''} | ${getAbnVitriDisplay(entry)} (${hm.code})`
-                  });
-                  entry.images.push(compressed);
+                for (const f of Array.from(e.target.files || []).filter((x) => x.type.startsWith('image/')).slice(0, 5)) {
+                  entry.images.push(await compressImageFile(f, { watermark: kEl.wmToggle.checked, gps: entry.gps, label: `${currentRoute?.sheet || ''} | ${getAbnVitriDisplay(entry)}` }));
                 }
-                e.target.value = '';
-                renderChecklist();
+                e.target.value = ''; renderChecklist();
               });
-
               const pGrid = box.querySelector('.entry-previews');
               entry.images.forEach((im) => {
-                const d = document.createElement('div');
-                d.className = 'preview-item';
+                const d = document.createElement('div'); d.className = 'preview-item';
                 d.innerHTML = `<img src="${im.base64}" /><div class="preview-meta">${im.sizeKB}KB</div><button type="button" class="preview-del">×</button>`;
-                d.querySelector('.preview-del').addEventListener('click', () => {
-                  entry.images = entry.images.filter((x) => x.id !== im.id);
-                  renderChecklist();
-                });
+                d.querySelector('.preview-del').addEventListener('click', () => { entry.images = entry.images.filter((x) => x.id !== im.id); renderChecklist(); });
                 pGrid.appendChild(d);
               });
-
               drawer.appendChild(box);
             });
-
-            const addMoreBtn = document.createElement('button');
-            addMoreBtn.type = 'button';
-            addMoreBtn.className = 'btn btn-outline btn-sm';
-            addMoreBtn.textContent = '+ Thêm vị trí trụ bất thường khác cho mục này';
-            addMoreBtn.addEventListener('click', () => {
-              abnormalMap[hm.code].push(createEmptyAbnEntry());
-              renderChecklist();
-            });
-            drawer.appendChild(addMoreBtn);
+            const addMore = document.createElement('button'); addMore.type = 'button'; addMore.className = 'btn btn-outline btn-sm';
+            addMore.textContent = '+ Thêm vị trí trụ bất thường khác';
+            addMore.addEventListener('click', () => { abnormalMap[hm.code].push(createEmptyAbnEntry()); renderChecklist(); });
+            drawer.appendChild(addMore);
             row.appendChild(drawer);
           }
-
           det.appendChild(row);
         });
-
         kEl.clWrap.appendChild(det);
       });
-
       updateAbnCounter();
     }
 
     kEl.hasCable.addEventListener('change', renderChecklist);
     kEl.clSearch.addEventListener('input', renderChecklist);
-    kEl.btnOnlyAbn.addEventListener('click', () => {
-      onlyAbnView = !onlyAbnView;
-      kEl.btnOnlyAbn.className = `btn btn-sm ${onlyAbnView ? 'btn-primary' : 'btn-outline'}`;
-      renderChecklist();
-    });
-    let allExpanded = false;
-    kEl.btnExpandAll.addEventListener('click', () => {
-      allExpanded = !allExpanded;
-      kEl.clWrap.querySelectorAll('details.cl-sec').forEach((d) => { d.open = allExpanded; });
-    });
+    kEl.btnOnlyAbn.addEventListener('click', () => { onlyAbnView = !onlyAbnView; kEl.btnOnlyAbn.className = `btn btn-sm ${onlyAbnView ? 'btn-primary' : 'btn-outline'}`; renderChecklist(); });
+    let allExp = false;
+    kEl.btnExpandAll.addEventListener('click', () => { allExp = !allExp; kEl.clWrap.querySelectorAll('details.cl-sec').forEach((d) => { d.open = allExp; }); });
 
-    // General KTĐK Photos
     async function addKGenFiles(fileList) {
-      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
-      for (const f of files.slice(0, 8 - kGenImages.length)) {
-        const comp = await compressImageFile(f, {
-          watermark: kEl.wmToggle.checked,
-          label: `KTĐK ${currentRoute?.sheet || ''} | ${kEl.kyThang.value}`
-        });
-        kGenImages.push(comp);
+      for (const f of Array.from(fileList || []).filter((x) => x.type.startsWith('image/')).slice(0, 8 - kGenImages.length)) {
+        kGenImages.push(await compressImageFile(f, { watermark: kEl.wmToggle.checked, label: `KTĐK ${currentRoute?.sheet || ''} | ${kEl.kyThang.value}` }));
       }
       renderKGenPreviews();
     }
@@ -1569,13 +443,9 @@
       kEl.genImgCount.textContent = `${kGenImages.length} ảnh`;
       kEl.genPreviewGrid.innerHTML = '';
       kGenImages.forEach((im) => {
-        const d = document.createElement('div');
-        d.className = 'preview-item';
+        const d = document.createElement('div'); d.className = 'preview-item';
         d.innerHTML = `<img src="${im.base64}" /><div class="preview-meta">${im.sizeKB}KB</div><button type="button" class="preview-del">×</button>`;
-        d.querySelector('.preview-del').addEventListener('click', () => {
-          kGenImages = kGenImages.filter((x) => x.id !== im.id);
-          renderKGenPreviews();
-        });
+        d.querySelector('.preview-del').addEventListener('click', () => { kGenImages = kGenImages.filter((x) => x.id !== im.id); renderKGenPreviews(); });
         kEl.genPreviewGrid.appendChild(d);
       });
     }
@@ -1585,26 +455,19 @@
     kEl.genFileInput.addEventListener('change', (e) => { addKGenFiles(e.target.files); e.target.value = ''; });
     kEl.genCamInput.addEventListener('change', (e) => { addKGenFiles(e.target.files); e.target.value = ''; });
 
-    // Submit KTĐK Form
     document.getElementById('ktdkForm').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const actor = requireAuthorizedUser('lưu Phiếu KTĐK Ngày');
-      if (!actor) return;
-      if (!currentRoute) return;
+      if (!actor || !currentRoute) return;
 
       const flatAbnormals = [];
       for (const hm of KTDK_CHECKLIST) {
-        const entries = abnormalMap[hm.code] || [];
-        for (const e of entries) {
+        for (const e of (abnormalMap[hm.code] || [])) {
           const vt = getAbnVitriDisplay(e);
-          if (!e.tinhtrang.trim()) {
-            showToast(`Vui lòng nhập "Tình trạng bất thường" cho mục ${hm.code} (${vt || 'chưa chọn trụ'}).`, 'error');
-            return;
-          }
+          if (!e.tinhtrang.trim()) { showToast(`Vui lòng nhập tình trạng bất thường cho mục ${hm.code}.`, 'error'); return; }
           flatAbnormals.push({
             code: hm.code, sec: hm.sec, sub: hm.sub, item: hm.item, unit: hm.unit,
-            vitri: vt, gps: e.gps.trim(), tinhtrang: e.tinhtrang.trim(),
-            bienphap: e.bienphap.trim(), ghichu: e.ghichu.trim(),
+            vitri: vt, gps: e.gps.trim(), tinhtrang: e.tinhtrang.trim(), bienphap: e.bienphap.trim(), ghichu: e.ghichu.trim(),
             images: e.images.map((im) => ({ name: im.name, mimeType: im.mimeType, base64: im.base64 }))
           });
         }
@@ -1613,128 +476,63 @@
       const kyThang = kEl.kyThang.value || defaultYM;
       const ngayKT = formatIsoToVn(kEl.ngayKT.value);
       const tongHm = kEl.hasCable.checked ? 65 : 58;
-
-      kEl.btnSubmit.disabled = true;
-      kEl.progressBox.classList.add('show');
-      kEl.progressText.textContent = '1/3 • Đang đóng gói phiếu KTĐK & hình ảnh hiện trường...';
-      kEl.progressFill.style.width = '25%';
+      kEl.btnSubmit.disabled = true; kEl.progressBox.classList.add('show'); kEl.progressText.textContent = 'Đang lưu dữ liệu & hình ảnh...'; kEl.progressFill.style.width = '55%';
 
       try {
         const payload = {
-          action: 'submitKtdk',
-          apiToken: APP_CONFIG.API_SECRET_TOKEN,
-          actorEmail: actor.email,
-          kyThang,
-          ngayKiemTra: ngayKT,
-          gioBatDau: kEl.gioBD.value || '07:30',
-          gioKetThuc: kEl.gioKT.value || '16:30',
-          nhomKiemTra: currentRoute.team,
-          maTuyenKtdk: currentRoute.id,
-          maSheet: currentRoute.sheet,
-          capDienAp: currentRoute.voltage,
-          tenDuongDay: currentRoute.lineMain,
-          duongDayChungTru: currentRoute.lineShared,
-          chiHuyTrucTiep: kEl.chtt.value.trim(),
-          thanhVienKiemTra: kEl.thanhVien.value.trim(),
-          tongHmKiemTra: tongHm,
-          hasCableChecked: kEl.hasCable.checked,
-          nhanXetNhom: kEl.nhanXet.value.trim() || '- Đường dây vận hành an toàn, ổn định. Tiếp tục theo dõi định kỳ 1 tháng/lần.',
-          tenToTruong: currentRoute.toTruong || 'TRẦN NGỌC LÂM',
-          tenLanhDao: currentRoute.lanhDao || 'TRẦN CÔNG ĐẸP',
-          nguonDongBo: currentUser ? `theantoan.vn (${currentUser.email})` : 'theantoan.vn/tools/sms',
-          abnormals: flatAbnormals,
-          images: kGenImages.map((im) => ({ name: im.name, mimeType: im.mimeType, base64: im.base64 }))
+          action: 'submitKtdk', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email,
+          kyThang, ngayKiemTra: ngayKT, gioBatDau: kEl.gioBD.value || '07:30', gioKetThuc: kEl.gioKT.value || '16:30',
+          nhomKiemTra: currentRoute.team, maTuyenKtdk: currentRoute.id, maSheet: currentRoute.sheet, capDienAp: currentRoute.voltage,
+          tenDuongDay: currentRoute.lineMain, duongDayChungTru: currentRoute.lineShared,
+          chiHuyTrucTiep: kEl.chtt.value.trim(), thanhVienKiemTra: kEl.thanhVien.value.trim(),
+          tongHmKiemTra: tongHm, hasCableChecked: kEl.hasCable.checked,
+          nhanXetNhom: kEl.nhanXet.value.trim() || '- Đường dây vận hành an toàn, ổn định.',
+          tenToTruong: currentRoute.toTruong || 'TRẦN NGỌC LÂM', tenLanhDao: currentRoute.lanhDao || 'TRẦN CÔNG ĐẸP',
+          abnormals: flatAbnormals, images: kGenImages.map((im) => ({ name: im.name, mimeType: im.mimeType, base64: im.base64 }))
         };
-
-        kEl.progressText.textContent = `2/3 • Đang ghi Google Sheet (${flatAbnormals.length} bất thường) & tải ảnh lên Drive...`;
-        kEl.progressFill.style.width = '60%';
-
-        const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(config.GAS_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
         const result = await res.json();
-        if (!result || !result.ok) throw new Error(result?.error || 'Apps Script trả về lỗi');
+        if (!result || !result.ok) throw new Error(result?.error || 'Lỗi lưu phiếu');
 
-        kEl.progressText.textContent = '3/3 • Đang đồng bộ phiếu KTĐK lên Firebase RTDB...';
-        kEl.progressFill.style.width = '88%';
+        kEl.progressFill.style.width = '90%';
+        await set(ref(db, `${config.FB_KTDK_PATH}/${result.maPhieu}`), {
+          maPhieu: result.maPhieu, soPhieu: result.soPhieu, kyThang, ngayKiemTra: ngayKT,
+          gioBatDau: payload.gioBatDau, gioKetThuc: payload.gioKetThuc, nhomKiemTra: currentRoute.team,
+          maTuyenKtdk: currentRoute.id, maSheet: currentRoute.sheet, capDienAp: currentRoute.voltage,
+          tenDuongDay: currentRoute.lineMain, duongDayChungTru: currentRoute.lineShared,
+          chiHuyTrucTiep: payload.chiHuyTrucTiep, thanhVienKiemTra: payload.thanhVienKiemTra,
+          tongHmKiemTra: tongHm, soHmBinhThuong: Math.max(0, tongHm - flatAbnormals.length), soHmBatThuong: flatAbnormals.length,
+          hasCableChecked: kEl.hasCable.checked, totalImages: result.totalImages || 0, folderUrl: result.folderUrl || '',
+          generalImages: result.generalImages || [], abnormals: result.abnormals || [],
+          nhanXetNhom: payload.nhanXetNhom, yKienToTruong: '', tenToTruong: payload.tenToTruong,
+          yKienLanhDao: '', tenLanhDao: payload.tenLanhDao, trangThaiDuyet: result.trangThaiDuyet || 'Chờ Tổ trưởng duyệt',
+          timestamp: result.timestamp, createdAtMs: Date.now()
+        });
 
-        const fbReport = {
-          maPhieu: result.maPhieu,
-          soPhieu: result.soPhieu,
-          kyThang,
-          ngayKiemTra: ngayKT,
-          gioBatDau: payload.gioBatDau,
-          gioKetThuc: payload.gioKetThuc,
-          nhomKiemTra: currentRoute.team,
-          maTuyenKtdk: currentRoute.id,
-          maSheet: currentRoute.sheet,
-          capDienAp: currentRoute.voltage,
-          tenDuongDay: currentRoute.lineMain,
-          duongDayChungTru: currentRoute.lineShared,
-          chiHuyTrucTiep: payload.chiHuyTrucTiep,
-          thanhVienKiemTra: payload.thanhVienKiemTra,
-          tongHmKiemTra: tongHm,
-          soHmBinhThuong: Math.max(0, tongHm - flatAbnormals.length),
-          soHmBatThuong: flatAbnormals.length,
-          hasCableChecked: kEl.hasCable.checked,
-          totalImages: result.totalImages || 0,
-          folderUrl: result.folderUrl || '',
-          generalImages: result.generalImages || [],
-          abnormals: result.abnormals || [],
-          nhanXetNhom: payload.nhanXetNhom,
-          yKienToTruong: '',
-          tenToTruong: payload.tenToTruong,
-          yKienLanhDao: '',
-          tenLanhDao: payload.tenLanhDao,
-          trangThaiDuyet: result.trangThaiDuyet || 'Chờ Tổ trưởng duyệt',
-          timestamp: result.timestamp,
-          createdAtMs: Date.now()
-        };
-
-        await set(ref(db, `${APP_CONFIG.FB_KTDK_PATH}/${result.maPhieu}`), fbReport);
-
-        kEl.progressText.textContent = `✅ Đã lưu phiếu KTĐK: ${result.maPhieu} (${result.soPhieu})`;
-        kEl.progressFill.style.width = '100%';
-        const dLink = result.folderUrl ? ` • <a href="${result.folderUrl}" target="_blank">Mở Drive ↗</a>` : '';
-        showToast(`Lưu thành công phiếu <b>${escapeHtml(result.maPhieu)}</b> (${result.soPhieu})${dLink}`, 'success', 6500);
-
-        // Reset form state for next route
-        abnormalMap = {};
-        kGenImages = [];
-        kEl.nhanXet.value = '';
-        renderKGenPreviews();
-        renderChecklist();
-        setTimeout(() => kEl.progressBox.classList.remove('show'), 1800);
+        kEl.progressText.textContent = `✅ Đã lưu phiếu: ${result.maPhieu}`; kEl.progressFill.style.width = '100%';
+        showToast(`Lưu thành công phiếu <b>${escapeHtml(result.maPhieu)}</b> (${result.soPhieu})`, 'success', 6000);
+        abnormalMap = {}; kGenImages = []; kEl.nhanXet.value = ''; renderKGenPreviews(); renderChecklist();
+        setTimeout(() => kEl.progressBox.classList.remove('show'), 1600);
       } catch (err) {
-        kEl.progressBox.classList.remove('show');
-        showToast(`Lỗi lưu phiếu KTĐK: ${escapeHtml(err.message)}`, 'error', 7000);
-      } finally {
-        kEl.btnSubmit.disabled = false;
-      }
+        kEl.progressBox.classList.remove('show'); showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error', 7000);
+      } finally { kEl.btnSubmit.disabled = false; }
     });
 
-    // Firebase Listener for KTĐK Reports
-    onValue(ref(db, APP_CONFIG.FB_KTDK_PATH), (snap) => {
-      const val = snap.val() || {};
-      ktdkReports = Object.values(val).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    onValue(ref(db, config.FB_KTDK_PATH), (snap) => {
+      ktdkReports = Object.values(snap.val() || {}).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
       renderKtdkDashboard();
       populateRouteDropdown();
     });
 
     function getFilteredKtdkReports() {
-      const ym = kEl.filterMonth.value;
-      const appSt = kEl.filterApproval.value;
-      const q = kEl.searchReports.value.trim().toLowerCase();
+      const ym = kEl.filterMonth.value, appSt = kEl.filterApproval.value, q = kEl.searchReports.value.trim().toLowerCase();
       return ktdkReports.filter((r) => {
         if (ym && r.kyThang !== ym) return false;
         if (selectedTeamFilter !== 'ALL' && r.nhomKiemTra !== selectedTeamFilter) return false;
         if (appSt !== 'ALL' && r.trangThaiDuyet !== appSt) return false;
         if (q) {
           const abnTxt = (r.abnormals || []).map((a) => `${a.vitri} ${a.tinhtrang}`).join(' ');
-          const hay = `${r.maPhieu} ${r.soPhieu} ${r.maSheet} ${r.tenDuongDay} ${r.nhomKiemTra} ${r.chiHuyTrucTiep} ${abnTxt}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          if (!`${r.maPhieu} ${r.soPhieu} ${r.maSheet} ${r.tenDuongDay} ${r.nhomKiemTra} ${r.chiHuyTrucTiep} ${abnTxt}`.toLowerCase().includes(q)) return false;
         }
         return true;
       });
@@ -1745,63 +543,43 @@
       const monthReports = ktdkReports.filter((r) => !ym || r.kyThang === ym);
       const checkedRoutes = new Set(monthReports.map((r) => r.maTuyenKtdk));
       const totalRoutes = KTDK_ROUTES.length;
-      const pct = totalRoutes ? Math.round((checkedRoutes.size / totalRoutes) * 100) : 0;
-
       kEl.kpiProgress.textContent = `${checkedRoutes.size} / ${totalRoutes}`;
-      kEl.kpiPct.textContent = `${pct}% tuyến đã kiểm tra tháng ${ym}`;
+      kEl.kpiPct.textContent = `${totalRoutes ? Math.round((checkedRoutes.size / totalRoutes) * 100) : 0}% tuyến đã kiểm tra tháng ${ym}`;
       kEl.kpiReports.textContent = monthReports.length;
       kEl.kpiApproved.textContent = `${monthReports.filter((r) => r.trangThaiDuyet === 'Đã duyệt hoàn tất').length} đã duyệt hoàn tất`;
       kEl.kpiAbnormals.textContent = monthReports.reduce((s, r) => s + (Number(r.soHmBatThuong) || (r.abnormals || []).length), 0);
       kEl.kpiPhotos.textContent = monthReports.reduce((s, r) => s + (Number(r.totalImages) || 0), 0);
 
-      // Rebuild team chips (preserving month input)
       const monthCtrl = kEl.teamChips.firstElementChild;
-      kEl.teamChips.innerHTML = '';
-      kEl.teamChips.appendChild(monthCtrl);
-
+      kEl.teamChips.innerHTML = ''; kEl.teamChips.appendChild(monthCtrl);
       const makeChip = (label, key, done, total) => {
-        const b = document.createElement('button');
-        b.type = 'button';
+        const b = document.createElement('button'); b.type = 'button';
         b.className = `team-chip ${selectedTeamFilter === key ? 'active' : ''}`;
         b.innerHTML = `${escapeHtml(label)}<span class="cnt">(${done}/${total})</span>`;
         b.addEventListener('click', () => { selectedTeamFilter = key; renderKtdkDashboard(); });
         kEl.teamChips.appendChild(b);
       };
-
       makeChip('Tất cả Đội', 'ALL', checkedRoutes.size, totalRoutes);
-      KTDK_TEAMS.forEach((team) => {
-        const tRoutes = KTDK_ROUTES.filter((r) => r.team === team);
-        const tDone = tRoutes.filter((r) => checkedRoutes.has(r.id)).length;
-        makeChip(team, team, tDone, tRoutes.length);
-      });
+      KTDK_TEAMS.forEach((t) => { const tr = KTDK_ROUTES.filter((r) => r.team === t); makeChip(t, t, tr.filter((r) => checkedRoutes.has(r.id)).length, tr.length); });
 
-      // Render filtered reports list
       const list = getFilteredKtdkReports();
       kEl.listCountBadge.textContent = `${list.length} phiếu`;
       kEl.reportsFeed.innerHTML = '';
-      if (!list.length) {
-        kEl.reportsFeed.innerHTML = `<div class="empty-state">Chưa có phiếu KTĐK nào trong kỳ <b>${escapeHtml(ym)}</b>. Hãy lập phiếu đầu tiên bên khung trái!</div>`;
-        return;
-      }
+      if (!list.length) { kEl.reportsFeed.innerHTML = `<div class="empty-state">Chưa có phiếu KTĐK nào trong kỳ <b>${escapeHtml(ym)}</b>.</div>`; return; }
 
       list.forEach((rep) => {
-        const card = document.createElement('article');
-        card.className = 'record-card';
+        const card = document.createElement('article'); card.className = 'record-card';
         const abns = Array.isArray(rep.abnormals) ? rep.abnormals : [];
         const appBadge = rep.trangThaiDuyet === 'Đã duyệt hoàn tất' ? 'b-green' : (rep.trangThaiDuyet === 'Chờ Lãnh đạo Đội duyệt' ? 'b-blue' : 'b-amber');
-
         const abnListHtml = abns.length ? `<div class="abn-summary-list">${abns.map((a) => {
           const imgs = Array.isArray(a.images) ? a.images : [];
           return `<div class="abn-summary-item">
-            <div><b>[${escapeHtml(a.code)}] ${escapeHtml(a.vitri || 'Chưa rõ trụ')}</b>${a.gps ? ` • <a href="https://www.google.com/maps?q=${encodeURIComponent(a.gps)}" target="_blank">🗺️ ${escapeHtml(a.gps)}</a>` : ''}</div>
+            <div><b>[${escapeHtml(a.code)}] ${escapeHtml(a.vitri || '')}</b>${a.gps ? ` • <a href="https://www.google.com/maps?q=${encodeURIComponent(a.gps)}" target="_blank">🗺️ ${escapeHtml(a.gps)}</a>` : ''}</div>
             <div style="margin-top:2px;">• <b>Tình trạng:</b> ${escapeHtml(a.tinhtrang)}</div>
             ${a.bienphap ? `<div>• <b>Biện pháp:</b> ${escapeHtml(a.bienphap)}</div>` : ''}
-            ${imgs.length ? `<div class="rec-thumbs">${imgs.map((im, i) => `
-              <div class="rec-thumb" data-preview="${escapeHtml(im.previewUrl || im.url)}" data-drive="${escapeHtml(im.url)}" data-cap="${escapeHtml(rep.maPhieu + ' - ' + a.vitri + ' #' + (i + 1))}">
-                <img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" loading="lazy" />
-              </div>`).join('')}</div>` : ''}
+            ${imgs.length ? `<div class="rec-thumbs">${imgs.map((im, i) => `<div class="rec-thumb" data-preview="${escapeHtml(im.previewUrl || im.url)}" data-drive="${escapeHtml(im.url)}" data-cap="${escapeHtml(rep.maPhieu + ' - ' + a.vitri + ' #' + (i + 1))}"><img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" loading="lazy" /></div>`).join('')}</div>` : ''}
           </div>`;
-        }).join('')}</div>` : `<div class="rec-body" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">✅ Toàn bộ ${rep.tongHmKiemTra || 65} hạng mục kiểm tra đạt trạng thái Bình thường.</div>`;
+        }).join('')}</div>` : `<div class="rec-body" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">✅ Toàn bộ hạng mục kiểm tra đạt trạng thái Bình thường.</div>`;
 
         card.innerHTML = `
           <div class="record-top">
@@ -1814,22 +592,17 @@
             </div>
           </div>
           <div class="rec-title">[${escapeHtml(rep.maSheet)}] ${escapeHtml(rep.tenDuongDay)}</div>
-          <div class="rec-meta">
-            <span>📅 ${escapeHtml(rep.ngayKiemTra)} (${escapeHtml(rep.gioBatDau)}–${escapeHtml(rep.gioKetThuc)})</span>
-            <span>👷 CHTT: <b>${escapeHtml(rep.chiHuyTrucTiep)}</b></span>
-            <span>📷 ${rep.totalImages || 0} ảnh</span>
-          </div>
+          <div class="rec-meta"><span>📅 ${escapeHtml(rep.ngayKiemTra)} (${escapeHtml(rep.gioBatDau)}–${escapeHtml(rep.gioKetThuc)})</span><span>👷 CHTT: <b>${escapeHtml(rep.chiHuyTrucTiep)}</b></span><span>📷 ${rep.totalImages || 0} ảnh</span></div>
           ${abnListHtml}
           <div class="rec-footer">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-success btn-sm btn-exp-xlsx">📥 Excel (.xlsx)</button>
               <button type="button" class="btn btn-primary btn-sm btn-exp-pdf">🖨️ In / PDF Chuẩn</button>
-              ${rep.folderUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rep.folderUrl)}" target="_blank">📁 Drive</a>` : ''}
+              ${rep.folderUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rep.folderUrl)}" target="_blank">📁 Ảnh</a>` : ''}
             </div>
             <button type="button" class="btn btn-outline btn-sm btn-toggle-approve">✍️ Ký duyệt (VII &amp; VIII)</button>
           </div>
           <div class="approval-box hidden">
-            <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:7px;">Phê duyệt phiếu KTĐK (Đồng bộ 2 chiều Firebase + Google Sheet)</div>
             <div class="form-grid">
               <div class="field"><label>VII. Ý kiến Tổ Đường Dây</label><input type="text" class="ap-yk-tt" value="${escapeHtml(rep.yKienToTruong || '- Nhóm lập kế hoạch kiểm tra/tuần tra định kỳ đúng quy định.')}" /></div>
               <div class="field"><label>Tổ trưởng ký</label><input type="text" class="ap-ten-tt" value="${escapeHtml(rep.tenToTruong || 'TRẦN NGỌC LÂM')}" /></div>
@@ -1844,47 +617,29 @@
               </select>
               <button type="button" class="btn btn-primary btn-sm btn-save-approve">💾 Lưu phê duyệt</button>
             </div>
-          </div>
-        `;
+          </div>`;
 
-        card.querySelectorAll('.rec-thumb').forEach((th) => {
-          th.addEventListener('click', () => openLightbox(th.dataset.preview, th.dataset.drive, th.dataset.cap));
-        });
-        card.querySelector('.btn-exp-xlsx').addEventListener('click', () => {
-          exportSingleReportExcel(rep, KTDK_CHECKLIST);
-          showToast(`Đã xuất file Excel chuẩn EVNHCMC cho tuyến <b>${escapeHtml(rep.maSheet)}</b>!`, 'success');
-        });
+        card.querySelectorAll('.rec-thumb').forEach((th) => th.addEventListener('click', () => openLightbox(th.dataset.preview, th.dataset.drive, th.dataset.cap)));
+        card.querySelector('.btn-exp-xlsx').addEventListener('click', () => { exportSingleReportExcel(rep, KTDK_CHECKLIST); showToast(`Đã xuất Excel tuyến <b>${escapeHtml(rep.maSheet)}</b>!`, 'success'); });
         card.querySelector('.btn-exp-pdf').addEventListener('click', () => openOfficialPrintView(rep, KTDK_CHECKLIST));
-
         const apBox = card.querySelector('.approval-box');
         card.querySelector('.btn-toggle-approve').addEventListener('click', () => apBox.classList.toggle('hidden'));
         card.querySelector('.btn-save-approve').addEventListener('click', async (ev) => {
-          const actor = requireAuthorizedUser('phê duyệt Phiếu KTĐK');
-          if (!actor) return;
-          const btn = ev.currentTarget;
-          btn.disabled = true; btn.textContent = '⏳...';
+          const actor = requireAuthorizedUser('phê duyệt Phiếu KTĐK'); if (!actor) return;
+          const btn = ev.currentTarget; btn.disabled = true; btn.textContent = '⏳...';
           const upd = {
-            yKienToTruong: apBox.querySelector('.ap-yk-tt').value.trim(),
-            tenToTruong: apBox.querySelector('.ap-ten-tt').value.trim(),
-            yKienLanhDao: apBox.querySelector('.ap-yk-ld').value.trim(),
-            tenLanhDao: apBox.querySelector('.ap-ten-ld').value.trim(),
+            yKienToTruong: apBox.querySelector('.ap-yk-tt').value.trim(), tenToTruong: apBox.querySelector('.ap-ten-tt').value.trim(),
+            yKienLanhDao: apBox.querySelector('.ap-yk-ld').value.trim(), tenLanhDao: apBox.querySelector('.ap-ten-ld').value.trim(),
             trangThaiDuyet: apBox.querySelector('.ap-status').value
           };
           try {
-            await update(ref(db, `${APP_CONFIG.FB_KTDK_PATH}/${rep.maPhieu}`), upd);
-            const r = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'approveKtdk', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email, maPhieu: rep.maPhieu, ...upd })
-            });
-            const d = await r.json();
-            if (!d.ok) throw new Error(d.error || 'Sheet error');
-            showToast(`Đã cập nhật phê duyệt <b>${escapeHtml(rep.maPhieu)}</b> → ${escapeHtml(upd.trangThaiDuyet)}`, 'success');
-          } catch (err) {
-            showToast(`Lỗi lưu phê duyệt: ${escapeHtml(err.message)}`, 'error');
-          } finally { btn.disabled = false; btn.textContent = '💾 Lưu phê duyệt'; }
+            await update(ref(db, `${config.FB_KTDK_PATH}/${rep.maPhieu}`), upd);
+            const r = await fetch(config.GAS_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approveKtdk', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, maPhieu: rep.maPhieu, ...upd }) });
+            const d = await r.json(); if (!d.ok) throw new Error(d.error);
+            showToast(`Đã phê duyệt <b>${escapeHtml(rep.maPhieu)}</b> → ${escapeHtml(upd.trangThaiDuyet)}`, 'success');
+          } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
+          finally { btn.disabled = false; btn.textContent = '💾 Lưu phê duyệt'; }
         });
-
         kEl.reportsFeed.appendChild(card);
       });
     }
@@ -1892,269 +647,23 @@
     kEl.filterMonth.addEventListener('change', renderKtdkDashboard);
     kEl.searchReports.addEventListener('input', renderKtdkDashboard);
     kEl.filterApproval.addEventListener('change', renderKtdkDashboard);
-
     document.getElementById('btnExportMonthWorkbook').addEventListener('click', () => {
       const list = getFilteredKtdkReports();
-      if (!list.length) {
-        showToast('Chưa có phiếu KTĐK nào trong kỳ lọc hiện tại để xuất Workbook.', 'error');
-        return;
-      }
-      const lbl = selectedTeamFilter === 'ALL' ? 'Doi_QLLD2' : selectedTeamFilter;
-      exportBatchWorkbookExcel(list, lbl, kEl.filterMonth.value, KTDK_CHECKLIST);
-      showToast(`Đã xuất Workbook chuẩn EVNHCMC (${list.length} sheet tuyến + 1 sheet Tổng hợp)!`, 'success');
+      if (!list.length) { showToast('Chưa có phiếu trong kỳ lọc.', 'error'); return; }
+      exportBatchWorkbookExcel(list, selectedTeamFilter === 'ALL' ? 'Doi_QLLD2' : selectedTeamFilter, kEl.filterMonth.value, KTDK_CHECKLIST);
+      showToast(`Đã xuất Workbook (${list.length} tuyến)!`, 'success');
     });
-
     document.getElementById('btnSyncKtdkSheet').addEventListener('click', async (ev) => {
-      const btn = ev.currentTarget;
-      btn.disabled = true; btn.textContent = '⏳...';
+      const actor = requireAuthorizedUser('đồng bộ dữ liệu'); if (!actor) return;
+      const b = ev.currentTarget; b.disabled = true; b.textContent = '⏳...';
       try {
-        const res = await fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=listktdk&month=${encodeURIComponent(kEl.filterMonth.value)}`);
+        const res = await fetch(`${config.GAS_WEBAPP_URL}?action=listktdk&month=${encodeURIComponent(kEl.filterMonth.value)}`);
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Sync failed');
-        for (const r of (data.reports || [])) {
-          if (!r.maPhieu) continue;
-          await update(ref(db, `${APP_CONFIG.FB_KTDK_PATH}/${r.maPhieu}`), r);
-        }
-        showToast(`Đã đồng bộ ${data.count || 0} phiếu KTĐK từ Google Sheet sang Firebase!`, 'success');
-      } catch (err) {
-        showToast(`Lỗi đồng bộ KTĐK: ${escapeHtml(err.message)}`, 'error');
-      } finally { btn.disabled = false; btn.textContent = '🔄 Đồng bộ từ Sheet'; }
-    });
-
-    initKtdkSelectors();
-
-    // =========================================================================
-    // MODE 2: GHI NHẬN NHANH HIỆN TRƯỜNG (v1.0 + QUICK ROUTE/POLE PICKER)
-    // =========================================================================
-    const qRoutePick = document.getElementById('qRoutePick');
-    const qPolePick = document.getElementById('qPolePick');
-    qRoutePick.innerHTML = `<option value="">-- Chọn tuyến Đội QLLĐ 2 --</option>` +
-      KTDK_ROUTES.map((r) => `<option value="${escapeHtml(r.id)}">[${escapeHtml(r.sheet)}] ${escapeHtml(r.lineMain.substring(0, 55))}</option>`).join('');
-
-    qRoutePick.addEventListener('change', () => {
-      const rid = qRoutePick.value;
-      const rt = KTDK_ROUTES.find((r) => r.id === rid);
-      const poles = KTDK_POLES_BY_ROUTE[rid] || [];
-      qPolePick.innerHTML = `<option value="">-- Chọn vị trí trụ (${poles.length}) --</option>` +
-        poles.map((p) => `<option value="${escapeHtml(p[0])}">${escapeHtml(p[0])} (${escapeHtml(p[2])})</option>`).join('');
-      if (rt) document.getElementById('viTri').value = `[${rt.sheet}] ${rt.lineMain}`;
-    });
-    qPolePick.addEventListener('change', () => {
-      const rt = KTDK_ROUTES.find((r) => r.id === qRoutePick.value);
-      if (rt && qPolePick.value) {
-        document.getElementById('viTri').value = `Trụ ${qPolePick.value} — [${rt.sheet}] ${rt.lineMain}`;
-      }
-    });
-
-    let selectedPriority = 'Bình thường';
-    let selectedStatusFilter = 'ALL';
-    let pendingImages = [];
-    let allRecords = [];
-
-    const qEl = {
-      nguoiGui: document.getElementById('nguoiGui'),
-      donVi: document.getElementById('donVi'),
-      tieuDe: document.getElementById('tieuDe'),
-      phanLoai: document.getElementById('phanLoai'),
-      viTri: document.getElementById('viTri'),
-      gps: document.getElementById('gps'),
-      gpsMapLink: document.getElementById('gpsMapLink'),
-      noiDung: document.getElementById('noiDung'),
-      charCount: document.getElementById('charCount'),
-      imgCountLabel: document.getElementById('imgCountLabel'),
-      previewGrid: document.getElementById('previewGrid'),
-      wmToggle: document.getElementById('watermarkToggle'),
-      progressBox: document.getElementById('progressBox'),
-      progressText: document.getElementById('progressText'),
-      progressFill: document.getElementById('progressFill'),
-      btnSubmit: document.getElementById('btnSubmit'),
-      feedList: document.getElementById('feedList'),
-      searchInput: document.getElementById('searchInput')
-    };
-    qEl.nguoiGui.value = localStorage.getItem('tnht_nguoiGui') || '';
-    qEl.donVi.value = localStorage.getItem('tnht_donVi') || 'Đội QLLĐ 2';
-
-    onValue(ref(db, APP_CONFIG.FB_QUICK_PATH), (snap) => {
-      const val = snap.val() || {};
-      allRecords = Object.values(val).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-      document.getElementById('kpiTotal').textContent = allRecords.length;
-      document.getElementById('kpiNew').textContent = allRecords.filter((r) => (r.trangThai || 'Mới tiếp nhận') === 'Mới tiếp nhận').length;
-      document.getElementById('kpiUrgent').textContent = allRecords.filter((r) => r.mucDoUuTien === 'Khẩn cấp' || r.mucDoUuTien === 'Cao').length;
-      document.getElementById('kpiImages').textContent = allRecords.reduce((s, r) => s + (Number(r.imageCount) || (r.images ? r.images.length : 0)), 0);
-      renderQuickFeed();
-    });
-
-    function renderQuickFeed() {
-      const q = qEl.searchInput.value.trim().toLowerCase();
-      const filtered = allRecords.filter((r) => {
-        if (selectedStatusFilter !== 'ALL' && (r.trangThai || 'Mới tiếp nhận') !== selectedStatusFilter) return false;
-        if (!q) return true;
-        return `${r.recordId} ${r.tieuDe} ${r.nguoiGui} ${r.donVi} ${r.viTri} ${r.noiDung}`.toLowerCase().includes(q);
-      });
-      if (!filtered.length) {
-        qEl.feedList.innerHTML = `<div class="empty-state">Chưa có phiếu ghi nhận nhanh phù hợp.</div>`;
-        return;
-      }
-      qEl.feedList.innerHTML = '';
-      filtered.forEach((rec) => {
-        const card = document.createElement('article');
-        card.className = 'record-card';
-        const st = rec.trangThai || 'Mới tiếp nhận';
-        const stCls = st === 'Đã hoàn thành' ? 'b-green' : (st === 'Đang xử lý' ? 'b-blue' : 'b-amber');
-        const imgs = Array.isArray(rec.images) ? rec.images : [];
-        card.innerHTML = `
-          <div class="record-top">
-            <span class="rec-id">${escapeHtml(rec.recordId)}</span>
-            <div class="badges">
-              <span class="badge b-cat">${escapeHtml(rec.phanLoai || 'Ghi nhận')}</span>
-              <span class="badge b-prio-${escapeHtml(rec.mucDoUuTien || 'Bình thường')}">${escapeHtml(rec.mucDoUuTien || 'Bình thường')}</span>
-              <span class="badge ${stCls}">${escapeHtml(st)}</span>
-            </div>
-          </div>
-          <div class="rec-title">${escapeHtml(rec.tieuDe)}</div>
-          <div class="rec-meta">
-            <span>👤 <b>${escapeHtml(rec.nguoiGui)}</b>${rec.donVi ? ' • ' + escapeHtml(rec.donVi) : ''}</span>
-            <span>🕒 ${escapeHtml(rec.timestamp)}</span>
-            ${rec.viTri ? `<span>📍 ${escapeHtml(rec.viTri)}</span>` : ''}
-          </div>
-          <div class="rec-body">${escapeHtml(rec.noiDung)}</div>
-          ${imgs.length ? `<div class="rec-thumbs">${imgs.map((im, i) => `
-            <div class="rec-thumb" data-preview="${escapeHtml(im.previewUrl || im.url)}" data-drive="${escapeHtml(im.url)}" data-cap="${escapeHtml(rec.recordId + ' #' + (i + 1))}">
-              <img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" loading="lazy" />
-            </div>`).join('')}</div>` : ''}
-          <div class="rec-footer">
-            <div>${rec.folderUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rec.folderUrl)}" target="_blank">📁 Drive (${imgs.length})</a>` : ''}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <select class="q-st" style="width:auto;padding:5px 8px;font-size:12px;">
-                <option value="Mới tiếp nhận" ${st === 'Mới tiếp nhận' ? 'selected' : ''}>Mới tiếp nhận</option>
-                <option value="Đang xử lý" ${st === 'Đang xử lý' ? 'selected' : ''}>Đang xử lý</option>
-                <option value="Đã hoàn thành" ${st === 'Đã hoàn thành' ? 'selected' : ''}>Đã hoàn thành</option>
-              </select>
-              <input type="text" class="q-note" value="${escapeHtml(rec.ghiChuXuLy || '')}" placeholder="Ghi chú..." style="width:165px;padding:5px 8px;font-size:12px;" />
-              <button type="button" class="btn btn-outline btn-sm q-save">💾 Lưu</button>
-            </div>
-          </div>
-        `;
-        card.querySelectorAll('.rec-thumb').forEach((th) => th.addEventListener('click', () => openLightbox(th.dataset.preview, th.dataset.drive, th.dataset.cap)));
-        card.querySelector('.q-save').addEventListener('click', async (ev) => {
-          const actor = requireAuthorizedUser('cập nhật trạng thái phiếu');
-          if (!actor) return;
-          const b = ev.currentTarget; b.disabled = true; b.textContent = '⏳';
-          const newStatus = card.querySelector('.q-st').value;
-          const newNote = card.querySelector('.q-note').value.trim();
-          try {
-            await update(ref(db, `${APP_CONFIG.FB_QUICK_PATH}/${rec.recordId}`), { trangThai: newStatus, ghiChuXuLy: newNote });
-            const r = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
-              method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'updateStatus', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email, recordId: rec.recordId, status: newStatus, note: newNote })
-            });
-            const d = await r.json();
-            if (!d.ok) throw new Error(d.error);
-            showToast(`Đã cập nhật ${escapeHtml(rec.recordId)} → ${escapeHtml(newStatus)}`, 'success');
-          } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
-          finally { b.disabled = false; b.textContent = '💾 Lưu'; }
-        });
-        qEl.feedList.appendChild(card);
-      });
-    }
-
-    document.getElementById('priorityRow').addEventListener('click', (e) => {
-      const b = e.target.closest('.prio-btn'); if (!b) return;
-      document.querySelectorAll('#priorityRow .prio-btn').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active'); selectedPriority = b.dataset.val;
-    });
-    qEl.noiDung.addEventListener('input', () => { qEl.charCount.textContent = `${qEl.noiDung.value.length} ký tự`; });
-    document.getElementById('btnGetGps').addEventListener('click', async (e) => {
-      const b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
-      try {
-        const c = await getCurrentGps();
-        qEl.gps.value = c;
-        qEl.gpsMapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(c)}`;
-        qEl.gpsMapLink.style.display = 'inline';
-        showToast(`GPS: ${c}`, 'success');
-      } catch (err) { showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error'); }
-      finally { b.disabled = false; b.textContent = '📍 Lấy GPS'; }
-    });
-
-    async function handleQuickFiles(fileList) {
-      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
-      for (const f of files.slice(0, APP_CONFIG.MAX_IMAGES - pendingImages.length)) {
-        pendingImages.push(await compressImageFile(f, { watermark: qEl.wmToggle.checked, gps: qEl.gps.value.trim(), label: qEl.viTri.value.trim() }));
-      }
-      renderQuickPreviews();
-    }
-    function renderQuickPreviews() {
-      qEl.imgCountLabel.textContent = `${pendingImages.length} ảnh`;
-      qEl.previewGrid.innerHTML = '';
-      pendingImages.forEach((im) => {
-        const d = document.createElement('div');
-        d.className = 'preview-item';
-        d.innerHTML = `<img src="${im.base64}" /><div class="preview-meta">${im.sizeKB}KB</div><button type="button" class="preview-del">×</button>`;
-        d.querySelector('.preview-del').addEventListener('click', () => { pendingImages = pendingImages.filter((x) => x.id !== im.id); renderQuickPreviews(); });
-        qEl.previewGrid.appendChild(d);
-      });
-    }
-    document.getElementById('btnPickFiles').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('fileInput').click(); });
-    document.getElementById('btnCaptureCamera').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('cameraInput').click(); });
-    document.getElementById('dropzone').addEventListener('click', () => document.getElementById('fileInput').click());
-    document.getElementById('fileInput').addEventListener('change', (e) => { handleQuickFiles(e.target.files); e.target.value = ''; });
-    document.getElementById('cameraInput').addEventListener('change', (e) => { handleQuickFiles(e.target.files); e.target.value = ''; });
-
-    document.getElementById('intakeForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const actor = requireAuthorizedUser('gửi thông tin hiện trường');
-      if (!actor) return;
-      const nguoiGui = qEl.nguoiGui.value.trim(), donVi = qEl.donVi.value.trim(), tieuDe = qEl.tieuDe.value.trim(), noiDung = qEl.noiDung.value.trim();
-      if (!nguoiGui || !tieuDe || !noiDung) { showToast('Nhập đủ Người gửi, Tiêu đề và Nội dung.', 'error'); return; }
-      localStorage.setItem('tnht_nguoiGui', nguoiGui); localStorage.setItem('tnht_donVi', donVi);
-      qEl.btnSubmit.disabled = true; qEl.progressBox.classList.add('show'); qEl.progressText.textContent = 'Đang gửi dữ liệu & tải ảnh...'; qEl.progressFill.style.width = '55%';
-      try {
-        const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'submit', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email,
-            nguoiGui, donVi, tieuDe, phanLoai: qEl.phanLoai.value, mucDoUuTien: selectedPriority,
-            viTri: qEl.viTri.value.trim(), gps: qEl.gps.value.trim(), noiDung,
-            nguonDongBo: currentUser ? `theantoan.vn (${currentUser.email})` : 'theantoan.vn/tools/sms',
-            images: pendingImages.map((i) => ({ name: i.name, mimeType: i.mimeType, base64: i.base64 }))
-          })
-        });
-        const r = await res.json();
-        if (!r.ok) throw new Error(r.error);
-        await set(ref(db, `${APP_CONFIG.FB_QUICK_PATH}/${r.recordId}`), {
-          recordId: r.recordId, timestamp: r.timestamp, createdAtMs: Date.now(),
-          nguoiGui, donVi, tieuDe, phanLoai: qEl.phanLoai.value, mucDoUuTien: selectedPriority,
-          viTri: qEl.viTri.value.trim(), gps: qEl.gps.value.trim(), noiDung,
-          imageCount: r.imageCount || 0, folderUrl: r.folderUrl || '', images: r.images || [],
-          trangThai: 'Mới tiếp nhận', ghiChuXuLy: ''
-        });
-        showToast(`Đã gửi phiếu <b>${escapeHtml(r.recordId)}</b>!`, 'success');
-        qEl.tieuDe.value = ''; qEl.noiDung.value = ''; pendingImages = []; renderQuickPreviews();
-      } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
-      finally { qEl.btnSubmit.disabled = false; qEl.progressBox.classList.remove('show'); }
-    });
-
-    qEl.searchInput.addEventListener('input', renderQuickFeed);
-    document.getElementById('statusFilters').addEventListener('click', (e) => {
-      const b = e.target.closest('.filter-pill'); if (!b) return;
-      document.querySelectorAll('#statusFilters .filter-pill').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active'); selectedStatusFilter = b.dataset.status; renderQuickFeed();
-    });
-    document.getElementById('btnSyncSheet').addEventListener('click', async () => {
-      const res = await fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=list&limit=100`);
-      const data = await res.json();
-      if (data.ok) {
-        for (const r of (data.records || [])) if (r.recordId) await update(ref(db, `${APP_CONFIG.FB_QUICK_PATH}/${r.recordId}`), r);
-        showToast(`Đã đồng bộ ${data.count} phiếu từ Sheet!`, 'success');
-      }
-    });
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      if (!allRecords.length) return;
-      const hdr = ['Ma_Phieu','Thoi_Gian','Nguoi_Gui','Don_Vi','Tieu_De','Phan_Loai','Uu_Tien','Vi_Tri','GPS','Noi_Dung','So_Anh','Drive','Trang_Thai','Ghi_Chu'];
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\uFEFF' + [hdr.join(','), ...allRecords.map((r) => [r.recordId,r.timestamp,r.nguoiGui,r.donVi,r.tieuDe,r.phanLoai,r.mucDoUuTien,r.viTri,r.gps,r.noiDung,r.imageCount||0,r.folderUrl||'',r.trangThai||'',r.ghiChuXuLy||''].map(esc).join(','))].join('\r\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `TiepNhan_HienTruong_${defaultDateISO}.csv`; a.click();
+        if (!data.ok) throw new Error(data.error);
+        for (const r of (data.reports || [])) if (r.maPhieu) await update(ref(db, `${config.FB_KTDK_PATH}/${r.maPhieu}`), r);
+        showToast(`Đã đồng bộ ${data.count || 0} phiếu!`, 'success');
+      } catch (err) { showToast(`Lỗi đồng bộ: ${escapeHtml(err.message)}`, 'error'); }
+      finally { b.disabled = false; b.textContent = '🔄 Đồng bộ dữ liệu'; }
     });
   </script>
 </body>
