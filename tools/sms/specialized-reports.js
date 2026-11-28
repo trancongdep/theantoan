@@ -89,8 +89,8 @@ function nowTimeVn() {
 }
 
 export function initSpecializedWorkspace(ctx) {
-  // ctx = { container, db, config, showToast, compressImageFile, openLightbox, getCurrentUser }
-  const { container, db, config, showToast, compressImageFile, openLightbox, getCurrentUser } = ctx;
+  // ctx = { container, db, config, showToast, compressImageFile, openLightbox, getCurrentUser, requireAuthorizedUser, getAuthorizedProfile }
+  const { container, db, config, showToast, compressImageFile, openLightbox, getCurrentUser, requireAuthorizedUser, getAuthorizedProfile } = ctx;
 
   let activeType = 'ktd_dem';
   let allSpecReports = { ktd_dem: [], nhiet_do: [], pha_dat: [], dien_tro: [] };
@@ -583,13 +583,15 @@ export function initSpecializedWorkspace(ctx) {
       });
       card.querySelector('.sp-exp-pdf').addEventListener('click', () => openSpecializedPrintModal(rep, activeType));
       card.querySelector('.sp-ap-save').addEventListener('click', async (ev) => {
+        const actor = requireAuthorizedUser('phê duyệt hồ sơ');
+        if (!actor) return;
         const btn = ev.currentTarget; btn.disabled = true; btn.textContent = '⏳';
         const st = card.querySelector('.sp-ap-st').value;
         try {
-          await update(ref(db, `field_intake/meta/specialized_reports/${activeType}/${rep.maPhieu}`), { trangThaiDuyet: st });
+          await update(ref(db, `field_intake/meta/specialized_reports/${activeType}/${rep.maPhieu}`), { trangThaiDuyet: st, approvedBy: `${actor.name} (${actor.chucVu})` });
           const r = await fetch(config.GAS_WEBAPP_URL, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'approveSpecialized', apiToken: config.API_SECRET_TOKEN, reportType: activeType, maPhieu: rep.maPhieu, trangThaiDuyet: st })
+            body: JSON.stringify({ action: 'approveSpecialized', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, reportType: activeType, maPhieu: rep.maPhieu, trangThaiDuyet: st })
           });
           const d = await r.json();
           if (!d.ok) throw new Error(d.error);
@@ -676,6 +678,8 @@ export function initSpecializedWorkspace(ctx) {
     // Submit form
     container.querySelector('#spForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const actor = requireAuthorizedUser(`lưu phiếu ${SPECIALIZED_META[activeType].shortName}`);
+      if (!actor) return;
       if (!selectedRoute || !currentEntries.length) return;
       const btn = container.querySelector('#spBtnSubmit');
       const pBox = container.querySelector('#spProgressBox');
@@ -690,6 +694,7 @@ export function initSpecializedWorkspace(ctx) {
       const payload = {
         action: 'submitSpecialized',
         apiToken: config.API_SECRET_TOKEN,
+        actorEmail: actor.email,
         reportType: activeType,
         period,
         ngayKiemTra: ngayKT,
@@ -766,6 +771,11 @@ export function initSpecializedWorkspace(ctx) {
       activeType = type;
       pendingImages = [];
       renderShell();
+      const prof = getAuthorizedProfile?.();
+      if (prof && KTDK_TEAMS.includes(prof.nhom)) {
+        const sel = container.querySelector('#spNhom');
+        if (sel) { sel.value = prof.nhom; populateRoutes(); }
+      }
     }
   };
 }

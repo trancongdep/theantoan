@@ -396,6 +396,34 @@
     .lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 10px; }
     .lightbox-bar { margin-top: 12px; display: flex; gap: 10px; align-items: center; color: #e2e8f0; font-size: 13px; }
 
+    /* AUTH BANNER & ACCOUNT PILL */
+    .auth-user-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(22, 163, 74, 0.22); border: 1px solid rgba(74, 222, 128, 0.45); color: #dcfce7;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .auth-user-pill.denied {
+      background: rgba(220, 38, 38, 0.25); border-color: rgba(248, 113, 113, 0.5); color: #fee2e2;
+    }
+    .auth-banner {
+      max-width: 1460px; margin: 12px auto 0; padding: 11px 18px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .auth-banner.guest { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .auth-banner.ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+    .auth-banner.denied { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+
+    .auth-modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 180;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-modal-bg.open { display: flex; }
+    .auth-modal-card {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px;
+      box-shadow: var(--shadow-lg); text-align: center;
+    }
+
     @media (max-width: 1140px) {
       .main-grid, .main-grid.quick-grid { grid-template-columns: 1fr; }
       .feed-list { max-height: none; }
@@ -423,7 +451,8 @@
         <span class="pill"><span class="dot warn" id="gasDot"></span><span id="gasStatusText">Apps Script: Đang kiểm tra...</span></span>
         <a class="pill" href="https://docs.google.com/spreadsheets/d/1NGwvZzxBq_nM5z5WS7BlPkE62zbkV92M5LWd3vZ_taM/edit" target="_blank" rel="noopener">📊 Google Sheet</a>
         <a class="pill" href="https://drive.google.com/drive/folders/1eX7JGORmY27JZF4sh2cF29yEYCQCALWP" target="_blank" rel="noopener">🖼️ Drive Ảnh</a>
-        <button class="pill" id="authBtn" type="button">🔐 Đăng nhập Google</button>
+        <span id="authProfilePill" class="auth-user-pill hidden"></span>
+        <button class="pill" id="authBtn" type="button">🔐 Đăng nhập Gmail LĐ2</button>
       </div>
     </div>
   </header>
@@ -444,6 +473,14 @@
       </div>
     </div>
   </nav>
+
+  <!-- MANDATORY GMAIL AUTH STATUS BANNER -->
+  <div style="padding:0 20px;">
+    <div id="authGateBanner" class="auth-banner guest">
+      <span id="authBannerText">🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật dữ liệu hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2 (Phụ lục 1)</b>.</span>
+      <button type="button" class="btn btn-primary btn-sm" id="authBannerBtn">🔐 Đăng nhập Gmail Đội QLLĐ 2</button>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- MODE 1: PHIẾU KIỂM TRA ĐỊNH KỲ NGÀY (1 THÁNG/LẦN)                     -->
@@ -790,6 +827,21 @@
     </div>
   </div>
 
+  <!-- LOGIN GATE MODAL -->
+  <div class="auth-modal-bg" id="authGateModal">
+    <div class="auth-modal-card">
+      <div style="font-size:36px;margin-bottom:8px;">🔐</div>
+      <h3 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px;">Yêu cầu đăng nhập Gmail Đội QLLĐ 2</h3>
+      <p id="authModalMsg" style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+        Để cập nhật hoặc phê duyệt thông tin, nhân viên bắt buộc đăng nhập bằng tài khoản Gmail đã đăng ký trong danh sách <b>LĐ2 - Phụ lục 1</b>.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="authModalLoginBtn">🔐 Đăng nhập bằng Google</button>
+        <button type="button" class="btn btn-outline" id="authModalCloseBtn">Đóng (Chỉ xem)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS -->
   <div class="toast-wrap" id="toastWrap"></div>
 
@@ -800,6 +852,7 @@
     import { KTDK_TEAMS, KTDK_CHECKLIST, KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
     import { exportSingleReportExcel, exportBatchWorkbookExcel, openOfficialPrintView } from './ktdk-export.js';
     import { initSpecializedWorkspace } from './specialized-reports.js';
+    import { DEFAULT_LD2_ROSTER, findEmployeeByEmail, formatEmployeeLabel } from './ld2-auth.js';
 
     const APP_CONFIG = {
       GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzJOxOdtgn9ETeaxSgw0eupYvyey8On0ICPI_adn4hqj7749dTWYZgr5V2tfZaN0a_D1w/exec',
@@ -828,9 +881,109 @@
     const googleProvider = new GoogleAuthProvider();
 
     // =========================================================================
-    // SHARED HELPERS & IMAGE COMPRESSION
+    // SHARED HELPERS, MANDATORY LD2 GMAIL AUTH & IMAGE COMPRESSION
     // =========================================================================
     let currentUser = null;
+    let ld2Roster = [...DEFAULT_LD2_ROSTER];
+    let authorizedProfile = null;
+
+    // Silently refresh live employee whitelist from Google Sheet tab DM_NhanSu_LD2
+    fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=roster`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.ok && Array.isArray(d.roster) && d.roster.length > 0) {
+          ld2Roster = d.roster;
+          refreshAuthUI();
+        }
+      })
+      .catch(() => {});
+
+    const authGateModal = document.getElementById('authGateModal');
+    const authModalMsg = document.getElementById('authModalMsg');
+    document.getElementById('authModalCloseBtn').addEventListener('click', () => authGateModal.classList.remove('open'));
+    authGateModal.addEventListener('click', (e) => { if (e.target === authGateModal) authGateModal.classList.remove('open'); });
+
+    async function triggerGoogleLogin() {
+      googleProvider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, googleProvider);
+        authGateModal.classList.remove('open');
+      } catch (err) {
+        showToast(`Lỗi đăng nhập Google: ${escapeHtml(err.message)}`, 'error');
+      }
+    }
+    document.getElementById('authModalLoginBtn').addEventListener('click', triggerGoogleLogin);
+    document.getElementById('authBannerBtn').addEventListener('click', () => {
+      if (currentUser && !authorizedProfile) triggerGoogleLogin();
+      else if (!currentUser) triggerGoogleLogin();
+      else signOut(auth).then(() => showToast('Đã đăng xuất tài khoản.', 'info'));
+    });
+
+    function requireAuthorizedUser(actionLabel = 'cập nhật dữ liệu') {
+      if (!currentUser) {
+        authModalMsg.innerHTML = `Bạn cần đăng nhập bằng <b>Gmail đã đăng ký trong danh sách Đội QLLĐ 2</b> để thực hiện: <b>${escapeHtml(actionLabel)}</b>.`;
+        authGateModal.classList.add('open');
+        showToast(`🔒 Bắt buộc đăng nhập Gmail Đội QLLĐ 2 để ${escapeHtml(actionLabel)}!`, 'error');
+        return null;
+      }
+      if (!authorizedProfile) {
+        authModalMsg.innerHTML = `Gmail <b>${escapeHtml(currentUser.email)}</b> chưa có trong danh sách <b>LĐ2 - Phụ lục 1 (tab DM_NhanSu_LD2)</b>. Vui lòng chọn đúng Gmail đã đăng ký!`;
+        authGateModal.classList.add('open');
+        showToast(`⛔ Tài khoản ${escapeHtml(currentUser.email)} không có quyền cập nhật!`, 'error', 6000);
+        return null;
+      }
+      return authorizedProfile;
+    }
+
+    function refreshAuthUI() {
+      const pill = document.getElementById('authProfilePill');
+      const banner = document.getElementById('authGateBanner');
+      const bText = document.getElementById('authBannerText');
+      const bBtn = document.getElementById('authBannerBtn');
+
+      if (!currentUser) {
+        authorizedProfile = null;
+        pill.classList.add('hidden');
+        authBtn.textContent = '🔐 Đăng nhập Gmail LĐ2';
+        banner.className = 'auth-banner guest';
+        bText.innerHTML = `🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật dữ liệu hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2 (LĐ2 - Phụ lục 1)</b>.`;
+        bBtn.textContent = '🔐 Đăng nhập Gmail Đội QLLĐ 2';
+        bBtn.className = 'btn btn-primary btn-sm';
+        return;
+      }
+
+      authorizedProfile = findEmployeeByEmail(ld2Roster, currentUser.email);
+      if (authorizedProfile) {
+        pill.className = 'auth-user-pill';
+        pill.textContent = `👤 ${authorizedProfile.name} • ${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
+        authBtn.textContent = '🚪 Đăng xuất';
+        banner.className = 'auth-banner ok';
+        bText.innerHTML = `✅ <b>Tài khoản đã xác thực:</b> <b>${escapeHtml(authorizedProfile.name)}</b> (MSNV: ${escapeHtml(authorizedProfile.msnv)}) — <b>${escapeHtml(authorizedProfile.chucVu)}</b> • <b>${escapeHtml(authorizedProfile.nhom)}</b> <span style="opacity:0.8;">(${escapeHtml(currentUser.email)})</span>`;
+        bBtn.textContent = '🚪 Đăng xuất';
+        bBtn.className = 'btn btn-outline btn-sm';
+
+        // Auto-fill Quick form & select user's assigned team
+        const ng = document.getElementById('nguoiGui');
+        const dv = document.getElementById('donVi');
+        if (ng) ng.value = authorizedProfile.name;
+        if (dv) dv.value = `${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
+        if (KTDK_TEAMS.includes(authorizedProfile.nhom)) {
+          const kn = document.getElementById('kNhom');
+          if (kn && kn.value !== authorizedProfile.nhom) {
+            kn.value = authorizedProfile.nhom;
+            kn.dispatchEvent(new Event('change'));
+          }
+        }
+      } else {
+        pill.className = 'auth-user-pill denied';
+        pill.textContent = `⛔ ${currentUser.email} (Chưa đăng ký LĐ2)`;
+        authBtn.textContent = '🔄 Đổi Gmail';
+        banner.className = 'auth-banner denied';
+        bText.innerHTML = `⛔ <b>Tài khoản chưa được cấp quyền:</b> Email <b>${escapeHtml(currentUser.email)}</b> không nằm trong danh sách Gmail đăng ký <b>LĐ2 - Phụ lục 1</b> (tab <code>DM_NhanSu_LD2</code>). Bạn chỉ có quyền xem.`;
+        bBtn.textContent = '🔄 Chọn Gmail khác';
+        bBtn.className = 'btn btn-primary btn-sm';
+      }
+    }
     const toastWrap = document.getElementById('toastWrap');
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
@@ -939,7 +1092,9 @@
       showToast,
       compressImageFile,
       openLightbox,
-      getCurrentUser: () => currentUser
+      getCurrentUser: () => currentUser,
+      requireAuthorizedUser,
+      getAuthorizedProfile: () => authorizedProfile
     });
 
     document.querySelectorAll('.mode-tab').forEach((btn) => {
@@ -958,19 +1113,21 @@
     const authBtn = document.getElementById('authBtn');
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      if (user) {
-        const display = user.displayName || user.email || 'Đã đăng nhập';
-        authBtn.textContent = `👤 ${display.split(' ').slice(-2).join(' ')} (Thoát)`;
-        const ng = document.getElementById('nguoiGui');
-        if (!ng.value.trim() && user.displayName) ng.value = user.displayName;
-      } else {
-        authBtn.textContent = '🔐 Đăng nhập Google';
+      refreshAuthUI();
+      if (user && authorizedProfile) {
+        showToast(`Xin chào <b>${escapeHtml(formatEmployeeLabel(authorizedProfile))}</b>!`, 'success');
+      } else if (user && !authorizedProfile) {
+        showToast(`⛔ Email ${escapeHtml(user.email)} không có trong danh sách Đội QLLĐ 2!`, 'error', 6500);
       }
     });
     authBtn.addEventListener('click', async () => {
       try {
-        if (currentUser) { await signOut(auth); showToast('Đã đăng xuất Google.', 'info'); }
-        else { await signInWithPopup(auth, googleProvider); showToast('Đăng nhập Google thành công!', 'success'); }
+        if (currentUser && authorizedProfile) {
+          await signOut(auth);
+          showToast('Đã đăng xuất tài khoản Google.', 'info');
+        } else {
+          await triggerGoogleLogin();
+        }
       } catch (err) { showToast(`Lỗi đăng nhập: ${escapeHtml(err.message)}`, 'error'); }
     });
 
@@ -1431,6 +1588,8 @@
     // Submit KTĐK Form
     document.getElementById('ktdkForm').addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      const actor = requireAuthorizedUser('lưu Phiếu KTĐK Ngày');
+      if (!actor) return;
       if (!currentRoute) return;
 
       const flatAbnormals = [];
@@ -1464,6 +1623,7 @@
         const payload = {
           action: 'submitKtdk',
           apiToken: APP_CONFIG.API_SECRET_TOKEN,
+          actorEmail: actor.email,
           kyThang,
           ngayKiemTra: ngayKT,
           gioBatDau: kEl.gioBD.value || '07:30',
@@ -1699,6 +1859,8 @@
         const apBox = card.querySelector('.approval-box');
         card.querySelector('.btn-toggle-approve').addEventListener('click', () => apBox.classList.toggle('hidden'));
         card.querySelector('.btn-save-approve').addEventListener('click', async (ev) => {
+          const actor = requireAuthorizedUser('phê duyệt Phiếu KTĐK');
+          if (!actor) return;
           const btn = ev.currentTarget;
           btn.disabled = true; btn.textContent = '⏳...';
           const upd = {
@@ -1713,7 +1875,7 @@
             const r = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'approveKtdk', apiToken: APP_CONFIG.API_SECRET_TOKEN, maPhieu: rep.maPhieu, ...upd })
+              body: JSON.stringify({ action: 'approveKtdk', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email, maPhieu: rep.maPhieu, ...upd })
             });
             const d = await r.json();
             if (!d.ok) throw new Error(d.error || 'Sheet error');
@@ -1875,6 +2037,8 @@
         `;
         card.querySelectorAll('.rec-thumb').forEach((th) => th.addEventListener('click', () => openLightbox(th.dataset.preview, th.dataset.drive, th.dataset.cap)));
         card.querySelector('.q-save').addEventListener('click', async (ev) => {
+          const actor = requireAuthorizedUser('cập nhật trạng thái phiếu');
+          if (!actor) return;
           const b = ev.currentTarget; b.disabled = true; b.textContent = '⏳';
           const newStatus = card.querySelector('.q-st').value;
           const newNote = card.querySelector('.q-note').value.trim();
@@ -1882,7 +2046,7 @@
             await update(ref(db, `${APP_CONFIG.FB_QUICK_PATH}/${rec.recordId}`), { trangThai: newStatus, ghiChuXuLy: newNote });
             const r = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
               method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'updateStatus', apiToken: APP_CONFIG.API_SECRET_TOKEN, recordId: rec.recordId, status: newStatus, note: newNote })
+              body: JSON.stringify({ action: 'updateStatus', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email, recordId: rec.recordId, status: newStatus, note: newNote })
             });
             const d = await r.json();
             if (!d.ok) throw new Error(d.error);
@@ -1938,6 +2102,8 @@
 
     document.getElementById('intakeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const actor = requireAuthorizedUser('gửi thông tin hiện trường');
+      if (!actor) return;
       const nguoiGui = qEl.nguoiGui.value.trim(), donVi = qEl.donVi.value.trim(), tieuDe = qEl.tieuDe.value.trim(), noiDung = qEl.noiDung.value.trim();
       if (!nguoiGui || !tieuDe || !noiDung) { showToast('Nhập đủ Người gửi, Tiêu đề và Nội dung.', 'error'); return; }
       localStorage.setItem('tnht_nguoiGui', nguoiGui); localStorage.setItem('tnht_donVi', donVi);
@@ -1946,7 +2112,7 @@
         const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'submit', apiToken: APP_CONFIG.API_SECRET_TOKEN,
+            action: 'submit', apiToken: APP_CONFIG.API_SECRET_TOKEN, actorEmail: actor.email,
             nguoiGui, donVi, tieuDe, phanLoai: qEl.phanLoai.value, mucDoUuTien: selectedPriority,
             viTri: qEl.viTri.value.trim(), gps: qEl.gps.value.trim(), noiDung,
             nguonDongBo: currentUser ? `theantoan.vn (${currentUser.email})` : 'theantoan.vn/tools/sms',
