@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiếp Nhận Thông Tin & Hình Ảnh Hiện Trường | theantoan.vn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #ea580c;
+      --warning-soft: #ffedd5;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #172554 100%);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+    .dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+    .dot.err { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Main 2-column Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 460px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-2);
+      margin-bottom: 6px;
+    }
+
+    .req { color: var(--danger); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    /* Priority Selector */
+    .priority-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .prio-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .prio-btn.active[data-val="Thấp"] { background: #f1f5f9; border-color: #64748b; color: #334155; }
+    .prio-btn.active[data-val="Bình thường"] { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .prio-btn.active[data-val="Cao"] { background: #ffedd5; border-color: #ea580c; color: #c2410c; }
+    .prio-btn.active[data-val="Khẩn cấp"] { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+
+    /* GPS Row */
+    .gps-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .gps-row input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--navy-2);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: #cbd5e1; }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 14.5px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 4/3;
+      background: #0f172a;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-meta {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 3px 6px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .preview-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+    .progress-box.show { display: block; }
+    .progress-text { font-size: 12.5px; font-weight: 700; color: #1e40af; margin-bottom: 6px; }
+    .progress-bar-bg { height: 7px; border-radius: 99px; background: #dbeafe; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #06b6d4); transition: width 0.3s ease; }
+
+    /* Feed Controls */
+    .toolbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface-soft);
+    }
+
+    .toolbar .search-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Feed List */
+    .feed-list {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .record-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .rec-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .b-cat { background: #f1f5f9; color: #334155; }
+    .b-prio-Khẩn\ cấp { background: #fee2e2; color: #b91c1c; }
+    .b-prio-Cao { background: #ffedd5; color: #c2410c; }
+    .b-prio-Bình\ thường { background: #e0f2fe; color: #0369a1; }
+    .b-prio-Thấp { background: #f1f5f9; color: #475569; }
+    .b-st-new { background: #fef3c7; color: #92400e; }
+    .b-st-prog { background: #dbeafe; color: #1d4ed8; }
+    .b-st-done { background: #dcfce7; color: #15803d; }
+
+    .rec-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .rec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .rec-meta a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .rec-meta a:hover { text-decoration: underline; }
+
+    .rec-body {
+      font-size: 13.5px;
+      color: #334155;
+      white-space: pre-wrap;
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #f1f5f9;
+      margin-bottom: 12px;
+    }
+
+    .rec-thumbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .rec-thumb {
+      width: 92px;
+      height: 70px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      background: #0f172a;
+    }
+
+    .rec-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s;
+    }
+    .rec-thumb:hover img { transform: scale(1.06); }
+
+    .rec-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-select {
+      width: auto;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+
+    .note-input {
+      width: 190px;
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid #3b82f6;
+      animation: slideIn 0.22s ease;
+    }
+    .toast.success { border-left-color: #22c55e; }
+    .toast.error { border-left-color: #ef4444; }
+    .toast a { color: #93c5fd; text-decoration: underline; }
+
+    @keyframes slideIn {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 78vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-bar {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1040px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .feed-list { max-height: none; }
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .priority-row { grid-template-columns: repeat(2, 1fr); }
+      .container { padding: 12px; }
+      .note-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">TN</div>
+        <div>
+          <div class="brand-title">Cổng Tiếp Nhận Thông Tin & Hình Ảnh Hiện Trường</div>
+          <div class="brand-sub">Đồng bộ thời gian thực Firebase RTDB • Google Sheets • Google Drive</div>
+        </div>
+      </div>
+      <div class="status-group">
+        <span class="pill" id="fbStatusPill" title="Trạng thái kết nối Firebase Realtime Database">
+          <span class="dot warn" id="fbDot"></span>
+          <span id="fbStatusText">Firebase: Đang kết nối...</span>
+        </span>
+        <span class="pill" id="gasStatusPill" title="Trạng thái kết nối Google Apps Script Backend">
+          <span class="dot warn" id="gasDot"></span>
+          <span id="gasStatusText">Apps Script: Đang kiểm tra...</span>
+        </span>
+        <a class="pill" href="https://docs.google.com/spreadsheets/d/1NGwvZzxBq_nM5z5WS7BlPkE62zbkV92M5LWd3vZ_taM/edit" target="_blank" rel="noopener">
+          📊 Google Sheet
+        </a>
+        <a class="pill" href="https://drive.google.com/drive/folders/1eX7JGORmY27JZF4sh2cF29yEYCQCALWP" target="_blank" rel="noopener">
+          🖼️ Drive Ảnh
+        </a>
+        <button class="pill" id="authBtn" type="button">🔐 Đăng nhập Google</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI STRIP -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Tổng phiếu tiếp nhận</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📋</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Mới tiếp nhận</div>
+          <div class="kpi-val" id="kpiNew">0</div>
+        </div>
+        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⚡</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Ưu tiên Khẩn cấp / Cao</div>
+          <div class="kpi-val" id="kpiUrgent">0</div>
+        </div>
+        <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">🚨</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Tổng ảnh lưu Drive</div>
+          <div class="kpi-val" id="kpiImages">0</div>
+        </div>
+        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">📷</div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <section class="main-grid">
+      <!-- LEFT: SUBMISSION FORM -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✍️ Gửi thông tin & hình ảnh hiện trường</div>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Tự động lưu Sheet + Drive</span>
+        </div>
+        <div class="card-body">
+          <form id="intakeForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="nguoiGui">Người gửi <span class="req">*</span></label>
+                <input id="nguoiGui" type="text" placeholder="VD: Trần Công Đẹp" required />
+              </div>
+              <div class="field">
+                <label for="donVi">Đơn vị / Tổ công tác</label>
+                <input id="donVi" type="text" placeholder="VD: Đội QLLĐ 2" />
+              </div>
+              <div class="field full">
+                <label for="tieuDe">Tiêu đề báo cáo / ghi nhận <span class="req">*</span></label>
+                <input id="tieuDe" type="text" placeholder="VD: Kiểm tra hiện trường vị trí trụ 12 tuyến 171" required />
+              </div>
+              <div class="field full">
+                <label for="phanLoai">Phân loại thông tin</label>
+                <select id="phanLoai">
+                  <option value="Kiểm tra định kỳ">Kiểm tra định kỳ</option>
+                  <option value="Phát hiện tồn tại">Phát hiện tồn tại</option>
+                  <option value="Sự cố khẩn cấp">Sự cố khẩn cấp</option>
+                  <option value="Khảo sát hiện trường">Khảo sát hiện trường</option>
+                  <option value="Báo cáo tiến độ">Báo cáo tiến độ</option>
+                  <option value="Ghi nhận khác">Ghi nhận khác</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Mức độ ưu tiên</label>
+                <div class="priority-row" id="priorityRow">
+                  <button type="button" class="prio-btn" data-val="Thấp">Thấp</button>
+                  <button type="button" class="prio-btn active" data-val="Bình thường">Bình thường</button>
+                  <button type="button" class="prio-btn" data-val="Cao">Cao</button>
+                  <button type="button" class="prio-btn" data-val="Khẩn cấp">Khẩn cấp</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="viTri">Vị trí / Địa điểm</label>
+                <input id="viTri" type="text" placeholder="VD: Trụ 12, P. Thủ Đức, TP.HCM" />
+              </div>
+              <div class="field full">
+                <label for="gps">
+                  <span>Tọa độ GPS</span>
+                  <a id="gpsMapLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:11.5px;color:var(--primary);">Xem bản đồ ↗</a>
+                </label>
+                <div class="gps-row">
+                  <input id="gps" type="text" placeholder="10.823100, 106.629700" />
+                  <button type="button" class="btn btn-outline" id="btnGetGps">📍 Lấy GPS</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="noiDung">
+                  <span>Nội dung chi tiết <span class="req">*</span></span>
+                  <span id="charCount" style="font-size:11px;color:var(--text-muted);font-weight:500;">0 ký tự</span>
+                </label>
+                <textarea id="noiDung" placeholder="Mô tả chi tiết tình trạng hiện trường, số liệu đo đạc, kiến nghị xử lý..." required></textarea>
+              </div>
+            </div>
+
+            <!-- IMAGE UPLOAD -->
+            <div class="field">
+              <label>
+                <span>Hình ảnh hiện trường (Tối đa 10 ảnh)</span>
+                <span id="imgCountLabel" style="font-size:11.5px;color:var(--primary);">0 ảnh</span>
+              </label>
+              <div class="dropzone" id="dropzone">
+                <div class="dropzone-title">📷 Kéo thả hình ảnh vào đây hoặc chọn từ máy</div>
+                <div class="dropzone-sub">Tự động nén ảnh thông minh (~250KB/ảnh) để tải lên Google Drive siêu nhanh</div>
+                <div class="upload-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnPickFiles">🖼️ Chọn nhiều ảnh</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCaptureCamera">📸 Chụp camera</button>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" multiple hidden />
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="watermarkToggle" checked />
+                <span>Tự động đóng dấu ngày giờ + tọa độ GPS lên góc dưới ảnh</span>
+              </label>
+              <div class="preview-grid" id="previewGrid"></div>
+            </div>
+
+            <div class="progress-box" id="progressBox">
+              <div class="progress-text" id="progressText">Đang chuẩn bị dữ liệu...</div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit" id="btnSubmit">
+              🚀 Gửi thông tin & Lưu Drive / Sheet / Firebase
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- RIGHT: REAL-TIME FEED -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📡 Danh sách tiếp nhận thời gian thực</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnSyncSheet" title="Tải lại dữ liệu từ Google Sheet và đồng bộ vào Firebase">
+              🔄 Đồng bộ Sheet
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input type="search" id="searchInput" placeholder="🔍 Tìm mã phiếu, tiêu đề, người gửi, vị trí..." />
+          </div>
+          <div class="filter-pills" id="statusFilters">
+            <button type="button" class="filter-pill active" data-status="ALL">Tất cả</button>
+            <button type="button" class="filter-pill" data-status="Mới tiếp nhận">Mới</button>
+            <button type="button" class="filter-pill" data-status="Đang xử lý">Đang xử lý</button>
+            <button type="button" class="filter-pill" data-status="Đã hoàn thành">Hoàn thành</button>
+          </div>
+        </div>
+
+        <div class="feed-list" id="feedList">
+          <div class="empty-state">Đang tải dữ liệu thời gian thực từ Firebase...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <a id="lightboxDriveLink" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Mở trên Google Drive ↗</a>
+      <button type="button" class="btn btn-outline btn-sm" id="lightboxClose">✕ Đóng</button>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+    import {
+      getDatabase, ref, set, update, onValue
+    } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+
+    // =========================================================================
+    // CONFIGURATION (Firebase ldct-opms-v1 /field_intake + Google Apps Script)
+    // =========================================================================
+    const APP_CONFIG = {
+      GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzJOxOdtgn9ETeaxSgw0eupYvyey8On0ICPI_adn4hqj7749dTWYZgr5V2tfZaN0a_D1w/exec',
+      API_SECRET_TOKEN: 'TNHT_2026_EVN_SECURE_KEY',
+      FIREBASE_BRANCH: 'field_intake/records',
+      MAX_IMAGES: 10,
+      MAX_IMG_DIM: 1600,
+      JPEG_QUALITY: 0.82
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAT0HsIPakq4kQ5metSQuNIO_opQoA2UTY",
+      authDomain: "ldct-opms-v1.firebaseapp.com",
+      databaseURL: "https://ldct-opms-v1-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ldct-opms-v1",
+      storageBucket: "ldct-opms-v1.firebasestorage.app",
+      messagingSenderId: "1050649873198",
+      appId: "1:1050649873198:web:24d1e2c56ad7e3e7bfc8bf",
+      measurementId: "G-G3C7S70E05"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getDatabase(fbApp);
+    const auth = getAuth(fbApp);
+    const googleProvider = new GoogleAuthProvider();
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let selectedPriority = 'Bình thường';
+    let selectedStatusFilter = 'ALL';
+    let pendingImages = []; // [{ id, name, mimeType, base64, sizeKB, previewUrl }]
+    let allRecords = [];
+    let currentUser = null;
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      fbDot: document.getElementById('fbDot'),
+      fbStatusText: document.getElementById('fbStatusText'),
+      gasDot: document.getElementById('gasDot'),
+      gasStatusText: document.getElementById('gasStatusText'),
+      authBtn: document.getElementById('authBtn'),
+      kpiTotal: document.getElementById('kpiTotal'),
+      kpiNew: document.getElementById('kpiNew'),
+      kpiUrgent: document.getElementById('kpiUrgent'),
+      kpiImages: document.getElementById('kpiImages'),
+      form: document.getElementById('intakeForm'),
+      nguoiGui: document.getElementById('nguoiGui'),
+      donVi: document.getElementById('donVi'),
+      tieuDe: document.getElementById('tieuDe'),
+      phanLoai: document.getElementById('phanLoai'),
+      viTri: document.getElementById('viTri'),
+      gps: document.getElementById('gps'),
+      gpsMapLink: document.getElementById('gpsMapLink'),
+      btnGetGps: document.getElementById('btnGetGps'),
+      noiDung: document.getElementById('noiDung'),
+      charCount: document.getElementById('charCount'),
+      priorityRow: document.getElementById('priorityRow'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      cameraInput: document.getElementById('cameraInput'),
+      btnPickFiles: document.getElementById('btnPickFiles'),
+      btnCaptureCamera: document.getElementById('btnCaptureCamera'),
+      watermarkToggle: document.getElementById('watermarkToggle'),
+      imgCountLabel: document.getElementById('imgCountLabel'),
+      previewGrid: document.getElementById('previewGrid'),
+      progressBox: document.getElementById('progressBox'),
+      progressText: document.getElementById('progressText'),
+      progressFill: document.getElementById('progressFill'),
+      btnSubmit: document.getElementById('btnSubmit'),
+      btnSyncSheet: document.getElementById('btnSyncSheet'),
+      searchInput: document.getElementById('searchInput'),
+      statusFilters: document.getElementById('statusFilters'),
+      feedList: document.getElementById('feedList'),
+      toastWrap: document.getElementById('toastWrap'),
+      lightbox: document.getElementById('lightbox'),
+      lightboxImg: document.getElementById('lightboxImg'),
+      lightboxCaption: document.getElementById('lightboxCaption'),
+      lightboxDriveLink: document.getElementById('lightboxDriveLink'),
+      lightboxClose: document.getElementById('lightboxClose')
+    };
+
+    // Restore sender defaults
+    el.nguoiGui.value = localStorage.getItem('tnht_nguoiGui') || '';
+    el.donVi.value = localStorage.getItem('tnht_donVi') || '';
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(html, type = 'info', duration = 4500) {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = html;
+      el.toastWrap.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transition = 'opacity 0.25s';
+        setTimeout(() => t.remove(), 260);
+      }, duration);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setProgress(show, text = '', pct = 0) {
+      el.progressBox.classList.toggle('show', show);
+      el.progressText.textContent = text;
+      el.progressFill.style.width = `${pct}%`;
+    }
+
+    function updateGpsLink() {
+      const val = el.gps.value.trim();
+      const m = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      if (m) {
+        el.gpsMapLink.href = `https://www.google.com/maps?q=${m[1]},${m[2]}`;
+        el.gpsMapLink.style.display = 'inline';
+      } else {
+        el.gpsMapLink.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE AUTH (OPTIONAL GOOGLE SIGN-IN)
+    // =========================================================================
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        const display = user.displayName || user.email || 'Đã đăng nhập';
+        el.authBtn.textContent = `👤 ${display.split(' ').slice(-2).join(' ')} (Thoát)`;
+        if (!el.nguoiGui.value.trim() && user.displayName) {
+          el.nguoiGui.value = user.displayName;
+        }
+      } else {
+        el.authBtn.textContent = '🔐 Đăng nhập Google';
+      }
+    });
+
+    el.authBtn.addEventListener('click', async () => {
+      try {
+        if (currentUser) {
+          await signOut(auth);
+          showToast('Đã đăng xuất tài khoản Google.', 'info');
+        } else {
+          await signInWithPopup(auth, googleProvider);
+          showToast('Đăng nhập Google thành công!', 'success');
+        }
+      } catch (err) {
+        showToast(`Lỗi đăng nhập: ${escapeHtml(err.message)}`, 'error');
+      }
+    });
+
+    // =========================================================================
+    // FIREBASE REALTIME CONNECTION & LISTENER
+    // =========================================================================
+    onValue(ref(db, '.info/connected'), (snap) => {
+      if (snap.val() === true) {
+        el.fbDot.className = 'dot ok';
+        el.fbStatusText.textContent = 'Firebase: Trực tuyến';
+      } else {
+        el.fbDot.className = 'dot warn';
+        el.fbStatusText.textContent = 'Firebase: Mất kết nối';
+      }
+    });
+
+    onValue(ref(db, APP_CONFIG.FIREBASE_BRANCH), (snap) => {
+      const val = snap.val() || {};
+      allRecords = Object.values(val).sort((a, b) => {
+        const ta = a.createdAtMs || 0;
+        const tb = b.createdAtMs || 0;
+        if (tb !== ta) return tb - ta;
+        return String(b.recordId || '').localeCompare(String(a.recordId || ''));
+      });
+      renderKpis();
+      renderFeed();
+    }, (err) => {
+      el.fbDot.className = 'dot err';
+      el.fbStatusText.textContent = 'Firebase: Lỗi quyền';
+      el.feedList.innerHTML = `<div class="empty-state">Không thể đọc Firebase RTDB: ${escapeHtml(err.message)}</div>`;
+    });
+
+    // =========================================================================
+    // APPS SCRIPT HEALTH CHECK & SHEET SYNC
+    // =========================================================================
+    async function pingGasBackend() {
+      if (!APP_CONFIG.GAS_WEBAPP_URL || APP_CONFIG.GAS_WEBAPP_URL.includes('__GAS_WEBAPP_URL__')) {
+        el.gasDot.className = 'dot err';
+        el.gasStatusText.textContent = 'Apps Script: Chưa cấu hình URL';
+        return;
+      }
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=ping`, { method: 'GET' });
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        if (data && data.ok) {
+          el.gasDot.className = 'dot ok';
+          el.gasStatusText.textContent = `Apps Script: Sẵn sàng (${ms}ms)`;
+        } else {
+          throw new Error(data.error || 'Ping failed');
+        }
+      } catch (err) {
+        el.gasDot.className = 'dot err';
+        el.gasStatusText.textContent = 'Apps Script: Lỗi kết nối';
+      }
+    }
+
+    async function syncFromSheet() {
+      el.btnSyncSheet.disabled = true;
+      el.btnSyncSheet.textContent = '⏳ Đang đồng bộ...';
+      try {
+        const res = await fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=list&limit=100`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Không thể đọc Google Sheet');
+        const records = data.records || [];
+        for (const r of records) {
+          if (!r.recordId) continue;
+          const existing = allRecords.find((x) => x.recordId === r.recordId);
+          await update(ref(db, `${APP_CONFIG.FIREBASE_BRANCH}/${r.recordId}`), {
+            recordId: r.recordId,
+            timestamp: r.timestamp || '',
+            nguoiGui: r.nguoiGui || '',
+            donVi: r.donVi || '',
+            tieuDe: r.tieuDe || '',
+            phanLoai: r.phanLoai || '',
+            mucDoUuTien: r.mucDoUuTien || 'Bình thường',
+            viTri: r.viTri || '',
+            gps: r.gps || '',
+            noiDung: r.noiDung || '',
+            imageCount: r.imageCount || (r.images ? r.images.length : 0),
+            folderUrl: r.folderUrl || '',
+            images: r.images || [],
+            trangThai: r.trangThai || 'Mới tiếp nhận',
+            ghiChuXuLy: r.ghiChuXuLy || '',
+            createdAtMs: existing?.createdAtMs || parseVnDateMs(r.timestamp) || Date.now()
+          });
+        }
+        showToast(`Đã đồng bộ ${records.length} phiếu từ Google Sheet sang Firebase!`, 'success');
+      } catch (err) {
+        showToast(`Lỗi đồng bộ Sheet: ${escapeHtml(err.message)}`, 'error');
+      } finally {
+        el.btnSyncSheet.disabled = false;
+        el.btnSyncSheet.textContent = '🔄 Đồng bộ Sheet';
+      }
+    }
+
+    function parseVnDateMs(str) {
+      const m = String(str || '').match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/);
+      if (!m) return 0;
+      return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]).getTime();
+    }
+
+    // =========================================================================
+    // IMAGE COMPRESSION + OPTIONAL WATERMARK
+    // =========================================================================
+    async function compressImageFile(file) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrl;
+      });
+
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      const maxDim = APP_CONFIG.MAX_IMG_DIM;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      if (el.watermarkToggle.checked) {
+        const nowText = new Date().toLocaleString('vi-VN');
+        const gpsVal = el.gps.value.trim();
+        const locVal = el.viTri.value.trim();
+        const line1 = `⏱ ${nowText}` + (gpsVal ? `  |  GPS: ${gpsVal}` : '');
+        const line2 = locVal ? `📍 ${locVal}` : 'theantoan.vn/tools/sms';
+
+        const barH = Math.max(46, Math.round(h * 0.08));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.70)';
+        ctx.fillRect(0, h - barH, w, barH);
+
+        const fontSize = Math.max(13, Math.round(barH * 0.30));
+        ctx.font = `600 ${fontSize}px sans-serif`;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(line1, 14, h - barH + fontSize + 6);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(line2, 14, h - 10);
+      }
+
+      const outDataUrl = canvas.toDataURL('image/jpeg', APP_CONFIG.JPEG_QUALITY);
+      const sizeKB = Math.round((outDataUrl.length * 3) / 4 / 1024);
+
+      return {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: file.name || 'photo.jpg',
+        mimeType: 'image/jpeg',
+        base64: outDataUrl,
+        sizeKB
+      };
+    }
+
+    async function handleFilesAdded(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+
+      const remaining = APP_CONFIG.MAX_IMAGES - pendingImages.length;
+      if (remaining <= 0) {
+        showToast(`Chỉ được đính kèm tối đa ${APP_CONFIG.MAX_IMAGES} ảnh mỗi phiếu.`, 'error');
+        return;
+      }
+
+      const slice = files.slice(0, remaining);
+      for (const file of slice) {
+        try {
+          const item = await compressImageFile(file);
+          pendingImages.push(item);
+        } catch (err) {
+          showToast(`Không đọc được ảnh ${escapeHtml(file.name)}`, 'error');
+        }
+      }
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      el.imgCountLabel.textContent = `${pendingImages.length} ảnh`;
+      el.previewGrid.innerHTML = '';
+      pendingImages.forEach((img) => {
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        div.innerHTML = `
+          <img src="${img.base64}" alt="${escapeHtml(img.name)}" />
+          <div class="preview-meta">${img.sizeKB} KB</div>
+          <button type="button" class="preview-del" data-id="${img.id}" title="Xóa ảnh">×</button>
+        `;
+        div.querySelector('.preview-del').addEventListener('click', () => {
+          pendingImages = pendingImages.filter((x) => x.id !== img.id);
+          renderImagePreviews();
+        });
+        el.previewGrid.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // SUBMIT FLOW: APPS SCRIPT (SHEET + DRIVE) -> FIREBASE RTDB
+    // =========================================================================
+    el.form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+
+      const nguoiGui = el.nguoiGui.value.trim();
+      const donVi = el.donVi.value.trim();
+      const tieuDe = el.tieuDe.value.trim();
+      const phanLoai = el.phanLoai.value;
+      const viTri = el.viTri.value.trim();
+      const gps = el.gps.value.trim();
+      const noiDung = el.noiDung.value.trim();
+
+      if (!nguoiGui || !tieuDe || !noiDung) {
+        showToast('Vui lòng nhập đầy đủ Người gửi, Tiêu đề và Nội dung chi tiết.', 'error');
+        return;
+      }
+
+      localStorage.setItem('tnht_nguoiGui', nguoiGui);
+      localStorage.setItem('tnht_donVi', donVi);
+
+      el.btnSubmit.disabled = true;
+      setProgress(true, '1/3 • Đang đóng gói dữ liệu & hình ảnh...', 22);
+
+      try {
+        const payload = {
+          action: 'submit',
+          apiToken: APP_CONFIG.API_SECRET_TOKEN,
+          nguoiGui,
+          donVi,
+          tieuDe,
+          phanLoai,
+          mucDoUuTien: selectedPriority,
+          viTri,
+          gps,
+          noiDung,
+          nguonDongBo: currentUser ? `theantoan.vn (${currentUser.email})` : 'theantoan.vn/tools/sms + Firebase',
+          images: pendingImages.map((img) => ({
+            name: img.name,
+            mimeType: img.mimeType,
+            base64: img.base64
+          }))
+        };
+
+        setProgress(true, `2/3 • Đang lưu văn bản vào Google Sheet & tải ${pendingImages.length} ảnh lên Google Drive...`, 58);
+
+        const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (!result || !result.ok) {
+          throw new Error(result?.error || 'Apps Script trả về lỗi không xác định');
+        }
+
+        setProgress(true, '3/3 • Đang đồng bộ thời gian thực lên Firebase RTDB...', 88);
+
+        const fbRecord = {
+          recordId: result.recordId,
+          timestamp: result.timestamp,
+          isoTime: result.isoTime || new Date().toISOString(),
+          createdAtMs: Date.now(),
+          nguoiGui,
+          donVi,
+          tieuDe,
+          phanLoai,
+          mucDoUuTien: selectedPriority,
+          viTri,
+          gps,
+          noiDung,
+          imageCount: result.imageCount || 0,
+          folderId: result.folderId || '',
+          folderUrl: result.folderUrl || '',
+          images: result.images || [],
+          trangThai: 'Mới tiếp nhận',
+          ghiChuXuLy: '',
+          submittedByEmail: currentUser?.email || '',
+          submittedByUid: currentUser?.uid || ''
+        };
+
+        await set(ref(db, `${APP_CONFIG.FIREBASE_BRANCH}/${result.recordId}`), fbRecord);
+
+        setProgress(true, `✅ Hoàn tất! Mã phiếu: ${result.recordId}`, 100);
+
+        const driveLinkHtml = result.folderUrl
+          ? ` • <a href="${result.folderUrl}" target="_blank" rel="noopener">Mở thư mục Drive ↗</a>`
+          : '';
+        showToast(
+          `Đã tiếp nhận phiếu <b>${escapeHtml(result.recordId)}</b> (${result.imageCount || 0} ảnh)${driveLinkHtml}`,
+          'success',
+          6500
+        );
+
+        // Reset fields (keep sender & unit for faster consecutive reports)
+        el.tieuDe.value = '';
+        el.viTri.value = '';
+        el.noiDung.value = '';
+        el.charCount.textContent = '0 ký tự';
+        pendingImages = [];
+        renderImagePreviews();
+        setTimeout(() => setProgress(false), 1800);
+      } catch (err) {
+        setProgress(false);
+        showToast(`Gửi thất bại: ${escapeHtml(err.message)}`, 'error', 7000);
+      } finally {
+        el.btnSubmit.disabled = false;
+      }
+    });
+
+    // =========================================================================
+    // RENDER KPIs & REAL-TIME FEED
+    // =========================================================================
+    function renderKpis() {
+      const total = allRecords.length;
+      const newCount = allRecords.filter((r) => (r.trangThai || 'Mới tiếp nhận') === 'Mới tiếp nhận').length;
+      const urgentCount = allRecords.filter((r) => r.mucDoUuTien === 'Khẩn cấp' || r.mucDoUuTien === 'Cao').length;
+      const imgTotal = allRecords.reduce((sum, r) => sum + (Number(r.imageCount) || (r.images ? r.images.length : 0)), 0);
+
+      el.kpiTotal.textContent = total;
+      el.kpiNew.textContent = newCount;
+      el.kpiUrgent.textContent = urgentCount;
+      el.kpiImages.textContent = imgTotal;
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'Đã hoàn thành') return 'b-st-done';
+      if (st === 'Đang xử lý') return 'b-st-prog';
+      return 'b-st-new';
+    }
+
+    function renderFeed() {
+      const q = el.searchInput.value.trim().toLowerCase();
+      const filtered = allRecords.filter((r) => {
+        if (selectedStatusFilter !== 'ALL' && (r.trangThai || 'Mới tiếp nhận') !== selectedStatusFilter) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = `${r.recordId} ${r.tieuDe} ${r.nguoiGui} ${r.donVi} ${r.viTri} ${r.noiDung} ${r.phanLoai}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        el.feedList.innerHTML = `<div class="empty-state">Chưa có phiếu tiếp nhận nào phù hợp bộ lọc. Hãy gửi phiếu đầu tiên ở khung bên trái!</div>`;
+        return;
+      }
+
+      el.feedList.innerHTML = '';
+      filtered.forEach((rec) => {
+        const card = document.createElement('article');
+        card.className = 'record-card';
+
+        const st = rec.trangThai || 'Mới tiếp nhận';
+        const prio = rec.mucDoUuTien || 'Bình thường';
+        const images = Array.isArray(rec.images) ? rec.images : [];
+        const gpsMatch = String(rec.gps || '').match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+        const gpsHtml = gpsMatch
+          ? `<a href="https://www.google.com/maps?q=${gpsMatch[1]},${gpsMatch[2]}" target="_blank" rel="noopener">🗺️ ${escapeHtml(rec.gps)}</a>`
+          : (rec.gps ? `<span>🗺️ ${escapeHtml(rec.gps)}</span>` : '');
+
+        const thumbsHtml = images.length
+          ? `<div class="rec-thumbs">${images.map((im, idx) => `
+              <div class="rec-thumb" data-preview="${escapeHtml(im.previewUrl || im.url)}" data-drive="${escapeHtml(im.url)}" data-cap="${escapeHtml(rec.recordId + ' - Ảnh ' + (idx + 1))}">
+                <img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" alt="Ảnh ${idx + 1}" loading="lazy" />
+              </div>
+            `).join('')}</div>`
+          : '';
+
+        const folderLinkHtml = rec.folderUrl
+          ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rec.folderUrl)}" target="_blank" rel="noopener">📁 Thư mục Drive (${images.length})</a>`
+          : '';
+
+        card.innerHTML = `
+          <div class="record-top">
+            <span class="rec-id">${escapeHtml(rec.recordId)}</span>
+            <div class="badges">
+              <span class="badge b-cat">${escapeHtml(rec.phanLoai || 'Ghi nhận')}</span>
+              <span class="badge b-prio-${escapeHtml(prio)}">${escapeHtml(prio)}</span>
+              <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+            </div>
+          </div>
+          <div class="rec-title">${escapeHtml(rec.tieuDe)}</div>
+          <div class="rec-meta">
+            <span>👤 <b>${escapeHtml(rec.nguoiGui)}</b>${rec.donVi ? ' • ' + escapeHtml(rec.donVi) : ''}</span>
+            <span>🕒 ${escapeHtml(rec.timestamp)}</span>
+            ${rec.viTri ? `<span>📍 ${escapeHtml(rec.viTri)}</span>` : ''}
+            ${gpsHtml}
+          </div>
+          <div class="rec-body">${escapeHtml(rec.noiDung)}</div>
+          ${thumbsHtml}
+          <div class="rec-footer">
+            <div>${folderLinkHtml}</div>
+            <div class="status-controls">
+              <select class="status-select">
+                <option value="Mới tiếp nhận" ${st === 'Mới tiếp nhận' ? 'selected' : ''}>Mới tiếp nhận</option>
+                <option value="Đang xử lý" ${st === 'Đang xử lý' ? 'selected' : ''}>Đang xử lý</option>
+                <option value="Đã hoàn thành" ${st === 'Đã hoàn thành' ? 'selected' : ''}>Đã hoàn thành</option>
+              </select>
+              <input type="text" class="note-input" placeholder="Ghi chú xử lý..." value="${escapeHtml(rec.ghiChuXuLy || '')}" />
+              <button type="button" class="btn btn-outline btn-sm btn-save-status">💾 Lưu</button>
+            </div>
+          </div>
+        `;
+
+        // Lightbox bindings
+        card.querySelectorAll('.rec-thumb').forEach((thumb) => {
+          thumb.addEventListener('click', () => {
+            el.lightboxImg.src = thumb.dataset.preview;
+            el.lightboxCaption.textContent = thumb.dataset.cap;
+            el.lightboxDriveLink.href = thumb.dataset.drive;
+            el.lightbox.classList.add('open');
+          });
+        });
+
+        // Update status -> sync to Firebase RTDB + Google Sheet
+        const saveBtn = card.querySelector('.btn-save-status');
+        saveBtn.addEventListener('click', async () => {
+          const newStatus = card.querySelector('.status-select').value;
+          const newNote = card.querySelector('.note-input').value.trim();
+          saveBtn.disabled = true;
+          saveBtn.textContent = '⏳...';
+          try {
+            await update(ref(db, `${APP_CONFIG.FIREBASE_BRANCH}/${rec.recordId}`), {
+              trangThai: newStatus,
+              ghiChuXuLy: newNote
+            });
+            const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'updateStatus',
+                apiToken: APP_CONFIG.API_SECRET_TOKEN,
+                recordId: rec.recordId,
+                status: newStatus,
+                note: newNote
+              })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Sheet update error');
+            showToast(`Đã cập nhật ${escapeHtml(rec.recordId)} → <b>${escapeHtml(newStatus)}</b> (Firebase + Sheet)`, 'success');
+          } catch (err) {
+            showToast(`Lỗi cập nhật trạng thái: ${escapeHtml(err.message)}`, 'error');
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '💾 Lưu';
+          }
+        });
+
+        el.feedList.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // UI EVENTS
+    // =========================================================================
+    el.priorityRow.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.prio-btn');
+      if (!btn) return;
+      el.priorityRow.querySelectorAll('.prio-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedPriority = btn.dataset.val;
+    });
+
+    el.noiDung.addEventListener('input', () => {
+      el.charCount.textContent = `${el.noiDung.value.length} ký tự`;
+    });
+
+    el.gps.addEventListener('input', updateGpsLink);
+
+    el.btnGetGps.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('Trình duyệt không hỗ trợ định vị GPS.', 'error');
+        return;
+      }
+      el.btnGetGps.disabled = true;
+      el.btnGetGps.textContent = '⏳ Đang định vị...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          el.gps.value = `${lat}, ${lng}`;
+          updateGpsLink();
+          el.btnGetGps.disabled = false;
+          el.btnGetGps.textContent = '📍 Lấy GPS';
+          showToast(`Đã lấy tọa độ GPS: ${lat}, ${lng}`, 'success');
+        },
+        (err) => {
+          el.btnGetGps.disabled = false;
+          el.btnGetGps.textContent = '📍 Lấy GPS';
+          showToast(`Không lấy được GPS: ${escapeHtml(err.message)}`, 'error');
+        },
+        { enableHighAccuracy: true, timeout: 12000 }
+      );
+    });
+
+    el.btnPickFiles.addEventListener('click', (e) => { e.stopPropagation(); el.fileInput.click(); });
+    el.btnCaptureCamera.addEventListener('click', (e) => { e.stopPropagation(); el.cameraInput.click(); });
+    el.dropzone.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', (e) => { handleFilesAdded(e.target.files); e.target.value = ''; });
+    el.cameraInput.addEventListener('change', (e) => { handleFilesAdded(e.target.files); e.target.value = ''; });
+
+    el.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropzone.classList.add('dragover'); });
+    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
+    el.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove('dragover');
+      handleFilesAdded(e.dataTransfer.files);
+    });
+
+    el.searchInput.addEventListener('input', renderFeed);
+    el.statusFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      el.statusFilters.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedStatusFilter = btn.dataset.status;
+      renderFeed();
+    });
+
+    el.btnSyncSheet.addEventListener('click', syncFromSheet);
+
+    el.lightboxClose.addEventListener('click', () => el.lightbox.classList.remove('open'));
+    el.lightbox.addEventListener('click', (e) => {
+      if (e.target === el.lightbox) el.lightbox.classList.remove('open');
+    });
+
+    // Init backend ping
+    pingGasBackend();
+  </script>
+</body>
+</html>
