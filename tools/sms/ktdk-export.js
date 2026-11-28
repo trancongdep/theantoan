@@ -76,8 +76,10 @@ export function buildOfficialWorksheet(report, checklist) {
   rows.push([`Số phiếu: ${report.soPhieu || '/2026/ĐD-LĐ2'}`, '', '', '', '', '', '', '', '', '']);
   merges.push({ s: { r: 3, c: 0 }, e: { r: 3, c: 4 } });
 
-  rows.push([`PHIẾU KIỂM TRA ĐỊNH KỲ ĐƯỜNG DÂY ${cap.toUpperCase()}`, '', '', '', '', '', '', '', '', '']);
+  rows.push(['', '', '', `PHIẾU KIỂM TRA ĐỊNH KỲ ĐƯỜNG DÂY ${cap.toUpperCase()}`, '', '', '', '', '', '']);
   merges.push({ s: { r: 4, c: 0 }, e: { r: 4, c: 9 } });
+  rows[4][0] = `PHIẾU KIỂM TRA ĐỊNH KỲ ĐƯỜNG DÂY ${cap.toUpperCase()}`;
+  rows[4][3] = '';
 
   rows.push(['']);
   rows.push([`I. Tên đường dây ${cap}: ${report.tenDuongDay || ''}`]);
@@ -102,6 +104,7 @@ export function buildOfficialWorksheet(report, checklist) {
   rows.push([`V. Nhóm kiểm tra tiến hành kiểm tra dọc tuyến đường dây ${cap} ${report.tenDuongDay || ''}, kết quả ghi nhận:`]);
   merges.push({ s: { r: vRow, c: 0 }, e: { r: vRow, c: 9 } });
 
+  const hdrRow = rows.length;
   rows.push([
     'Hạng mục chính', 'Tiểu mục', 'Hạng mục kiểm tra', 'Đơn vị tính',
     'Bình thường', 'Bất thường', 'Vị trí (trụ/k.trụ)',
@@ -203,6 +206,7 @@ export function exportBatchWorkbookExcel(reports, label, kyThang, checklist) {
   const wb = XLSX.utils.book_new();
   const used = new Set(['Tong_Hop_Thang']);
 
+  // Summary tab first
   const sumRows = [
     [`BÁO CÁO TỔNG HỢP KIỂM TRA ĐỊNH KỲ NGÀY THÁNG ${kyThang || ''} - ĐỘI QUẢN LÝ LƯỚI ĐIỆN 2`],
     [`Phạm vi xuất: ${label} | Tổng số phiếu: ${reports.length}`],
@@ -224,6 +228,7 @@ export function exportBatchWorkbookExcel(reports, label, kyThang, checklist) {
   ];
   XLSX.utils.book_append_sheet(wb, wsSum, 'Tong_Hop_Thang');
 
+  // One official sheet per route
   reports.forEach((r) => {
     const ws = buildOfficialWorksheet(r, checklist);
     const tabName = sanitizeSheetName(r.maSheet || r.maTuyenKtdk, used);
@@ -254,6 +259,8 @@ export function openOfficialPrintView(report, checklist) {
   });
 
   const cableEnabled = report.hasCableChecked !== false;
+
+  // Group rowspans for section & subsection
   const secCounts = {};
   const subCounts = {};
   checklist.forEach((hm) => {
@@ -433,12 +440,29 @@ export function openOfficialPrintView(report, checklist) {
 </body>
 </html>`;
 
-  const w = window.open('', '_blank');
-  if (!w) {
-    alert('Trình duyệt đang chặn cửa sổ bật lên (Popup). Vui lòng cho phép popup để in/xuất PDF.');
-    return;
-  }
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  // Bulletproof in-page full-screen Print/PDF Preview Modal (never blocked by mobile/WebView popup blockers)
+  let modal = document.getElementById('ktdkPrintModal');
+  if (modal) modal.remove();
+  modal = document.createElement('div');
+  modal.id = 'ktdkPrintModal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(15,23,42,0.88);display:flex;flex-direction:column;padding:14px;';
+  modal.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px 10px 0 0;border:1px solid rgba(255,255,255,0.12);">
+      <div style="font-size:13.5px;font-weight:700;">🖨️ Xem trước Phiếu KTĐK chuẩn EVNHCMC Đội QLLĐ 2 — <span style="color:#93c5fd;">${escapeHtml(report.maPhieu)}</span></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="ktdkModalPrintBtn" style="padding:7px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:12.5px;">🖨️ In / Lưu PDF (A4 Ngang)</button>
+        <button type="button" id="ktdkModalCloseBtn" style="padding:7px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:700;cursor:pointer;font-size:12.5px;">✕ Đóng</button>
+      </div>
+    </div>
+    <iframe id="ktdkPrintFrame" style="flex:1;width:100%;border:none;background:#fff;border-radius:0 0 10px 10px;"></iframe>
+  `;
+  document.body.appendChild(modal);
+  const frame = modal.querySelector('#ktdkPrintFrame');
+  frame.srcdoc = html.replace('<div class="no-print">', '<div class="no-print" style="display:none;">');
+  modal.querySelector('#ktdkModalPrintBtn').addEventListener('click', () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+  });
+  modal.querySelector('#ktdkModalCloseBtn').addEventListener('click', () => modal.remove());
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
 }
