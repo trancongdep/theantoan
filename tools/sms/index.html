@@ -432,8 +432,12 @@
   <nav class="mode-bar">
     <div class="mode-bar-inner">
       <div class="mode-tabs">
-        <button type="button" class="mode-tab active" data-mode="ktdk">📋 Phiếu KTĐK Ngày (1 tháng/lần)</button>
-        <button type="button" class="mode-tab" data-mode="quick">⚡ Ghi nhận nhanh hiện trường</button>
+        <button type="button" class="mode-tab active" data-mode="ktdk">📋 KTĐK Ngày (Tháng)</button>
+        <button type="button" class="mode-tab" data-mode="ktd_dem">🌙 KT Đêm (Quý)</button>
+        <button type="button" class="mode-tab" data-mode="nhiet_do">🌡️ Nhiệt Độ (Mẫu 10)</button>
+        <button type="button" class="mode-tab" data-mode="pha_dat">📏 Pha – Đất (Mẫu 9)</button>
+        <button type="button" class="mode-tab" data-mode="dien_tro">⚡ Điện Trở (Mẫu 11)</button>
+        <button type="button" class="mode-tab" data-mode="quick">📝 Ghi nhận nhanh</button>
       </div>
       <div style="font-size:12px;color:var(--text-muted);font-weight:600;">
         Chọn sẵn Tuyến &amp; Trụ PMIS Đội QLLĐ 2 — chống nhập nhầm
@@ -630,6 +634,11 @@
   </main>
 
   <!-- ===================================================================== -->
+  <!-- MODE 1B: 4 BÁO CÁO CHUYÊN ĐỀ (KT ĐÊM, NHIỆT ĐỘ, PHA-ĐẤT, ĐIỆN TRỞ)    -->
+  <!-- ===================================================================== -->
+  <main class="container hidden" id="viewSpecialized"></main>
+
+  <!-- ===================================================================== -->
   <!-- MODE 2: GHI NHẬN NHANH HIỆN TRƯỜNG (v1.0 + BỘ CHỌN TUYẾN/TRỤ LĐ2)    -->
   <!-- ===================================================================== -->
   <main class="container hidden" id="viewQuick">
@@ -790,6 +799,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
     import { KTDK_TEAMS, KTDK_CHECKLIST, KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
     import { exportSingleReportExcel, exportBatchWorkbookExcel, openOfficialPrintView } from './ktdk-export.js';
+    import { initSpecializedWorkspace } from './specialized-reports.js';
 
     const APP_CONFIG = {
       GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzJOxOdtgn9ETeaxSgw0eupYvyey8On0ICPI_adn4hqj7749dTWYZgr5V2tfZaN0a_D1w/exec',
@@ -920,14 +930,28 @@
     // MODE SWITCHING, AUTH & CONNECTION HEALTH
     // =========================================================================
     const viewKtdk = document.getElementById('viewKtdk');
+    const viewSpecialized = document.getElementById('viewSpecialized');
     const viewQuick = document.getElementById('viewQuick');
+    const specCtrl = initSpecializedWorkspace({
+      container: viewSpecialized,
+      db,
+      config: APP_CONFIG,
+      showToast,
+      compressImageFile,
+      openLightbox,
+      getCurrentUser: () => currentUser
+    });
+
     document.querySelectorAll('.mode-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mode-tab').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const mode = btn.dataset.mode;
+        const isSpec = ['ktd_dem', 'nhiet_do', 'pha_dat', 'dien_tro'].includes(mode);
         viewKtdk.classList.toggle('hidden', mode !== 'ktdk');
+        viewSpecialized.classList.toggle('hidden', !isSpec);
         viewQuick.classList.toggle('hidden', mode !== 'quick');
+        if (isSpec) specCtrl.switchType(mode);
       });
     });
 
