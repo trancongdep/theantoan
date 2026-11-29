@@ -510,6 +510,26 @@
         });
 
         kEl.progressText.textContent = `✅ Đã lưu phiếu: ${result.maPhieu}`; kEl.progressFill.style.width = '100%';
+        // Auto-complete linked work_task if launched from cong-viec.html (?taskId=...)
+        if (linkedTaskId) {
+          const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN');
+          const taskImgs = [...(result.generalImages || []), ...((result.abnormals || []).flatMap((a) => a.images || []))].slice(0, 6);
+          try {
+            await update(ref(db, `field_intake/meta/work_tasks/${linkedTaskId}`), {
+              status: 'COMPLETED',
+              completedBy: {
+                uid: app.getCurrentUser()?.uid || '',
+                name: actor.name,
+                role: actor.chucVu || actor.role || '',
+                timestamp: nowStr,
+                tsMs: Date.now(),
+                note: payload.nhanXetNhom || `Đã lập phiếu KTĐK ${result.maPhieu}`,
+                images: taskImgs,
+                linkedFormId: result.maPhieu
+              }
+            });
+          } catch (linkErr) { console.warn('Link taskId update failed:', linkErr); }
+        }
         showToast(`Lưu thành công phiếu <b>${escapeHtml(result.maPhieu)}</b> (${result.soPhieu})`, 'success', 6000);
         abnormalMap = {}; kGenImages = []; kEl.nhanXet.value = ''; renderKGenPreviews(); renderChecklist();
         setTimeout(() => kEl.progressBox.classList.remove('show'), 1600);
@@ -666,18 +686,19 @@
       finally { b.disabled = false; b.textContent = '🔄 Đồng bộ dữ liệu'; }
     });
 
-    // Prefill from cong-viec.html (?nhom=...&pct=...&note=...)
+    // Prefill from cong-viec.html (?nhom=...&pct=...&taskId=...&note=...)
     const params = new URLSearchParams(window.location.search);
     const qNhom = params.get('nhom');
     const qPct = params.get('pct');
     const qNote = params.get('note');
+    const linkedTaskId = params.get('taskId') || '';
     if (qNhom && KTDK_TEAMS.includes(qNhom)) {
       kEl.nhom.value = qNhom;
       populateRouteDropdown();
     }
     if (qPct) {
       kEl.nhanXet.value = `- Thực hiện theo ${qPct}${qNote ? ': ' + qNote : ''}.\n- Đường dây vận hành an toàn, ổn định.`;
-      showToast(`Đã điền sẵn thông tin theo <b>${escapeHtml(qPct)}</b>`, 'info', 4000);
+      showToast(`Đã liên kết phiếu KTĐK với công việc <b>${escapeHtml(qPct)}</b>`, 'info', 4000);
     }
   </script>
 </body>

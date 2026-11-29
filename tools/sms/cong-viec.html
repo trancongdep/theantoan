@@ -13,84 +13,96 @@
     <section class="kpi-grid desktop-only">
       <div class="kpi-card">
         <div>
-          <div class="kpi-label">Tổng PCT / LCT</div>
+          <div class="kpi-label">Tổng công việc</div>
           <div class="kpi-val" id="cvTotal">0</div>
-          <div class="kpi-sub">Đội QLLĐ 2 (Tổ Đường dây)</div>
+          <div class="kpi-sub">PCT / LCT &amp; Giao trực tiếp</div>
         </div>
         <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">📅</div>
       </div>
       <div class="kpi-card">
         <div>
-          <div class="kpi-label">Phiếu công tác (PCT)</div>
-          <div class="kpi-val" id="cvPct" style="color:var(--evn-red);">0</div>
-          <div class="kpi-sub">Cắt điện / Bảo trì / Khai quang</div>
+          <div class="kpi-label">Chưa tiếp nhận</div>
+          <div class="kpi-val" id="cvUnaccepted" style="color:var(--evn-red);">0</div>
+          <div class="kpi-sub">Chờ CHTT / Công nhân nhận việc</div>
         </div>
-        <div class="kpi-icon" style="background:#fef2f2;color:#e30613;">📋</div>
+        <div class="kpi-icon" style="background:#fef2f2;color:#e30613;">🔴</div>
       </div>
       <div class="kpi-card">
         <div>
-          <div class="kpi-label">Lệnh công tác (LCT)</div>
-          <div class="kpi-val" id="cvLct" style="color:var(--primary);">0</div>
-          <div class="kpi-sub">Kiểm tra định kỳ / Ngoại quan</div>
+          <div class="kpi-label">Đã tiếp nhận</div>
+          <div class="kpi-val" id="cvAccepted" style="color:var(--warning);">0</div>
+          <div class="kpi-sub">Đang triển khai ngoài hiện trường</div>
         </div>
-        <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">⚡</div>
+        <div class="kpi-icon" style="background:#fffbeb;color:#b45309;">🟡</div>
       </div>
       <div class="kpi-card">
         <div>
-          <div class="kpi-label">Đang thực hiện / Tiếp nhận</div>
-          <div class="kpi-val" id="cvActive" style="color:var(--warning);">0</div>
-          <div class="kpi-sub">Chưa hoàn thành / Đã tiếp nhận</div>
+          <div class="kpi-label">Đã hoàn thành</div>
+          <div class="kpi-val" id="cvCompleted" style="color:var(--success);">0</div>
+          <div class="kpi-sub">Có biên bản / ảnh báo cáo</div>
         </div>
-        <div class="kpi-icon" style="background:#fffbeb;color:#b45309;">👷</div>
+        <div class="kpi-icon" style="background:#f0fdf4;color:#15803d;">🟢</div>
       </div>
     </section>
 
-    <!-- LIVE APPCT SYNC & TEAM FILTER BAR (Mobile + Laptop) -->
-    <section class="team-progress-bar">
-      <div style="flex:1;min-width:240px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <span style="font-size:15px;font-weight:700;color:var(--navy);">Phân bổ PCT / LCT theo Nhóm</span>
-          <span class="badge b-blue" id="appctSyncBadge">⏳ Đang đồng bộ AppCT...</span>
+    <!-- TEAM FILTER BAR + 3-STATUS QUICK FILTER BAR (Mobile + Laptop) -->
+    <section class="team-progress-bar" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:240px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="font-size:15px;font-weight:700;color:var(--navy);">Phân bổ PCT / LCT &amp; Việc giao theo Nhóm</span>
+            <span class="badge b-blue" id="appctSyncBadge">⏳ Đang đồng bộ AppCT...</span>
+          </div>
+          <div class="team-chips" id="cvTeamChips"></div>
         </div>
-        <div class="team-chips" id="cvTeamChips"></div>
+        <div class="cv-sync-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnSyncAppctLive">🔄 Đồng bộ AppCT ngay</button>
+          <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnImportAppct">📥 Nạp Excel AppCT</button>
+          <input type="file" id="appctFileInput" accept=".xlsx,.xls,.csv" hidden />
+          <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnToggleAddForm">+ Giao việc trực tiếp</button>
+          <a class="btn btn-outline btn-sm desktop-only" href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">↗ Mở App Công Trường</a>
+        </div>
       </div>
-      <div class="cv-sync-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnSyncAppctLive">🔄 Đồng bộ AppCT ngay</button>
-        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnImportAppct">📥 Nạp Excel AppCT</button>
-        <input type="file" id="appctFileInput" accept=".xlsx,.xls,.csv" hidden />
-        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnToggleAddForm">+ Thêm thủ công</button>
-        <a class="btn btn-outline btn-sm desktop-only" href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">↗ Mở App Công Trường</a>
+
+      <!-- 3-STATUS QUICK FILTER BAR (4 Segmented Pills — Horizontal scroll 38px on Mobile) -->
+      <div class="status-seg-bar" id="wfStatusSegBar" role="tablist" aria-label="Bộ lọc nhanh 3 trạng thái công việc">
+        <button type="button" class="status-seg-pill active" data-wf="ALL" id="segAll">Tất cả (0)</button>
+        <button type="button" class="status-seg-pill" data-wf="UNACCEPTED" id="segUnaccepted">🔴 Chưa tiếp nhận (0)</button>
+        <button type="button" class="status-seg-pill" data-wf="ACCEPTED" id="segAccepted">🟡 Đã tiếp nhận (0)</button>
+        <button type="button" class="status-seg-pill" data-wf="COMPLETED" id="segCompleted">🟢 Đã hoàn thành (0)</button>
       </div>
     </section>
 
-    <!-- MANUAL ADD PANEL (COLLAPSIBLE, DESKTOP) -->
+    <!-- DIRECT ASSIGNMENT / MANUAL ADD PANEL (DESKTOP) -->
     <section class="card hidden desktop-only" id="manualAddCard" style="margin-bottom:16px;">
       <div class="card-header">
-        <div class="card-title">➕ Thêm / Cập nhật công việc PCT hoặc LCT thủ công</div>
+        <div class="card-title">➕ Giao việc trực tiếp / Thêm PCT-LCT (Mặc định: Chưa tiếp nhận)</div>
         <button type="button" class="btn btn-outline btn-sm" id="btnCloseAddForm">✕ Đóng</button>
       </div>
       <div class="card-body">
         <form id="manualTaskForm">
           <div class="form-grid-3">
             <div class="field">
-              <label>Loại phiếu <span class="req">*</span></label>
+              <label>Nguồn / Loại việc <span class="req">*</span></label>
               <select id="mtType">
+                <option value="DIRECT">Giao việc trực tiếp (DIRECT)</option>
                 <option value="LCT">Lệnh công tác (LCT)</option>
                 <option value="PCT">Phiếu công tác (PCT)</option>
               </select>
             </div>
             <div class="field">
-              <label>Mã PCT / LCT <span class="req">*</span></label>
-              <input type="text" id="mtCode" required placeholder="VD: 412/2026/LDCT-LD2-DD" />
+              <label>Mã công việc / Số PCT-LCT <span class="req">*</span></label>
+              <input type="text" id="mtCode" required placeholder="VD: GV-2911-01 hoặc 412/2026/LDCT-LD2-DD" />
             </div>
             <div class="field">
-              <label>Trạng thái</label>
-              <select id="mtStatus">
-                <option value="Đã tiếp nhận">Đã tiếp nhận</option>
-                <option value="Chờ xác nhận">Chờ xác nhận</option>
-                <option value="Đang thực hiện">Đang thực hiện</option>
-                <option value="Đã hoàn thành">Đã hoàn thành</option>
-                <option value="Hủy công tác">Hủy công tác</option>
+              <label>Nhóm nhận việc <span class="req">*</span></label>
+              <select id="mtNhom">
+                <option value="">-- Tự động theo Chỉ huy trực tiếp --</option>
+                <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
+                <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
+                <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
+                <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
+                <option value="Tổ Đường Dây">Tổ Đường Dây</option>
               </select>
             </div>
           </div>
@@ -104,32 +116,15 @@
               <input type="text" id="mtEnd" placeholder="VD: 16:30 30-11-2026" />
             </div>
             <div class="field">
-              <label>Chỉ huy trực tiếp <span class="req">*</span></label>
+              <label>Chỉ huy trực tiếp / Người phụ trách <span class="req">*</span></label>
               <input type="text" id="mtChtt" required placeholder="VD: Trần Quang Nhã - 005934" />
             </div>
           </div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Người cho phép / Người ra lệnh</label>
-              <input type="text" id="mtNcp" placeholder="VD: Trần Ngọc Lâm - 005469" />
-            </div>
-            <div class="field">
-              <label>Nhóm thực hiện (để trống để tự nhận theo CHTT)</label>
-              <select id="mtNhom">
-                <option value="">-- Tự động theo Chỉ huy trực tiếp --</option>
-                <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
-                <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
-                <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
-                <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
-                <option value="Tổ Đường Dây">Tổ Đường Dây</option>
-              </select>
-            </div>
-          </div>
           <div class="field">
-            <label>Nội dung công tác <span class="req">*</span></label>
-            <textarea id="mtContent" required placeholder="Mô tả tuyến đường dây, khoảng trụ, nội dung công việc..."></textarea>
+            <label>Nội dung công việc giao <span class="req">*</span></label>
+            <textarea id="mtContent" required placeholder="Mô tả tuyến đường dây, khoảng trụ, nội dung công việc cần thực hiện..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">💾 Lưu công việc</button>
+          <button type="submit" class="btn btn-primary">💾 Giao việc ngay (Trạng thái: Chưa tiếp nhận)</button>
         </form>
       </div>
     </section>
@@ -137,7 +132,7 @@
     <!-- FILTER & TASK LIST -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">📋 Danh sách Phiếu công tác &amp; Lệnh công tác (AppCT)</div>
+        <div class="card-title">📋 Danh sách Công việc Hiện trường (PCT / LCT &amp; Giao trực tiếp)</div>
         <span class="badge b-blue" id="cvCountBadge">0 công việc</span>
       </div>
       <div class="toolbar">
@@ -145,16 +140,11 @@
           <input type="search" id="cvSearch" placeholder="🔍 Tìm mã PCT/LCT, tuyến đường dây, Chỉ huy trực tiếp..." />
         </div>
         <div class="filter-pills" id="cvTypeFilters">
-          <button type="button" class="filter-pill active" data-type="ALL">Tất cả</button>
+          <button type="button" class="filter-pill active" data-type="ALL">Tất cả loại</button>
           <button type="button" class="filter-pill" data-type="PCT">PCT</button>
           <button type="button" class="filter-pill" data-type="LCT">LCT</button>
+          <button type="button" class="filter-pill" data-type="DIRECT">Giao trực tiếp</button>
         </div>
-        <select id="cvStatusFilter" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:600;">
-          <option value="ALL">Mọi trạng thái</option>
-          <option value="ACTIVE">Đang mở / Đã tiếp nhận</option>
-          <option value="Đã hoàn thành">Đã hoàn thành</option>
-          <option value="Hủy">Đã hủy</option>
-        </select>
       </div>
 
       <div class="feed-list" id="cvList" style="max-height:none;">
@@ -163,17 +153,68 @@
     </section>
   </main>
 
+  <!-- MODAL: HOÀN THÀNH CÔNG VIỆC -->
+  <div class="auth-modal-bg" id="completeTaskModal">
+    <div class="wf-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <h3 style="font-size:16.5px;font-weight:800;color:var(--success);">✅ Báo cáo Hoàn thành công việc</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseCompleteModal">✕</button>
+      </div>
+      <div id="compTaskMeta" style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px;"></div>
+      <form id="completeTaskForm">
+        <div class="field">
+          <label for="compNote">Kết quả thực hiện / Ghi chú hiện trường <span class="req">*</span></label>
+          <textarea id="compNote" required placeholder="VD: Đã hoàn thành kiểm tra tuyến, đường dây vận hành an toàn, thu hồi tiếp đất bàn giao..."></textarea>
+        </div>
+        <div class="field">
+          <label><span>Ảnh minh chứng hoàn thành (tối đa 4 ảnh)</span><span id="compImgCount" style="color:var(--primary);">0 ảnh</span></label>
+          <div class="dropzone" id="compDropzone">
+            <div style="font-size:13px;font-weight:700;">📷 Chụp hoặc chọn ảnh kết quả hiện trường</div>
+            <div class="dropzone-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btnCompPick">🖼️ Chọn ảnh</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCompCam">📷 Chụp ảnh minh chứng</button>
+            </div>
+            <input type="file" id="compFileInput" accept="image/*" multiple hidden />
+            <input type="file" id="compCamInput" accept="image/*" capture="environment" hidden />
+          </div>
+          <div class="preview-grid" id="compPreviewGrid"></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;">
+          <button type="submit" class="btn btn-success btn-submit" id="btnSubmitComplete">✅ Xác nhận Hoàn thành việc</button>
+          <button type="button" class="btn btn-outline btn-field-action" id="btnCancelComplete" style="width:100%;">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM CHI TIẾT HOÀN THÀNH & ẢNH BÁO CÁO -->
+  <div class="auth-modal-bg" id="viewCompletedModal">
+    <div class="wf-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <h3 style="font-size:16.5px;font-weight:800;color:var(--navy);">📄 Hồ sơ Tiếp nhận &amp; Hoàn thành</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseViewModal">✕ Đóng</button>
+      </div>
+      <div id="viewCompletedBody"></div>
+    </div>
+  </div>
+
   <script type="module">
-    import { ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
     import { initAppShell, escapeHtml } from './app-shell.js';
     import { DEFAULT_LD2_ROSTER } from './ld2-auth.js';
 
+    const WORK_TASKS_PATH = 'field_intake/meta/work_tasks';
     const TEAMS_ORDER = ['Nhóm 1 - T.Trường', 'Nhóm 2 - Khoa', 'Nhóm 3 - Nhã', 'Nhóm 4 - Sơn', 'Tổ Đường Dây'];
+    const CACHE_STORAGE_KEY = 'ld2_appct_tasks_cache_v2';
+
     let appctLiveTasks = [];
-    let fbCustomTasks = [];
+    let fbWorkTasksMap = {};
     let activeTeam = 'ALL';
+    let activeWfStatus = 'ALL';
     let activeType = 'ALL';
     let hasUserPickedTeam = false;
+    let completingTask = null;
+    let compPendingImages = [];
 
     const shell = initAppShell('cong_viec', ({ profile }) => {
       if (!hasUserPickedTeam && profile && TEAMS_ORDER.includes(profile.nhom) && profile.nhom !== 'Tổ Đường Dây') {
@@ -181,9 +222,33 @@
         renderAll();
       }
     });
-    const { db, config, showToast, requireAuthorizedUser, getRoster } = shell;
+    const { db, config, showToast, openLightbox, compressImageFile, requireAuthorizedUser, getCurrentUser, getRoster } = shell;
 
-    const CACHE_STORAGE_KEY = 'ld2_appct_tasks_cache_v1';
+    function makeTaskId(code, type = 'PCT') {
+      const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!clean) return `${type}_${Date.now()}`;
+      return clean.startsWith('PCT_') || clean.startsWith('LCT_') || clean.startsWith('DIRECT_')
+        ? clean
+        : `${type}_${clean}`;
+    }
+
+    function normalizeCodeKey(code) {
+      return String(code || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function nowVnStamp() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${hh}:${mm} ${dd}/${mo}/${yyyy}`;
+    }
+
+    function shortVnStamp(ts) {
+      return String(ts || '').replace(/\/\d{4}$/, '');
+    }
 
     function inferTeamFromChtt(chttStr, explicitTeam = '') {
       if (explicitTeam && TEAMS_ORDER.includes(explicitTeam)) return explicitTeam;
@@ -195,9 +260,7 @@
         if (hit && hit.nhom) return hit.nhom;
       }
       for (const e of roster) {
-        if (e.name && s.includes(e.name.toLowerCase())) {
-          return e.nhom || 'Tổ Đường Dây';
-        }
+        if (e.name && s.includes(e.name.toLowerCase())) return e.nhom || 'Tổ Đường Dây';
       }
       return 'Tổ Đường Dây';
     }
@@ -210,51 +273,83 @@
       return 0;
     }
 
+    // NON-OVERWRITING MERGE RULE:
+    // Match AppCT live items with Firebase work_tasks by normalized Số phiếu/lệnh (code).
+    // If Firebase already has status ACCEPTED or COMPLETED, PRESERVE status + acceptedBy + completedBy!
     function getMergedTasks() {
-      const map = new Map();
-      // Live AppCT tasks first
-      appctLiveTasks.forEach((t) => {
-        if (!t || !t.code) return;
-        map.set(`${t.type}_${t.code}`, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) });
-      });
-      // Merge custom/Excel-imported Firebase tasks if any
-      fbCustomTasks.forEach((t) => {
-        if (!t || !t.code) return;
-        const k = `${t.type}_${t.code}`;
-        if (!map.has(k)) {
-          map.set(k, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) });
-        }
-      });
-      return Array.from(map.values()).sort((a, b) => parseVnStartTs(b.start) - parseVnStartTs(a.start));
-    }
+      const byCode = new Map();
 
-    function isCancelled(st) { return /hủy|huỷ/i.test(String(st || '')); }
-    function isDone(st) { return /hoàn thành|đã khóa|kết thúc/i.test(String(st || '')); }
+      // 1) Load all Firebase work_tasks first (preserves ACCEPTED / COMPLETED & DIRECT tasks)
+      Object.entries(fbWorkTasksMap || {}).forEach(([key, fbItem]) => {
+        if (!fbItem || !fbItem.code) return;
+        const ck = normalizeCodeKey(fbItem.code);
+        const st = ['UNACCEPTED', 'ACCEPTED', 'COMPLETED'].includes(fbItem.status) ? fbItem.status : 'UNACCEPTED';
+        byCode.set(ck, {
+          ...fbItem,
+          taskId: fbItem.taskId || key,
+          source: fbItem.source || (fbItem.type === 'DIRECT' ? 'DIRECT' : 'APPCT'),
+          nhom: inferTeamFromChtt(fbItem.chtt, fbItem.nhom),
+          status: st
+        });
+      });
 
-    function statusBadge(st) {
-      if (isCancelled(st)) return { cls: 'b-red', label: st || 'Hủy công tác' };
-      if (isDone(st)) return { cls: 'b-green', label: st || 'Đã hoàn thành' };
-      if (/tiếp nhận|đang/i.test(st || '')) return { cls: 'b-blue', label: st };
-      return { cls: 'b-amber', label: st || 'Chờ xác nhận' };
+      // 2) Merge AppCT live feed WITHOUT overwriting ACCEPTED / COMPLETED workflow status or logs
+      appctLiveTasks.forEach((raw) => {
+        if (!raw || !raw.code) return;
+        const ck = normalizeCodeKey(raw.code);
+        const existing = byCode.get(ck);
+        const taskId = (existing && existing.taskId) || makeTaskId(raw.code, raw.type || 'PCT');
+        const preservedStatus = existing && (existing.status === 'ACCEPTED' || existing.status === 'COMPLETED')
+          ? existing.status
+          : 'UNACCEPTED';
+
+        byCode.set(ck, {
+          ...(existing || {}),
+          taskId,
+          source: 'APPCT',
+          type: raw.type || existing?.type || 'PCT',
+          code: raw.code,
+          ticketId: raw.ticketId || existing?.ticketId || '',
+          nhom: inferTeamFromChtt(raw.chtt, raw.nhom || existing?.nhom),
+          start: raw.start || existing?.start || '',
+          end: raw.end || existing?.end || '',
+          chtt: raw.chtt || existing?.chtt || '',
+          ncp: raw.ncp || existing?.ncp || '',
+          issuer: raw.issuer || existing?.issuer || '',
+          appctStatus: raw.status || existing?.appctStatus || '',
+          coord: raw.coord || existing?.coord || '',
+          risk: raw.risk || existing?.risk || '',
+          content: raw.content || existing?.content || '',
+          appctUrl: raw.appctUrl || existing?.appctUrl || '',
+          syncedAt: raw.syncedAt || existing?.syncedAt || '',
+          status: preservedStatus,
+          acceptedBy: existing?.acceptedBy || null,
+          completedBy: existing?.completedBy || null
+        });
+      });
+
+      return Array.from(byCode.values()).sort((a, b) => {
+        const tsDiff = parseVnStartTs(b.start) - parseVnStartTs(a.start);
+        if (tsDiff !== 0) return tsDiff;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
     }
 
     function renderAll() {
       const all = getMergedTasks();
-      const pctCnt = all.filter((t) => t.type === 'PCT').length;
-      const lctCnt = all.filter((t) => t.type === 'LCT').length;
-      const activeCnt = all.filter((t) => !isDone(t.status) && !isCancelled(t.status)).length;
 
+      // KPIs across whole Đội
       document.getElementById('cvTotal').textContent = all.length;
-      document.getElementById('cvPct').textContent = pctCnt;
-      document.getElementById('cvLct').textContent = lctCnt;
-      document.getElementById('cvActive').textContent = activeCnt;
+      document.getElementById('cvUnaccepted').textContent = all.filter((t) => t.status === 'UNACCEPTED').length;
+      document.getElementById('cvAccepted').textContent = all.filter((t) => t.status === 'ACCEPTED').length;
+      document.getElementById('cvCompleted').textContent = all.filter((t) => t.status === 'COMPLETED').length;
 
       // Team filter chips
       const chipsEl = document.getElementById('cvTeamChips');
       const teamCounts = { ALL: all.length };
       TEAMS_ORDER.forEach((tm) => { teamCounts[tm] = all.filter((t) => t.nhom === tm).length; });
       chipsEl.innerHTML = [
-        `<button type="button" class="team-chip ${activeTeam === 'ALL' ? 'active' : ''}" data-tm="ALL">Tất cả <span class="cnt">(${teamCounts.ALL})</span></button>`,
+        `<button type="button" class="team-chip ${activeTeam === 'ALL' ? 'active' : ''}" data-tm="ALL">Tất cả nhóm <span class="cnt">(${teamCounts.ALL})</span></button>`,
         ...TEAMS_ORDER.map((tm) => `<button type="button" class="team-chip ${activeTeam === tm ? 'active' : ''}" data-tm="${escapeHtml(tm)}">${escapeHtml(tm)} <span class="cnt">(${teamCounts[tm]})</span></button>`)
       ].join('');
       chipsEl.querySelectorAll('.team-chip').forEach((btn) => {
@@ -265,17 +360,28 @@
         });
       });
 
-      // Filter cards
+      // Dynamic 3-status segmented pill counts scoped to the selected Team
+      const teamScoped = activeTeam === 'ALL' ? all : all.filter((t) => t.nhom === activeTeam);
+      const cntAll = teamScoped.length;
+      const cntUn = teamScoped.filter((t) => t.status === 'UNACCEPTED').length;
+      const cntAc = teamScoped.filter((t) => t.status === 'ACCEPTED').length;
+      const cntCo = teamScoped.filter((t) => t.status === 'COMPLETED').length;
+
+      document.getElementById('segAll').textContent = `Tất cả (${cntAll})`;
+      document.getElementById('segUnaccepted').textContent = `🔴 Chưa tiếp nhận (${cntUn})`;
+      document.getElementById('segAccepted').textContent = `🟡 Đã tiếp nhận (${cntAc})`;
+      document.getElementById('segCompleted').textContent = `🟢 Đã hoàn thành (${cntCo})`;
+      document.querySelectorAll('#wfStatusSegBar .status-seg-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wf === activeWfStatus);
+      });
+
+      // Apply Status + Type + Search filters
       const q = document.getElementById('cvSearch').value.trim().toLowerCase();
-      const stFilter = document.getElementById('cvStatusFilter').value;
-      const filtered = all.filter((t) => {
-        if (activeTeam !== 'ALL' && t.nhom !== activeTeam) return false;
+      const filtered = teamScoped.filter((t) => {
+        if (activeWfStatus !== 'ALL' && t.status !== activeWfStatus) return false;
         if (activeType !== 'ALL' && t.type !== activeType) return false;
-        if (stFilter === 'ACTIVE' && (isDone(t.status) || isCancelled(t.status))) return false;
-        if (stFilter === 'Đã hoàn thành' && !isDone(t.status)) return false;
-        if (stFilter === 'Hủy' && !isCancelled(t.status)) return false;
         if (q) {
-          const hay = `${t.code} ${t.content} ${t.chtt} ${t.ncp || ''} ${t.nhom} ${t.status}`.toLowerCase();
+          const hay = `${t.code} ${t.content} ${t.chtt} ${t.ncp || ''} ${t.nhom} ${t.appctStatus || ''} ${t.acceptedBy?.name || ''} ${t.completedBy?.name || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -285,27 +391,69 @@
       const listEl = document.getElementById('cvList');
       listEl.innerHTML = '';
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="empty-state">Không có Phiếu công tác / Lệnh công tác nào khớp bộ lọc.</div>';
+        listEl.innerHTML = '<div class="empty-state">Không có công việc nào khớp nhóm và trạng thái đang chọn.</div>';
         return;
       }
 
       filtered.forEach((t) => {
-        const sb = statusBadge(t.status);
-        const typeCls = t.type === 'PCT' ? 'b-red' : 'b-blue';
-        const typeLabel = t.type === 'PCT' ? 'PCT' : 'LCT';
+        const typeCls = t.type === 'PCT' ? 'b-red' : (t.type === 'DIRECT' ? 'b-amber' : 'b-blue');
+        const typeLabel = t.type === 'DIRECT' ? 'Giao trực tiếp' : t.type;
+        const wfBadge = t.status === 'COMPLETED'
+          ? { cls: 'b-green', label: '✓ Đã hoàn thành' }
+          : (t.status === 'ACCEPTED'
+            ? { cls: 'b-amber', label: '🟡 Đã tiếp nhận' }
+            : { cls: 'b-red', label: '🔴 Chưa tiếp nhận' });
+
+        const ktdkUrl = `index.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&taskId=${encodeURIComponent(t.taskId)}&note=${encodeURIComponent((t.content || '').slice(0, 140))}`;
+
+        let lifecycleHtml = '';
+        let actionBtnsHtml = '';
+
+        if (t.status === 'UNACCEPTED') {
+          actionBtnsHtml = `
+            <button type="button" class="btn btn-primary btn-sm btn-accept-task">✋ Tiếp nhận việc</button>
+            ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
+          `;
+        } else if (t.status === 'ACCEPTED') {
+          const accName = t.acceptedBy?.name || t.chtt || 'Nhân viên';
+          const accTime = shortVnStamp(t.acceptedBy?.timestamp || '');
+          lifecycleHtml = `
+            <div class="task-lifecycle-strip accepted">
+              <span>🟡 Đã tiếp nhận bởi <b>${escapeHtml(accName)}</b>${accTime ? ` lúc <b>${escapeHtml(accTime)}</b>` : ''}</span>
+            </div>
+          `;
+          actionBtnsHtml = `
+            <a class="btn btn-primary btn-sm" href="${ktdkUrl}">📋 Lập phiếu KTĐK</a>
+            <button type="button" class="btn btn-success btn-sm btn-open-complete">✅ Hoàn thành việc</button>
+            ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
+          `;
+        } else {
+          const compName = t.completedBy?.name || t.acceptedBy?.name || 'Nhân viên';
+          const compTime = t.completedBy?.timestamp || '';
+          const compImgCnt = Array.isArray(t.completedBy?.images) ? t.completedBy.images.length : 0;
+          lifecycleHtml = `
+            <div class="task-lifecycle-strip completed">
+              <span>✓ Đã hoàn thành bởi <b>${escapeHtml(compName)}</b>${compTime ? ` lúc <b>${escapeHtml(compTime)}</b>` : ''}${t.completedBy?.linkedFormId ? ` • Phiếu <code>${escapeHtml(t.completedBy.linkedFormId)}</code>` : ''}</span>
+              ${compImgCnt ? `<span class="badge b-green">📷 ${compImgCnt} ảnh</span>` : ''}
+            </div>
+          `;
+          actionBtnsHtml = `
+            <button type="button" class="btn btn-outline btn-sm btn-view-completed">👁️ Xem ảnh / Báo cáo hoàn thành</button>
+            ${t.completedBy?.linkedFormId ? `<a class="btn btn-outline btn-sm" href="index.html">📋 Mở danh sách KTĐK</a>` : ''}
+            ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
+          `;
+        }
+
         const card = document.createElement('article');
         card.className = 'record-card';
-        const ktdkUrl = `index.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&note=${encodeURIComponent((t.content || '').slice(0, 140))}`;
-        const quickUrl = `ghi-nhan.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}`;
-
         card.innerHTML = `
           <div class="record-top">
             <span class="rec-id">${escapeHtml(t.code)}</span>
             <div class="badges">
-              <span class="badge ${typeCls}">${typeLabel}</span>
+              <span class="badge ${typeCls}">${escapeHtml(typeLabel)}</span>
               <span class="badge b-cat">${escapeHtml(t.nhom)}</span>
-              ${t.coord ? `<span class="badge b-cat desktop-only">${escapeHtml(t.coord)}</span>` : ''}
-              <span class="badge ${sb.cls}">${escapeHtml(sb.label)}</span>
+              <span class="badge ${wfBadge.cls}">${escapeHtml(wfBadge.label)}</span>
+              ${t.appctStatus ? `<span class="badge b-cat desktop-only">AppCT: ${escapeHtml(t.appctStatus)}</span>` : ''}
             </div>
           </div>
           <div class="rec-title">${escapeHtml(t.content)}</div>
@@ -314,20 +462,229 @@
             <span>👷 CHTT: <b>${escapeHtml(t.chtt)}</b></span>
             ${t.ncp ? `<span class="desktop-only">✍️ ${t.type === 'PCT' ? 'Người cho phép' : 'Người ra lệnh'}: ${escapeHtml(t.ncp)}</span>` : ''}
           </div>
+          ${lifecycleHtml}
           <div class="rec-footer">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn btn-primary btn-sm" href="${ktdkUrl}">📋 Lập phiếu KTĐK</a>
-              <a class="btn btn-outline btn-sm" href="${quickUrl}">📝 Ghi nhận hiện trường</a>
-              ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              ${actionBtnsHtml}
             </div>
             <span class="desktop-only" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(t.risk || '')}</span>
           </div>
         `;
+
+        // Bind workflow actions
+        card.querySelector('.btn-accept-task')?.addEventListener('click', () => handleAcceptTask(t));
+        card.querySelector('.btn-open-complete')?.addEventListener('click', () => openCompleteModal(t));
+        card.querySelector('.btn-view-completed')?.addEventListener('click', () => openViewCompletedModal(t));
+
         listEl.appendChild(card);
       });
     }
 
-    // Automatic Live Sync from AppCT via Apps Script backend (Mobile & Laptop)
+    // STEP 1: UNACCEPTED -> ACCEPTED
+    async function handleAcceptTask(task) {
+      const actor = requireAuthorizedUser('tiếp nhận công việc');
+      if (!actor) return;
+      const nowStr = nowVnStamp();
+      const user = getCurrentUser();
+      const payload = {
+        taskId: task.taskId,
+        source: task.source || 'APPCT',
+        type: task.type || 'PCT',
+        code: task.code,
+        ticketId: task.ticketId || '',
+        nhom: task.nhom,
+        start: task.start || '',
+        end: task.end || '',
+        chtt: task.chtt || '',
+        ncp: task.ncp || '',
+        content: task.content || '',
+        appctStatus: task.appctStatus || '',
+        appctUrl: task.appctUrl || '',
+        status: 'ACCEPTED',
+        acceptedBy: {
+          uid: user?.uid || '',
+          name: actor.name,
+          role: actor.chucVu || actor.role || '',
+          nhom: actor.nhom || '',
+          timestamp: nowStr,
+          tsMs: Date.now()
+        },
+        updatedAt: Date.now()
+      };
+      try {
+        await update(ref(db, `${WORK_TASKS_PATH}/${task.taskId}`), payload);
+        showToast(`✅ <b>${escapeHtml(actor.name)}</b> đã tiếp nhận việc <b>${escapeHtml(task.code)}</b> lúc ${escapeHtml(nowStr)}!`, 'success', 4500);
+      } catch (err) {
+        showToast(`Lỗi lưu tiếp nhận: ${escapeHtml(err.message)}`, 'error', 6000);
+      }
+    }
+
+    // STEP 2: ACCEPTED -> COMPLETED (Modal with Note + Proof Photos)
+    const compModal = document.getElementById('completeTaskModal');
+    const compPrevGrid = document.getElementById('compPreviewGrid');
+
+    function openCompleteModal(task) {
+      const actor = requireAuthorizedUser('báo cáo hoàn thành công việc');
+      if (!actor) return;
+      completingTask = task;
+      compPendingImages = [];
+      document.getElementById('compNote').value = '';
+      renderCompPreviews();
+      document.getElementById('compTaskMeta').innerHTML = `
+        <div><b>${escapeHtml(task.code)}</b> • <span class="badge b-cat">${escapeHtml(task.nhom)}</span></div>
+        <div style="margin-top:4px;color:var(--navy);">${escapeHtml(task.content)}</div>
+      `;
+      compModal.classList.add('open');
+    }
+
+    function closeCompleteModal() {
+      compModal.classList.remove('open');
+      completingTask = null;
+      compPendingImages = [];
+    }
+
+    document.getElementById('btnCloseCompleteModal').addEventListener('click', closeCompleteModal);
+    document.getElementById('btnCancelComplete').addEventListener('click', closeCompleteModal);
+    compModal.addEventListener('click', (e) => { if (e.target === compModal) closeCompleteModal(); });
+
+    function renderCompPreviews() {
+      document.getElementById('compImgCount').textContent = `${compPendingImages.length} ảnh`;
+      compPrevGrid.innerHTML = '';
+      compPendingImages.forEach((im) => {
+        const d = document.createElement('div');
+        d.className = 'preview-item';
+        d.innerHTML = `<img src="${im.base64}" /><div class="preview-meta">${im.sizeKB}KB</div><button type="button" class="preview-del">×</button>`;
+        d.querySelector('.preview-del').addEventListener('click', () => {
+          compPendingImages = compPendingImages.filter((x) => x.id !== im.id);
+          renderCompPreviews();
+        });
+        compPrevGrid.appendChild(d);
+      });
+    }
+
+    async function handleCompFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      for (const f of files.slice(0, 4 - compPendingImages.length)) {
+        const compressed = await compressImageFile(f, {
+          watermark: true,
+          label: `Hoàn thành ${completingTask?.code || ''}`
+        });
+        compPendingImages.push(compressed);
+      }
+      renderCompPreviews();
+    }
+
+    document.getElementById('btnCompPick').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('compFileInput').click(); });
+    document.getElementById('btnCompCam').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('compCamInput').click(); });
+    document.getElementById('compDropzone').addEventListener('click', () => document.getElementById('compFileInput').click());
+    document.getElementById('compFileInput').addEventListener('change', (e) => { handleCompFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('compCamInput').addEventListener('change', (e) => { handleCompFiles(e.target.files); e.target.value = ''; });
+
+    document.getElementById('completeTaskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!completingTask) return;
+      const actor = requireAuthorizedUser('xác nhận hoàn thành công việc');
+      if (!actor) return;
+      const note = document.getElementById('compNote').value.trim();
+      if (!note) { showToast('Vui lòng nhập ghi chú kết quả thực hiện.', 'error'); return; }
+
+      const btn = document.getElementById('btnSubmitComplete');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang lưu báo cáo hoàn thành...';
+      const nowStr = nowVnStamp();
+      const user = getCurrentUser();
+
+      try {
+        const storedImages = compPendingImages.map((im) => ({
+          name: im.name,
+          url: im.base64,
+          previewUrl: im.base64,
+          thumbUrl: im.base64
+        }));
+
+        await update(ref(db, `${WORK_TASKS_PATH}/${completingTask.taskId}`), {
+          taskId: completingTask.taskId,
+          source: completingTask.source || 'APPCT',
+          type: completingTask.type || 'PCT',
+          code: completingTask.code,
+          nhom: completingTask.nhom,
+          start: completingTask.start || '',
+          end: completingTask.end || '',
+          chtt: completingTask.chtt || '',
+          content: completingTask.content || '',
+          status: 'COMPLETED',
+          acceptedBy: completingTask.acceptedBy || {
+            uid: user?.uid || '',
+            name: actor.name,
+            role: actor.chucVu || actor.role || '',
+            timestamp: nowStr,
+            tsMs: Date.now()
+          },
+          completedBy: {
+            uid: user?.uid || '',
+            name: actor.name,
+            role: actor.chucVu || actor.role || '',
+            timestamp: nowStr,
+            tsMs: Date.now(),
+            note,
+            images: storedImages,
+            linkedFormId: ''
+          },
+          updatedAt: Date.now()
+        });
+
+        showToast(`🟢 Đã xác nhận hoàn thành công việc <b>${escapeHtml(completingTask.code)}</b>!`, 'success', 5000);
+        closeCompleteModal();
+      } catch (err) {
+        showToast(`Lỗi lưu hoàn thành: ${escapeHtml(err.message)}`, 'error', 6500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Xác nhận Hoàn thành việc';
+      }
+    });
+
+    // STEP 3: VIEW COMPLETED REPORT & PHOTOS
+    const viewModal = document.getElementById('viewCompletedModal');
+    document.getElementById('btnCloseViewModal').addEventListener('click', () => viewModal.classList.remove('open'));
+    viewModal.addEventListener('click', (e) => { if (e.target === viewModal) viewModal.classList.remove('open'); });
+
+    function openViewCompletedModal(task) {
+      const body = document.getElementById('viewCompletedBody');
+      const imgs = Array.isArray(task.completedBy?.images) ? task.completedBy.images : [];
+      body.innerHTML = `
+        <div style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-weight:800;color:var(--primary);">${escapeHtml(task.code)} • ${escapeHtml(task.nhom)}</div>
+          <div style="font-size:13.5px;margin-top:4px;color:var(--navy);">${escapeHtml(task.content)}</div>
+        </div>
+        <div class="task-lifecycle-strip accepted">
+          <span>✋ <b>Tiếp nhận:</b> ${escapeHtml(task.acceptedBy?.name || '—')} ${task.acceptedBy?.timestamp ? `(${escapeHtml(task.acceptedBy.timestamp)})` : ''}</span>
+        </div>
+        <div class="task-lifecycle-strip completed">
+          <span>✓ <b>Hoàn thành:</b> ${escapeHtml(task.completedBy?.name || '—')} ${task.completedBy?.timestamp ? `(${escapeHtml(task.completedBy.timestamp)})` : ''}</span>
+        </div>
+        ${task.completedBy?.linkedFormId ? `<div style="margin-bottom:10px;font-size:13.5px;">📋 <b>Phiếu KTĐK liên kết:</b> <span class="rec-id">${escapeHtml(task.completedBy.linkedFormId)}</span></div>` : ''}
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy-2);margin-bottom:4px;">Ghi chú kết quả thực hiện:</div>
+          <div class="rec-body" style="margin-bottom:0;">${escapeHtml(task.completedBy?.note || 'Không có ghi chú thêm.')}</div>
+        </div>
+        ${imgs.length ? `
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--navy-2);margin-bottom:6px;">Ảnh minh chứng (${imgs.length}):</div>
+            <div class="rec-thumbs" id="viewCompThumbs">
+              ${imgs.map((im, i) => `
+                <div class="rec-thumb" data-p="${escapeHtml(im.previewUrl || im.url)}" data-d="${escapeHtml(im.url)}" data-c="${escapeHtml(task.code + ' #' + (i + 1))}">
+                  <img src="${escapeHtml(im.thumbUrl || im.previewUrl || im.url)}" />
+                </div>`).join('')}
+            </div>
+          </div>` : '<div style="font-size:13px;color:var(--text-muted);">Không có ảnh minh chứng đính kèm.</div>'}
+      `;
+      body.querySelectorAll('.rec-thumb').forEach((th) => {
+        th.addEventListener('click', () => openLightbox(th.dataset.p, th.dataset.d, th.dataset.c));
+      });
+      viewModal.classList.add('open');
+    }
+
+    // LIVE SYNC FROM APPCT (via GAS ?action=appcttasks)
     async function loadAppCTTasks(force = false) {
       const badge = document.getElementById('appctSyncBadge');
       const btn = document.getElementById('btnSyncAppctLive');
@@ -336,8 +693,7 @@
       badge.textContent = force ? '⏳ Đang tải mới từ AppCT...' : '⏳ Đang đồng bộ AppCT...';
 
       try {
-        const url = `${config.GAS_WEBAPP_URL}?action=appcttasks&t=${Date.now()}`;
-        const res = await fetch(url);
+        const res = await fetch(`${config.GAS_WEBAPP_URL}?action=appcttasks&t=${Date.now()}`);
         const data = await res.json();
         if (!data || !data.ok || !Array.isArray(data.tasks) || !data.tasks.length) {
           throw new Error((data && data.error) || 'Chưa có dữ liệu từ AppCT');
@@ -351,7 +707,7 @@
         badge.textContent = `🟢 AppCT tự động • ${data.syncedAt || 'vừa xong'}`;
         renderAll();
         if (force) {
-          showToast(`✅ Đã tải mới <b>${data.count} công việc</b> (${data.pctCount} PCT, ${data.lctCount} LCT) từ App Công Trường!`, 'success', 4500);
+          showToast(`✅ Đã đồng bộ <b>${data.count} công việc</b> từ AppCT (giữ nguyên toàn bộ trạng thái tiếp nhận/hoàn thành của anh em)!`, 'success', 5000);
         }
       } catch (err) {
         badge.className = 'badge b-red';
@@ -363,7 +719,7 @@
       }
     }
 
-    // Hydrate instant cache from localStorage while live fetch runs
+    // Instant localStorage hydrate + live Firebase & AppCT subscriptions
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || 'null');
       if (cached && Array.isArray(cached.tasks) && cached.tasks.length) {
@@ -372,19 +728,21 @@
       }
     } catch (e) {}
 
-    // Fetch live AppCT tasks automatically on load (both Mobile & Laptop)
-    loadAppCTTasks(false);
-    document.getElementById('btnSyncAppctLive').addEventListener('click', () => loadAppCTTasks(true));
-
-    // Also listen to custom Firebase tasks (manual additions / Excel imports)
-    onValue(ref(db, config.FB_TASKS_PATH), (snap) => {
-      fbCustomTasks = Object.values(snap.val() || {});
+    onValue(ref(db, WORK_TASKS_PATH), (snap) => {
+      fbWorkTasksMap = snap.val() || {};
       renderAll();
     });
+    loadAppCTTasks(false);
 
-    // Filters
+    // Filter & toolbar listeners
+    document.getElementById('btnSyncAppctLive').addEventListener('click', () => loadAppCTTasks(true));
     document.getElementById('cvSearch').addEventListener('input', renderAll);
-    document.getElementById('cvStatusFilter').addEventListener('change', renderAll);
+    document.querySelectorAll('#wfStatusSegBar .status-seg-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeWfStatus = btn.dataset.wf;
+        renderAll();
+      });
+    });
     document.querySelectorAll('#cvTypeFilters .filter-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#cvTypeFilters .filter-pill').forEach((b) => b.classList.remove('active'));
@@ -394,40 +752,51 @@
       });
     });
 
-    // Manual Add (Desktop backup)
+    // Direct Task Assignment / Manual Add (Desktop)
     const manualCard = document.getElementById('manualAddCard');
     document.getElementById('btnToggleAddForm').addEventListener('click', () => manualCard.classList.toggle('hidden'));
     document.getElementById('btnCloseAddForm').addEventListener('click', () => manualCard.classList.add('hidden'));
 
     document.getElementById('manualTaskForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const actor = requireAuthorizedUser('thêm/cập nhật công việc PCT/LCT');
+      const actor = requireAuthorizedUser('giao việc trực tiếp');
       if (!actor) return;
       const type = document.getElementById('mtType').value;
       const code = document.getElementById('mtCode').value.trim();
       const chtt = document.getElementById('mtChtt').value.trim();
       const nhom = inferTeamFromChtt(chtt, document.getElementById('mtNhom').value);
-      const safeKey = `${type}_${code.replace(/[^A-Za-z0-9]/g, '_')}`;
+      const taskId = makeTaskId(code, type);
+      const existing = fbWorkTasksMap[taskId];
+      const preservedStatus = existing && (existing.status === 'ACCEPTED' || existing.status === 'COMPLETED')
+        ? existing.status
+        : 'UNACCEPTED';
+
       const rec = {
-        id: safeKey, type, code,
+        ...(existing || {}),
+        taskId,
+        source: type === 'DIRECT' ? 'DIRECT' : 'APPCT',
+        type,
+        code,
         start: document.getElementById('mtStart').value.trim(),
         end: document.getElementById('mtEnd').value.trim(),
-        chtt, ncp: document.getElementById('mtNcp').value.trim(), nhom,
-        status: document.getElementById('mtStatus').value,
+        chtt,
+        nhom,
         content: document.getElementById('mtContent').value.trim(),
-        updatedBy: actor.name, updatedAt: Date.now()
+        status: preservedStatus,
+        assignedBy: actor.name,
+        updatedAt: Date.now()
       };
       try {
-        await set(ref(db, `${config.FB_TASKS_PATH}/${safeKey}`), rec);
-        showToast(`Đã lưu ${escapeHtml(code)} vào <b>${escapeHtml(nhom)}</b>!`, 'success');
+        await set(ref(db, `${WORK_TASKS_PATH}/${taskId}`), rec);
+        showToast(`✅ Đã giao việc <b>${escapeHtml(code)}</b> cho <b>${escapeHtml(nhom)}</b>!`, 'success');
         e.target.reset();
         manualCard.classList.add('hidden');
       } catch (err) {
-        showToast(`Lỗi lưu công việc: ${escapeHtml(err.message)}`, 'error');
+        showToast(`Lỗi giao việc: ${escapeHtml(err.message)}`, 'error');
       }
     });
 
-    // Optional Excel Import (Desktop backup)
+    // Excel Import from AppCT — RESPECTING NON-OVERWRITING MERGE RULE
     const fileInput = document.getElementById('appctFileInput');
     document.getElementById('btnImportAppct').addEventListener('click', () => {
       const actor = requireAuthorizedUser('nạp file Excel từ App Công Trường');
@@ -466,7 +835,8 @@
         const iStatus = headers.findLastIndex ? headers.findLastIndex((h) => h === 'trạng thái') : col('trạng thái');
         const roster = (getRoster && getRoster().length) ? getRoster() : DEFAULT_LD2_ROSTER;
         const knownMsnvs = new Set(roster.map((r) => String(r.msnv || '').trim()).filter(Boolean));
-        let imported = 0;
+        let imported = 0, preserved = 0;
+
         for (let r = hdrIdx + 1; r < rows.length; r++) {
           const row = rows[r];
           const code = String(row[iCode] || '').trim();
@@ -477,21 +847,39 @@
           const msnvHit = (chtt.match(/\b(0\d{5})\b/) || [])[1];
           const isLd2 = /ld2|đội qllđ 2|tổ đường dây|đường dây 1|đường dây 2/i.test(`${code} ${unit}`) || (msnvHit && knownMsnvs.has(msnvHit));
           if (!isLd2) continue;
+
           const nhom = inferTeamFromChtt(chtt);
-          const safeKey = `${detectedType}_${code.replace(/[^A-Za-z0-9]/g, '_')}`;
-          await set(ref(db, `${config.FB_TASKS_PATH}/${safeKey}`), {
-            id: safeKey, type: detectedType, code,
+          const taskId = makeTaskId(code, detectedType);
+          const existing = fbWorkTasksMap[taskId] || Object.values(fbWorkTasksMap).find((x) => normalizeCodeKey(x.code) === normalizeCodeKey(code));
+          const keepLifecycle = existing && (existing.status === 'ACCEPTED' || existing.status === 'COMPLETED');
+          if (keepLifecycle) preserved++;
+
+          await update(ref(db, `${WORK_TASKS_PATH}/${existing?.taskId || taskId}`), {
+            taskId: existing?.taskId || taskId,
+            source: 'APPCT',
+            type: detectedType,
+            code,
             risk: iRisk >= 0 ? String(row[iRisk] || '').trim() : '',
             start: iStart >= 0 ? String(row[iStart] || '').trim() : '',
             end: iEnd >= 0 ? String(row[iEnd] || '').trim() : '',
-            chtt, ncp: iNcp >= 0 ? String(row[iNcp] || '').trim() : '',
+            chtt,
+            ncp: iNcp >= 0 ? String(row[iNcp] || '').trim() : '',
             coord: iCoord >= 0 ? String(row[iCoord] || '').trim() : '',
-            status: iStatus >= 0 ? String(row[iStatus] || '').trim() : 'Đã tiếp nhận',
-            nhom, content, updatedBy: actor.name, updatedAt: Date.now()
+            appctStatus: iStatus >= 0 ? String(row[iStatus] || '').trim() : '',
+            nhom,
+            content,
+            status: keepLifecycle ? existing.status : 'UNACCEPTED',
+            updatedAt: Date.now()
           });
           imported++;
         }
-        showToast(imported ? `✅ Đã nạp ${imported} ${detectedType} từ file Excel!` : 'Không có dòng nào thuộc Đội QLLĐ 2.', imported ? 'success' : 'error', 5000);
+        showToast(
+          imported
+            ? `✅ Đã nạp ${imported} ${detectedType} (giữ nguyên trạng thái ${preserved} phiếu đã tiếp nhận/hoàn thành)!`
+            : 'Không có dòng nào thuộc Đội QLLĐ 2.',
+          imported ? 'success' : 'error',
+          6000
+        );
       } catch (err) {
         showToast(`Lỗi đọc file Excel: ${escapeHtml(err.message)}`, 'error', 6000);
       }
