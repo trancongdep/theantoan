@@ -336,24 +336,22 @@
       badge.textContent = force ? '⏳ Đang tải mới từ AppCT...' : '⏳ Đang đồng bộ AppCT...';
 
       try {
-        const url = `${config.GAS_WEBAPP_URL}?action=appcttasks${force ? '&force=1' : ''}&pageSize=30`;
+        const url = `${config.GAS_WEBAPP_URL}?action=appcttasks&t=${Date.now()}`;
         const res = await fetch(url);
         const data = await res.json();
-        if (!data || !data.ok || !Array.isArray(data.tasks)) {
-          throw new Error((data && data.error) || 'Không nhận được dữ liệu từ AppCT');
+        if (!data || !data.ok || !Array.isArray(data.tasks) || !data.tasks.length) {
+          throw new Error((data && data.error) || 'Chưa có dữ liệu từ AppCT');
         }
         appctLiveTasks = data.tasks;
         try {
           localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({ syncedAt: data.syncedAt, tasks: data.tasks }));
         } catch (e) {}
 
-        badge.className = data.stale ? 'badge b-amber' : 'badge b-green';
-        badge.textContent = data.stale
-          ? `⚠️ Đệm AppCT (${data.syncedAt || 'cũ'})`
-          : `🟢 AppCT tự động • ${data.syncedAt || 'vừa xong'}`;
+        badge.className = 'badge b-green';
+        badge.textContent = `🟢 AppCT tự động • ${data.syncedAt || 'vừa xong'}`;
         renderAll();
         if (force) {
-          showToast(`✅ Đã đồng bộ mới <b>${data.count} công việc</b> (${data.pctCount} PCT, ${data.lctCount} LCT) từ App Công Trường!`, 'success', 4500);
+          showToast(`✅ Đã tải mới <b>${data.count} công việc</b> (${data.pctCount} PCT, ${data.lctCount} LCT) từ App Công Trường!`, 'success', 4500);
         }
       } catch (err) {
         badge.className = 'badge b-red';
