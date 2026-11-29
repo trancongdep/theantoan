@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Nhà Thầu Thi Công Trên Lưới Điện — Đội QLLĐ 2</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <!-- KPI (Desktop) -->
+    <section class="kpi-grid desktop-only">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Tổng công trường nhà thầu</div>
+          <div class="kpi-val" id="ntTotal">0</div>
+          <div class="kpi-sub">Đang theo dõi trên lưới ĐD</div>
+        </div>
+        <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">🏗️</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Đang thi công an toàn</div>
+          <div class="kpi-val" id="ntSafe" style="color:var(--success);">0</div>
+          <div class="kpi-sub">Đủ BPAT &amp; Giám sát ATĐ</div>
+        </div>
+        <div class="kpi-icon" style="background:#f0fdf4;color:#15803d;">✅</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Nhắc nhở / Vi phạm HLAT</div>
+          <div class="kpi-val" id="ntWarn" style="color:var(--evn-red);">0</div>
+          <div class="kpi-sub">Cần chấn chỉnh / Đình chỉ</div>
+        </div>
+        <div class="kpi-icon" style="background:#fef2f2;color:#e30613;">🚨</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Lượt kiểm tra tuần này</div>
+          <div class="kpi-val" id="ntChecks" style="color:var(--primary);">0</div>
+          <div class="kpi-sub">Định mức chỉ đạo: ≥ 3 lần/tuần</div>
+        </div>
+        <div class="kpi-icon" style="background:#fffbeb;color:#b45309;">📋</div>
+      </div>
+    </section>
+
+    <!-- HEADER BAR -->
+    <section class="team-progress-bar">
+      <div>
+        <div style="font-size:15.5px;font-weight:800;color:var(--navy);">🏗️ Quản Lý Nhà Thầu Thi Công &amp; Giám Sát An Toàn Điện Trên Lưới</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
+          Theo dõi bàn giao mặt bằng, kiểm tra điều kiện ATĐ (QĐ 2054/EVNHCMC), tuần tra công trường 3 lần/tuần và hiển thị vị trí trực tiếp trên Bản đồ vệ tinh.
+        </div>
+      </div>
+      <div class="cv-sync-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnToggleNewSite">+ Đăng ký công trường Nhà thầu</button>
+        <a class="btn btn-outline btn-sm btn-field-action" href="ban-do.html">🗺️ Xem trên Bản đồ vệ tinh</a>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT CONTRACTOR SITE FORM -->
+    <section class="card hidden" id="newSiteCard" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">➕ Thêm / Cập nhật Hồ sơ Công trường Nhà thầu</div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseNewSite">✕ Đóng</button>
+      </div>
+      <div class="card-body">
+        <form id="siteForm">
+          <div class="form-grid">
+            <div class="field"><label>Tên Nhà thầu thi công <span class="req">*</span></label><input id="fNhaThau" type="text" required placeholder="VD: Công ty TNHH Xây lắp Điện ..." /></div>
+            <div class="field"><label>Tên Công trình / Gói thầu <span class="req">*</span></label><input id="fCongTrinh" type="text" required placeholder="VD: Cải tạo ĐD 110kV Hóc Môn - Tân Quy GĐ2" /></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Nhóm phụ trách <span class="req">*</span></label><select id="fNhom"></select></div>
+            <div class="field"><label>Tuyến đường dây liên quan <span class="req">*</span></label><select id="fRoute"></select></div>
+            <div class="field"><label>Khoảng trụ / Vị trí thi công <span class="req">*</span></label><input id="fKhoangTru" type="text" required placeholder="VD: Trụ T3 → T6A → T9A" /></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Chỉ huy trưởng Nhà thầu</label><input id="fChtNt" type="text" placeholder="Họ tên chỉ huy trưởng" /></div>
+            <div class="field"><label>SĐT Nhà thầu (gọi khẩn)</label><input id="fSdtNt" type="text" placeholder="09xx xxx xxx" /></div>
+            <div class="field"><label>Số lượng CN nhà thầu / Bậc ATĐ</label><input id="fNhanLucNt" type="text" placeholder="VD: 12 CN (Bậc 3/5 - 4/5)" /></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Giám sát ATĐ (Đội QLLĐ 2)</label><input id="fGsatd" type="text" placeholder="VD: Trần Quang Nhã / Trần Thanh Phong" /></div>
+            <div class="field"><label>Số PCT / BBKSHT liên kết</label><input id="fPctRef" type="text" placeholder="VD: 115/2026/LDCT-LD2-DD" /></div>
+            <div class="field">
+              <label>Trạng thái công trường</label>
+              <select id="fStatus">
+                <option value="Đang thi công an toàn">🟢 Đang thi công an toàn</option>
+                <option value="Cần nhắc nhở / Theo dõi">🟡 Cần nhắc nhở / Theo dõi</option>
+                <option value="Tạm đình chỉ (Vi phạm ATĐ)">🔴 Tạm đình chỉ (Vi phạm ATĐ)</option>
+                <option value="Đã nghiệm thu bàn giao">✅ Đã nghiệm thu bàn giao</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tọa độ GPS công trường (hiển thị trên Bản đồ vệ tinh)</label>
+            <div class="gps-row">
+              <input id="fGps" type="text" placeholder="10.945000, 106.595000 (để trống tự lấy giữa tuyến)" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnSiteGps">📍 Lấy GPS</button>
+            </div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:11px;margin-bottom:14px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;">Checklist điều kiện cho phép thi công (QĐ 2054/EVNHCMC):</div>
+            <div class="form-grid">
+              <label class="checkbox-row"><input type="checkbox" id="chkPa" checked /><span>Đã duyệt Phương án thi công &amp; BPAT</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="chkBg" checked /><span>Đã bàn giao mặt bằng &amp; rào chắn cảnh báo</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="chkAtd" checked /><span>CN nhà thầu đủ thẻ ATĐ &amp; BHLĐ</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="chkPct" checked /><span>Đủ PCT / Tiếp đất / Cắt điện theo quy định</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLive" /><span>Có giám sát Livestream / Camera hiện trường</span></label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-submit">💾 Lưu hồ sơ Công trường Nhà thầu</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CONTRACTOR SITE LIST -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">📋 Danh sách Công trường Nhà thầu đang quản lý</div>
+        <span class="badge b-blue" id="ntCountBadge">0 công trường</span>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input type="search" id="ntSearch" placeholder="🔍 Tìm tên nhà thầu, công trình, tuyến đường dây, khoảng trụ, GS ATĐ..." />
+        </div>
+        <select id="ntFilterTeam" style="width:auto;padding:6px 9px;font-size:12.5px;font-weight:600;">
+          <option value="ALL">Tất cả Nhóm</option>
+          <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
+          <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
+          <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
+          <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
+        </select>
+        <select id="ntFilterStatus" style="width:auto;padding:6px 9px;font-size:12.5px;font-weight:600;">
+          <option value="ALL">Mọi trạng thái</option>
+          <option value="Đang thi công an toàn">Đang thi công an toàn</option>
+          <option value="Cần nhắc nhở / Theo dõi">Cần nhắc nhở / Theo dõi</option>
+          <option value="Tạm đình chỉ (Vi phạm ATĐ)">Tạm đình chỉ</option>
+          <option value="Đã nghiệm thu bàn giao">Đã nghiệm thu</option>
+        </select>
+      </div>
+      <div class="feed-list" id="ntList" style="max-height:none;"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: GHI NHẬN KIỂM TRA CÔNG TRƯỜNG (3 LẦN/TUẦN) / CẢNH BÁO VI PHẠM -->
+  <div class="auth-modal-bg" id="inspectSiteModal">
+    <div class="wf-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;color:var(--primary);">📝 Ghi nhận Kiểm tra Công trường Nhà thầu</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseInsModal">✕</button>
+      </div>
+      <div id="insSiteMeta" style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:8px;padding:9px 11px;font-size:13px;margin-bottom:12px;"></div>
+      <form id="insSiteForm">
+        <div class="field">
+          <label>Đánh giá tuân thủ ATĐ / HLAT <span class="req">*</span></label>
+          <select id="insResult">
+            <option value="Đạt an toàn">✅ Đạt an toàn — Thi công đúng BPAT</option>
+            <option value="Nhắc nhở khắc phục">🟡 Nhắc nhở khắc phục tồn tại nhẹ</option>
+            <option value="Vi phạm ATĐ / Tạm đình chỉ">🔴 Vi phạm ATĐ / HLAT — Yêu cầu tạm dừng thi công</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nội dung kiểm tra / Tồn tại phát hiện <span class="req">*</span></label>
+          <textarea id="insNote" required placeholder="VD: Đủ rào chắn, công nhân mang đủ dây đai an toàn, giữ đúng khoảng cách pha-đất..."></textarea>
+        </div>
+        <div class="field">
+          <label><span>Ảnh kiểm tra công trường (tối đa 3 ảnh)</span><span id="insImgCnt" style="color:var(--primary);">0 ảnh</span></label>
+          <div class="dropzone" id="insDropzone">
+            <div class="dropzone-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btnInsCam">📷 Chụp ảnh minh chứng</button>
+            </div>
+            <input type="file" id="insFileInp" accept="image/*" capture="environment" multiple hidden />
+          </div>
+          <div class="preview-grid" id="insPrevGrid"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-submit" id="btnSaveIns">💾 Lưu lượt kiểm tra công trường</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { initAppShell, escapeHtml } from './app-shell.js';
+    import { KTDK_TEAMS, KTDK_ROUTES } from './ktdk-catalog.js';
+    import { getRouteMidpoint } from './grid-geo.js';
+
+    const CONTRACTORS_PATH = 'field_intake/meta/contractors';
+    const app = initAppShell('nha_thau');
+    const { db, showToast, openLightbox, compressImageFile, getCurrentGps, requireAuthorizedUser } = app;
+
+    // Seed real active Đội QLLĐ 2 contractor construction sites from live AppCT PCTs
+    const SEED_SITES = [
+      {
+        id: 'NT_HMTQ_GD2',
+        tenNhaThau: 'Nhà thầu Cải tạo ĐD 110kV Hóc Môn – Tân Quy (GĐ 2)',
+        tenCongTrinh: 'Cải tạo đường dây 110kV Hóc Môn – Tân Quy — Giai đoạn 2',
+        nhom: 'Nhóm 3 - Nhã',
+        routeId: 'LD2-N3-08',
+        tuyenDuongDay: 'ĐD 110kV Hóc Môn – Tân Quy',
+        khoangTru: 'Khoảng trụ T3 → T6A → T9A',
+        chiHuyTruongNt: 'Đang cập nhật',
+        sdtNt: '',
+        nhanLucNt: '2 tổ thi công (T3–T6A & T6A–T9A)',
+        giamSatAtd: 'Trần Quang Nhã / Trần Thanh Phong',
+        pctRef: '115/2026/LDCT-LD2-DD, 114/2026/LDCT-LD2-DD',
+        status: 'Đang thi công an toàn',
+        gps: '10.945000, 106.595000',
+        checklist: { pa: true, bg: true, atd: true, pct: true, live: true },
+        inspections: []
+      },
+      {
+        id: 'NT_GDPHD_GD1',
+        tenNhaThau: 'Nhà thầu Cải tạo ĐD 110kV Gò Đậu – Phú Hòa Đông (GĐ 1)',
+        tenCongTrinh: 'Cải tạo đường dây 110kV Gò Đậu – Phú Hòa Đông — Giai đoạn 1',
+        nhom: 'Nhóm 4 - Sơn',
+        routeId: 'LD2-N4-05',
+        tuyenDuongDay: 'ĐD 110kV Gò Đậu – Phú Hòa Đông – Tân Quy',
+        khoangTru: 'Đoạn trụ 210A → 41',
+        chiHuyTruongNt: 'Đang cập nhật',
+        sdtNt: '',
+        nhanLucNt: '1 tổ thi công',
+        giamSatAtd: 'Nguyễn Thái Sơn / Trần Thanh Phong',
+        pctRef: '109/2026/LDCT-LD2-DD',
+        status: 'Đang thi công an toàn',
+        gps: '11.022000, 106.609000',
+        checklist: { pa: true, bg: true, atd: true, pct: true, live: false },
+        inspections: []
+      }
+    ];
+
+    // Populate team & route selects
+    const fNhom = document.getElementById('fNhom');
+    const fRoute = document.getElementById('fRoute');
+    fNhom.innerHTML = KTDK_TEAMS.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    function syncRoutes() {
+      const list = KTDK_ROUTES.filter((r) => r.team === fNhom.value);
+      fRoute.innerHTML = list.map((r) => `<option value="${escapeHtml(r.id)}">[${escapeHtml(r.sheet)}] ${escapeHtml(r.lineMain.slice(0, 56))}</option>`).join('');
+    }
+    fNhom.addEventListener('change', syncRoutes);
+    syncRoutes();
+
+    let fbSites = {};
+    let activeInspectSite = null;
+    let insImages = [];
+
+    function getAllSites() {
+      const map = new Map();
+      SEED_SITES.forEach((s) => map.set(s.id, s));
+      Object.values(fbSites || {}).forEach((s) => { if (s && s.id) map.set(s.id, s); });
+      return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    function countChecksThisWeek(site) {
+      const weekAgo = Date.now() - 7 * 86400 * 1000;
+      const list = Array.isArray(site.inspections) ? site.inspections : Object.values(site.inspections || {});
+      return list.filter((i) => (i.tsMs || 0) >= weekAgo).length;
+    }
+
+    function renderSites() {
+      const all = getAllSites();
+      document.getElementById('ntTotal').textContent = all.length;
+      document.getElementById('ntSafe').textContent = all.filter((s) => s.status === 'Đang thi công an toàn').length;
+      document.getElementById('ntWarn').textContent = all.filter((s) => s.status.includes('nhắc nhở') || s.status.includes('đình chỉ')).length;
+      document.getElementById('ntChecks').textContent = all.reduce((sum, s) => sum + countChecksThisWeek(s), 0);
+
+      const q = document.getElementById('ntSearch').value.trim().toLowerCase();
+      const ft = document.getElementById('ntFilterTeam').value;
+      const fs = document.getElementById('ntFilterStatus').value;
+      const filtered = all.filter((s) => {
+        if (ft !== 'ALL' && s.nhom !== ft) return false;
+        if (fs !== 'ALL' && s.status !== fs) return false;
+        if (q && !`${s.tenNhaThau} ${s.tenCongTrinh} ${s.tuyenDuongDay} ${s.khoangTru} ${s.giamSatAtd} ${s.pctRef}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('ntCountBadge').textContent = `${filtered.length} công trường`;
+      const listEl = document.getElementById('ntList');
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-state">Chưa có công trường nhà thầu nào khớp bộ lọc.</div>';
+        return;
+      }
+
+      filtered.forEach((s) => {
+        const wk = countChecksThisWeek(s);
+        const stCls = s.status.includes('đình chỉ') ? 'b-red' : (s.status.includes('nhắc nhở') ? 'b-amber' : (s.status.includes('nghiệm thu') ? 'b-blue' : 'b-green'));
+        const ck = s.checklist || {};
+        const insList = Array.isArray(s.inspections) ? s.inspections : Object.values(s.inspections || {});
+        const recentIns = insList.sort((a, b) => (b.tsMs || 0) - (a.tsMs || 0)).slice(0, 2);
+
+        const card = document.createElement('article');
+        card.className = 'record-card';
+        card.innerHTML = `
+          <div class="record-top">
+            <span class="rec-id">${escapeHtml(s.pctRef || s.id)}</span>
+            <div class="badges">
+              <span class="badge b-cat">${escapeHtml(s.nhom)}</span>
+              <span class="badge ${wk >= 3 ? 'b-green' : 'b-amber'}">KT tuần này: ${wk}/3</span>
+              <span class="badge ${stCls}">${escapeHtml(s.status)}</span>
+            </div>
+          </div>
+          <div class="rec-title">🏗️ ${escapeHtml(s.tenNhaThau)}</div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--primary);margin-bottom:5px;">${escapeHtml(s.tenCongTrinh)}</div>
+          <div class="rec-meta">
+            <span>⚡ Tuyến: <b>${escapeHtml(s.tuyenDuongDay)}</b> (${escapeHtml(s.khoangTru)})</span>
+            <span>👷 GS ATĐ: <b>${escapeHtml(s.giamSatAtd || '—')}</b></span>
+            ${s.nhanLucNt ? `<span>👥 ${escapeHtml(s.nhanLucNt)}</span>` : ''}
+            ${s.sdtNt ? `<a href="tel:${escapeHtml(s.sdtNt)}">📞 ${escapeHtml(s.sdtNt)}</a>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge ${ck.pa ? 'b-green' : 'b-red'}">${ck.pa ? '✓' : '✕'} PA &amp; BPAT</span>
+            <span class="badge ${ck.bg ? 'b-green' : 'b-red'}">${ck.bg ? '✓' : '✕'} Bàn giao &amp; Rào chắn</span>
+            <span class="badge ${ck.atd ? 'b-green' : 'b-red'}">${ck.atd ? '✓' : '✕'} Thẻ ATĐ &amp; BHLĐ</span>
+            <span class="badge ${ck.pct ? 'b-green' : 'b-red'}">${ck.pct ? '✓' : '✕'} PCT / Tiếp đất</span>
+            <span class="badge ${ck.live ? 'b-blue' : 'b-cat'}">${ck.live ? '📹 Có Livestream' : 'Chưa gắn Livestream'}</span>
+          </div>
+          ${recentIns.length ? `<div class="rec-body" style="font-size:12.5px;">
+            <b>Lượt kiểm tra gần nhất:</b><br/>
+            ${recentIns.map((x) => `• <b>${escapeHtml(x.time)}</b> (${escapeHtml(x.inspector)}): <b>[${escapeHtml(x.result)}]</b> ${escapeHtml(x.note)}`).join('<br/>')}
+          </div>` : ''}
+          <div class="rec-footer">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm btn-log-ins">📝 Ghi nhận kiểm tra (3 lần/tuần)</button>
+              <a class="btn btn-outline btn-sm" href="ban-do.html">🗺️ Vị trí trên Bản đồ</a>
+            </div>
+          </div>
+        `;
+        card.querySelector('.btn-log-ins').addEventListener('click', () => openInsModal(s));
+        listEl.appendChild(card);
+      });
+    }
+
+    onValue(ref(db, CONTRACTORS_PATH), (snap) => { fbSites = snap.val() || {}; renderSites(); });
+
+    // New site form
+    const newSiteCard = document.getElementById('newSiteCard');
+    document.getElementById('btnToggleNewSite').addEventListener('click', () => newSiteCard.classList.toggle('hidden'));
+    document.getElementById('btnCloseNewSite').addEventListener('click', () => newSiteCard.classList.add('hidden'));
+    document.getElementById('btnSiteGps').addEventListener('click', async () => {
+      try { document.getElementById('fGps').value = await getCurrentGps(); }
+      catch (err) { showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error'); }
+    });
+
+    document.getElementById('siteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const actor = requireAuthorizedUser('lưu hồ sơ công trường nhà thầu'); if (!actor) return;
+      const rid = fRoute.value;
+      const rt = KTDK_ROUTES.find((r) => r.id === rid);
+      const mid = getRouteMidpoint(rid);
+      const id = `NT_${Date.now()}`;
+      const rec = {
+        id,
+        tenNhaThau: document.getElementById('fNhaThau').value.trim(),
+        tenCongTrinh: document.getElementById('fCongTrinh').value.trim(),
+        nhom: fNhom.value,
+        routeId: rid,
+        tuyenDuongDay: rt ? `[${rt.sheet}] ${rt.lineMain}` : rid,
+        khoangTru: document.getElementById('fKhoangTru').value.trim(),
+        chiHuyTruongNt: document.getElementById('fChtNt').value.trim(),
+        sdtNt: document.getElementById('fSdtNt').value.trim(),
+        nhanLucNt: document.getElementById('fNhanLucNt').value.trim(),
+        giamSatAtd: document.getElementById('fGsatd').value.trim() || actor.name,
+        pctRef: document.getElementById('fPctRef').value.trim(),
+        status: document.getElementById('fStatus').value,
+        gps: document.getElementById('fGps').value.trim() || `${mid[0]}, ${mid[1]}`,
+        checklist: {
+          pa: document.getElementById('chkPa').checked,
+          bg: document.getElementById('chkBg').checked,
+          atd: document.getElementById('chkAtd').checked,
+          pct: document.getElementById('chkPct').checked,
+          live: document.getElementById('chkLive').checked
+        },
+        inspections: [],
+        createdBy: actor.name,
+        updatedAt: Date.now()
+      };
+      try {
+        await set(ref(db, `${CONTRACTORS_PATH}/${id}`), rec);
+        showToast(`✅ Đã đăng ký công trường <b>${escapeHtml(rec.tenNhaThau)}</b> và hiển thị lên Bản đồ vệ tinh!`, 'success');
+        e.target.reset();
+        newSiteCard.classList.add('hidden');
+      } catch (err) { showToast(`Lỗi lưu: ${escapeHtml(err.message)}`, 'error'); }
+    });
+
+    // Site Inspection Modal
+    const insModal = document.getElementById('inspectSiteModal');
+    function openInsModal(site) {
+      const actor = requireAuthorizedUser('ghi nhận kiểm tra công trường nhà thầu'); if (!actor) return;
+      activeInspectSite = site;
+      insImages = [];
+      document.getElementById('insNote').value = '';
+      renderInsPrevs();
+      document.getElementById('insSiteMeta').innerHTML = `<b>${escapeHtml(site.tenNhaThau)}</b><br/>${escapeHtml(site.tenCongTrinh)} (${escapeHtml(site.khoangTru)})`;
+      insModal.classList.add('open');
+    }
+    document.getElementById('btnCloseInsModal').addEventListener('click', () => insModal.classList.remove('open'));
+    insModal.addEventListener('click', (e) => { if (e.target === insModal) insModal.classList.remove('open'); });
+
+    function renderInsPrevs() {
+      document.getElementById('insImgCnt').textContent = `${insImages.length} ảnh`;
+      const g = document.getElementById('insPrevGrid'); g.innerHTML = '';
+      insImages.forEach((im) => {
+        const d = document.createElement('div'); d.className = 'preview-item';
+        d.innerHTML = `<img src="${im.base64}" /><button type="button" class="preview-del">×</button>`;
+        d.querySelector('.preview-del').addEventListener('click', () => { insImages = insImages.filter((x) => x.id !== im.id); renderInsPrevs(); });
+        g.appendChild(d);
+      });
+    }
+    document.getElementById('btnInsCam').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('insFileInp').click(); });
+    document.getElementById('insDropzone').addEventListener('click', () => document.getElementById('insFileInp').click());
+    document.getElementById('insFileInp').addEventListener('change', async (e) => {
+      for (const f of Array.from(e.target.files || []).slice(0, 3 - insImages.length)) {
+        insImages.push(await compressImageFile(f, { watermark: true, label: `KT Nhà thầu | ${activeInspectSite?.khoangTru || ''}` }));
+      }
+      e.target.value = ''; renderInsPrevs();
+    });
+
+    document.getElementById('insSiteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeInspectSite) return;
+      const actor = requireAuthorizedUser('lưu lượt kiểm tra công trường'); if (!actor) return;
+      const result = document.getElementById('insResult').value;
+      const note = document.getElementById('insNote').value.trim();
+      const d = new Date();
+      const timeStr = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+      const existingIns = Array.isArray(activeInspectSite.inspections) ? activeInspectSite.inspections : Object.values(activeInspectSite.inspections || {});
+      const nextIns = [...existingIns, {
+        id: `INS_${Date.now()}`,
+        time: timeStr,
+        tsMs: Date.now(),
+        inspector: actor.name,
+        result,
+        note,
+        images: insImages.map((im) => im.base64)
+      }];
+      let nextStatus = activeInspectSite.status;
+      if (result.includes('Vi phạm')) nextStatus = 'Tạm đình chỉ (Vi phạm ATĐ)';
+      else if (result.includes('Nhắc nhở')) nextStatus = 'Cần nhắc nhở / Theo dõi';
+      else nextStatus = 'Đang thi công an toàn';
+
+      try {
+        await set(ref(db, `${CONTRACTORS_PATH}/${activeInspectSite.id}`), {
+          ...activeInspectSite,
+          status: nextStatus,
+          inspections: nextIns,
+          updatedAt: Date.now()
+        });
+        showToast(`✅ Đã ghi nhận lượt kiểm tra công trường <b>${escapeHtml(activeInspectSite.tenNhaThau)}</b>!`, 'success');
+        insModal.classList.remove('open');
+      } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
+    });
+
+    document.getElementById('ntSearch').addEventListener('input', renderSites);
+    document.getElementById('ntFilterTeam').addEventListener('change', renderSites);
+    document.getElementById('ntFilterStatus').addEventListener('change', renderSites);
+    renderSites();
+  </script>
+</body>
+</html>

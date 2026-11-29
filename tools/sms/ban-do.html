@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản Đồ Lưới Điện Vệ Tinh &amp; Công Tác — Đội QLLĐ 2</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    .map-shell { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 16px; align-items: start; }
+    #gridMap { width: 100%; height: 74vh; min-height: 520px; border-radius: 12px; border: 1px solid var(--border); z-index: 1; }
+    .map-legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; font-weight: 600; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+    .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-line { width: 22px; height: 4px; border-radius: 3px; display: inline-block; }
+    .pulse-work-marker {
+      width: 28px; height: 28px; border-radius: 50%; background: #e30613; color: #fff;
+      border: 2.5px solid #fff; display: grid; place-items: center; font-size: 14px;
+      box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.7); animation: evnPulse 1.8s infinite;
+    }
+    .pulse-contractor-marker {
+      width: 28px; height: 28px; border-radius: 50%; background: #f59e0b; color: #fff;
+      border: 2.5px solid #fff; display: grid; place-items: center; font-size: 14px;
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); animation: evnPulseAmber 2.1s infinite;
+    }
+    @keyframes evnPulse {
+      0% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.72); }
+      70% { box-shadow: 0 0 0 14px rgba(227, 6, 19, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0); }
+    }
+    @keyframes evnPulseAmber {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72); }
+      70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .active-work-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--evn-red); border-radius: 9px;
+      padding: 10px 11px; background: #fff; cursor: pointer; transition: all 0.14s;
+    }
+    .active-work-item.contractor { border-left-color: var(--accent); }
+    .active-work-item:hover { background: #f8fafc; border-color: var(--primary-border); }
+    @media (max-width: 1080px) {
+      .map-shell { grid-template-columns: 1fr; }
+      #gridMap { height: 60vh; min-height: 400px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- TOP CONTROLS & LEGEND -->
+    <section class="team-progress-bar" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:15px;font-weight:800;color:var(--primary);">🛰️ Bản Đồ Lưới Điện Vệ Tinh — Đội QLLĐ 2</span>
+        <span class="badge b-red" id="mapActiveCount">0 đoạn đang công tác</span>
+        <span class="badge b-amber" id="mapContractorCount">0 công trường nhà thầu</span>
+      </div>
+      <div class="cv-sync-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="mapBaseLayer" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:700;">
+          <option value="google_hybrid">🛰️ Ảnh vệ tinh + Tên đường (Google)</option>
+          <option value="esri_sat">🌍 Ảnh vệ tinh Esri HD</option>
+          <option value="osm">🗺️ Bản đồ đường phố (OSM)</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnLocateMe">📍 Vị trí của tôi</button>
+        <button type="button" class="btn btn-outline btn-sm btn-field-action" id="btnFitActive">🎯 Phóng tới đoạn công tác</button>
+        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnUploadGeo">📂 Nạp lớp KML / GeoJSON</button>
+        <input type="file" id="geoFileInput" accept=".geojson,.json,.kml" hidden />
+      </div>
+    </section>
+
+    <div class="map-legend">
+      <span class="lg-item"><span class="lg-line" style="background:#e30613;height:6px;box-shadow:0 0 8px #e30613;"></span> Đang có công tác (Highlight)</span>
+      <span class="lg-item"><span class="lg-line" style="background:#f59e0b;height:5px;"></span> Nhà thầu thi công</span>
+      <span class="lg-item"><span class="lg-line" style="background:#7c3aed;"></span> Đường dây 220kV</span>
+      <span class="lg-item"><span class="lg-line" style="background:#004a99;"></span> Đường dây 110kV</span>
+      <label class="checkbox-row" style="margin:0 0 0 auto;font-size:12.5px;">
+        <input type="checkbox" id="chkOnlyActive" />
+        <span>Chỉ hiện đoạn đang công tác &amp; nhà thầu</span>
+      </label>
+    </div>
+
+    <div class="map-shell">
+      <!-- LEFT SIDEBAR: ACTIVE WORK + CONTRACTORS + TEAM FILTER -->
+      <aside class="card">
+        <div class="card-header">
+          <div class="card-title">🚧 Đang công tác &amp; Thi công</div>
+          <select id="mapTeamFilter" style="width:auto;padding:5px 8px;font-size:12px;font-weight:700;">
+            <option value="ALL">Tất cả 4 Nhóm</option>
+            <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
+            <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
+            <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
+            <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
+          </select>
+        </div>
+        <div class="card-body" style="padding:12px;max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;" id="mapSidebarList">
+          <div class="empty-state">⏳ Đang tải lưới điện và công tác đang diễn ra...</div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: SATELLITE MAP CANVAS -->
+      <div style="position:relative;">
+        <div id="gridMap"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import { initAppShell, escapeHtml } from './app-shell.js';
+    import { KTDK_ROUTES } from './ktdk-catalog.js';
+    import { SUBSTATIONS, ROUTE_GEOMETRIES, matchTaskToRouteIds, getRouteMidpoint } from './grid-geo.js';
+
+    const shell = initAppShell('ban_do');
+    const { db, config, showToast, getCurrentGps } = shell;
+
+    // 1. Initialize Leaflet Map with Satellite Hybrid default
+    const map = L.map('gridMap', { zoomControl: true }).setView([10.90, 106.58], 11);
+
+    const baseLayers = {
+      google_hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 20, attribution: 'Google Satellite Hybrid • Đội QLLĐ 2'
+      }),
+      esri_sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, attribution: 'Esri World Imagery'
+      }),
+      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '© OpenStreetMap'
+      })
+    };
+    let currentBase = baseLayers.google_hybrid.addTo(map);
+    document.getElementById('mapBaseLayer').addEventListener('change', (e) => {
+      map.removeLayer(currentBase);
+      currentBase = baseLayers[e.target.value].addTo(map);
+    });
+
+    const routeLayer = L.layerGroup().addTo(map);
+    const activeGlowLayer = L.layerGroup().addTo(map);
+    const markerLayer = L.layerGroup().addTo(map);
+    const subLayer = L.layerGroup().addTo(map);
+    const customGeoLayer = L.layerGroup().addTo(map);
+
+    // Draw substations
+    Object.values(SUBSTATIONS).forEach((s) => {
+      L.circleMarker([s.lat, s.lng], {
+        radius: s.volt.includes('220') ? 6.5 : 5,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: s.volt.includes('220') ? '#7c3aed' : '#004a99',
+        fillOpacity: 0.95
+      })
+        .bindPopup(`<b>⚡ ${escapeHtml(s.name)}</b><br/>Cấp điện áp: <b>${escapeHtml(s.volt)}</b><br/>Tọa độ: ${s.lat}, ${s.lng}`)
+        .addTo(subLayer);
+    });
+
+    let appctTasks = [];
+    let workTasksFb = {};
+    let contractorSites = [];
+    let quickIncidents = [];
+    let activeHighlightBounds = [];
+
+    function isTaskActiveForMap(t) {
+      // Highlight tasks that are ACCEPTED, or UNACCEPTED and not completed/cancelled on AppCT
+      const wf = t.wfStatus || t.status;
+      if (wf === 'ACCEPTED') return true;
+      if (wf === 'COMPLETED') return false;
+      const st = String(t.appctStatus || t.status || '').toLowerCase();
+      return !st.includes('hoàn thành') && !st.includes('hủy') && !st.includes('huỷ');
+    }
+
+    function getActiveItems() {
+      const merged = [];
+      const seenCodes = new Set();
+
+      // From AppCT live feed merged with Firebase work_tasks
+      appctTasks.forEach((raw) => {
+        const fbMatch = Object.values(workTasksFb).find((x) => x && x.code && x.code.toLowerCase() === String(raw.code || '').toLowerCase());
+        const item = {
+          ...raw,
+          wfStatus: fbMatch?.status || 'UNACCEPTED',
+          acceptedBy: fbMatch?.acceptedBy || null,
+          appctStatus: raw.status
+        };
+        seenCodes.add(String(raw.code || '').toLowerCase());
+        if (isTaskActiveForMap(item)) {
+          merged.push({ ...item, routeIds: matchTaskToRouteIds(item.content) });
+        }
+      });
+
+      // Also include any direct Firebase work_tasks in ACCEPTED or UNACCEPTED
+      Object.values(workTasksFb).forEach((fb) => {
+        if (!fb || !fb.code || seenCodes.has(fb.code.toLowerCase())) return;
+        if (fb.status === 'ACCEPTED' || fb.status === 'UNACCEPTED') {
+          merged.push({ ...fb, wfStatus: fb.status, routeIds: matchTaskToRouteIds(fb.content) });
+        }
+      });
+
+      return merged;
+    }
+
+    function renderMapAndSidebar() {
+      routeLayer.clearLayers();
+      activeGlowLayer.clearLayers();
+      markerLayer.clearLayers();
+      activeHighlightBounds = [];
+
+      const teamFilter = document.getElementById('mapTeamFilter').value;
+      const onlyActive = document.getElementById('chkOnlyActive').checked;
+
+      const activeWorks = getActiveItems().filter((w) => teamFilter === 'ALL' || w.nhom === teamFilter);
+      const activeRouteMap = new Map(); // routeId -> [workItems]
+      activeWorks.forEach((w) => {
+        (w.routeIds || []).forEach((rid) => {
+          if (!activeRouteMap.has(rid)) activeRouteMap.set(rid, []);
+          activeRouteMap.get(rid).push(w);
+        });
+      });
+
+      const activeContractors = contractorSites.filter((c) => {
+        if (c.status === 'Đã nghiệm thu bàn giao') return false;
+        return teamFilter === 'ALL' || c.nhom === teamFilter;
+      });
+      const contractorRouteMap = new Map();
+      activeContractors.forEach((c) => {
+        const rid = c.routeId || matchTaskToRouteIds(`${c.tenCongTrinh} ${c.tuyenDuongDay}`)[0];
+        if (rid) {
+          if (!contractorRouteMap.has(rid)) contractorRouteMap.set(rid, []);
+          contractorRouteMap.get(rid).push(c);
+        }
+      });
+
+      document.getElementById('mapActiveCount').textContent = `${activeRouteMap.size} đoạn đang công tác`;
+      document.getElementById('mapContractorCount').textContent = `${activeContractors.length} công trường nhà thầu`;
+
+      // Draw all 35 routes
+      KTDK_ROUTES.forEach((rt) => {
+        if (teamFilter !== 'ALL' && rt.team !== teamFilter) return;
+        const geo = ROUTE_GEOMETRIES[rt.id];
+        if (!geo) return;
+
+        const worksHere = activeRouteMap.get(rt.id) || [];
+        const contractorsHere = contractorRouteMap.get(rt.id) || [];
+        const hasWork = worksHere.length > 0;
+        const hasContractor = contractorsHere.length > 0;
+        if (onlyActive && !hasWork && !hasContractor) return;
+
+        const is220 = (rt.voltage || '').includes('220');
+        const baseColor = is220 ? '#8b5cf6' : '#38bdf8';
+
+        // Base transmission line
+        const poly = L.polyline(geo.path, {
+          color: hasWork ? '#e30613' : (hasContractor ? '#f59e0b' : baseColor),
+          weight: hasWork ? 6 : (hasContractor ? 5 : (is220 ? 3.5 : 2.8)),
+          opacity: hasWork || hasContractor ? 0.98 : 0.78,
+          dashArray: hasWork ? '10, 6' : null
+        });
+
+        const popupParts = [
+          `<div style="min-width:220px;font-family:Inter,sans-serif;">`,
+          `<div style="font-weight:800;color:#004a99;font-size:13.5px;">[${escapeHtml(rt.sheet)}] ${escapeHtml(rt.lineMain)}</div>`,
+          `<div style="font-size:12px;color:#475569;margin:3px 0;">Cấp ĐA: <b>${escapeHtml(rt.voltage)}</b> • ${escapeHtml(rt.team)}</div>`
+        ];
+        if (hasWork) {
+          popupParts.push(`<div style="margin-top:6px;padding:6px 8px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;font-size:12px;">
+            <b style="color:#e30613;">🚧 ĐANG CÓ CÔNG TÁC (${worksHere.length}):</b><br/>
+            ${worksHere.map((w) => `• <b>${escapeHtml(w.code)}</b>: ${escapeHtml((w.content || '').slice(0, 90))}...`).join('<br/>')}
+          </div>`);
+        }
+        if (hasContractor) {
+          popupParts.push(`<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:12px;">
+            <b style="color:#b45309;">🏗️ NHÀ THẦU THI CÔNG (${contractorsHere.length}):</b><br/>
+            ${contractorsHere.map((c) => `• <b>${escapeHtml(c.tenNhaThau)}</b> — ${escapeHtml(c.khoangTru || '')} (${escapeHtml(c.status)})`).join('<br/>')}
+          </div>`);
+        }
+        popupParts.push(`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="cong-viec.html" style="padding:4px 8px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📅 Xem PCT/LCT</a>
+          <a href="index.html?nhom=${encodeURIComponent(rt.team)}" style="padding:4px 8px;background:#f1f5f9;color:#0f172a;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📋 Lập KTĐK</a>
+        </div></div>`);
+        poly.bindPopup(popupParts.join(''));
+        poly.addTo(routeLayer);
+
+        // Glowing outer highlight halo for active work segments!
+        if (hasWork) {
+          L.polyline(geo.path, {
+            color: '#ff4d4f',
+            weight: 14,
+            opacity: 0.34,
+            interactive: false
+          }).addTo(activeGlowLayer);
+          geo.path.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
+
+          const midPt = getRouteMidpoint(rt.id);
+          const icon = L.divIcon({ className: '', html: '<div class="pulse-work-marker">🚧</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+          L.marker(midPt, { icon }).bindPopup(popupParts.join('')).addTo(markerLayer);
+        }
+      });
+
+      // Contractor markers
+      activeContractors.forEach((c) => {
+        let coords = null;
+        if (c.gps && c.gps.includes(',')) {
+          const [la, ln] = c.gps.split(',').map((x) => parseFloat(x.trim()));
+          if (!isNaN(la) && !isNaN(ln)) coords = [la, ln];
+        }
+        if (!coords && c.routeId) coords = getRouteMidpoint(c.routeId);
+        if (!coords) coords = [10.955, 106.590];
+        activeHighlightBounds.push(coords);
+
+        const icon = L.divIcon({ className: '', html: '<div class="pulse-contractor-marker">🏗️</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+        L.marker(coords, { icon })
+          .bindPopup(`<div style="min-width:220px;font-family:Inter,sans-serif;">
+            <div style="font-weight:800;color:#b45309;">🏗️ ${escapeHtml(c.tenNhaThau)}</div>
+            <div style="font-size:12.5px;font-weight:700;margin:3px 0;">${escapeHtml(c.tenCongTrinh)}</div>
+            <div style="font-size:12px;color:#475569;">Tuyến: <b>${escapeHtml(c.tuyenDuongDay)}</b> • Trụ: <b>${escapeHtml(c.khoangTru || '—')}</b></div>
+            <div style="font-size:12px;margin-top:3px;">GS ATĐ: <b>${escapeHtml(c.giamSatAtd || '—')}</b> • Trạng thái: <b>${escapeHtml(c.status)}</b></div>
+            <div style="margin-top:7px;"><a href="nha-thau.html" style="padding:4px 9px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🏗️ Mở hồ sơ Nhà thầu</a></div>
+          </div>`)
+          .addTo(markerLayer);
+      });
+
+      // Render sidebar list
+      const side = document.getElementById('mapSidebarList');
+      side.innerHTML = '';
+      if (!activeWorks.length && !activeContractors.length) {
+        side.innerHTML = '<div class="empty-state">Hiện không có đoạn công tác hoặc công trường nhà thầu nào đang mở trong nhóm lọc.</div>';
+        return;
+      }
+
+      activeWorks.forEach((w) => {
+        const div = document.createElement('div');
+        div.className = 'active-work-item';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;">
+            <span class="rec-id">${escapeHtml(w.code)}</span>
+            <span class="badge b-red">🚧 Đang công tác</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);">${escapeHtml((w.content || '').slice(0, 110))}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
+        `;
+        div.addEventListener('click', () => {
+          const rid = (w.routeIds || [])[0];
+          const target = rid ? getRouteMidpoint(rid) : [10.95, 106.59];
+          map.flyTo(target, 14, { duration: 0.7 });
+        });
+        side.appendChild(div);
+      });
+
+      activeContractors.forEach((c) => {
+        const div = document.createElement('div');
+        div.className = 'active-work-item contractor';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;">
+            <span class="badge b-amber">🏗️ Nhà thầu</span>
+            <span class="badge b-cat">${escapeHtml(c.nhom || '')}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);">${escapeHtml(c.tenNhaThau)}</div>
+          <div style="font-size:12px;color:#334155;margin-top:2px;">${escapeHtml(c.tenCongTrinh)} (${escapeHtml(c.khoangTru || '')})</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">GS ATĐ: ${escapeHtml(c.giamSatAtd || '—')} • <b>${escapeHtml(c.status)}</b></div>
+        `;
+        div.addEventListener('click', () => {
+          let target = c.routeId ? getRouteMidpoint(c.routeId) : [10.95, 106.59];
+          if (c.gps && c.gps.includes(',')) {
+            const [la, ln] = c.gps.split(',').map((x) => parseFloat(x.trim()));
+            if (!isNaN(la) && !isNaN(ln)) target = [la, ln];
+          }
+          map.flyTo(target, 15, { duration: 0.7 });
+        });
+        side.appendChild(div);
+      });
+    }
+
+    // Load live AppCT tasks + Firebase work_tasks + Firebase contractors
+    fetch(`${config.GAS_WEBAPP_URL}?action=appcttasks&t=${Date.now()}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.ok && Array.isArray(d.tasks)) {
+          appctTasks = d.tasks;
+          renderMapAndSidebar();
+          if (activeHighlightBounds.length) {
+            map.fitBounds(L.latLngBounds(activeHighlightBounds).pad(0.28), { maxZoom: 13 });
+          }
+        }
+      })
+      .catch(() => renderMapAndSidebar());
+
+    onValue(ref(db, 'field_intake/meta/work_tasks'), (snap) => {
+      workTasksFb = snap.val() || {};
+      renderMapAndSidebar();
+    });
+
+    onValue(ref(db, 'field_intake/meta/contractors'), (snap) => {
+      const val = snap.val() || {};
+      contractorSites = Object.values(val);
+      // Seed real active Hóc Môn - Tân Quy contractor corridor if none saved yet
+      if (!contractorSites.length) {
+        contractorSites = [
+          {
+            id: 'NT_HMTQ_GD2',
+            tenNhaThau: 'Nhà thầu Cải tạo ĐD 110kV Hóc Môn – Tân Quy GĐ2',
+            tenCongTrinh: 'Cải tạo đường dây 110kV Hóc Môn – Tân Quy (Giai đoạn 2)',
+            routeId: 'LD2-N3-08',
+            tuyenDuongDay: 'ĐD 110kV Hóc Môn – Tân Quy',
+            khoangTru: 'Trụ T3 → T6A → T9A',
+            nhom: 'Nhóm 3 - Nhã',
+            giamSatAtd: 'Trần Quang Nhã / Trần Thanh Phong',
+            status: 'Đang thi công an toàn',
+            gps: '10.9450, 106.5950'
+          }
+        ];
+      }
+      renderMapAndSidebar();
+    });
+
+    document.getElementById('mapTeamFilter').addEventListener('change', renderMapAndSidebar);
+    document.getElementById('chkOnlyActive').addEventListener('change', renderMapAndSidebar);
+
+    document.getElementById('btnFitActive').addEventListener('click', () => {
+      if (activeHighlightBounds.length) {
+        map.fitBounds(L.latLngBounds(activeHighlightBounds).pad(0.28), { maxZoom: 14 });
+      } else {
+        map.setView([10.90, 106.58], 11);
+      }
+    });
+
+    document.getElementById('btnLocateMe').addEventListener('click', async () => {
+      try {
+        const gps = await getCurrentGps();
+        const [la, ln] = gps.split(',').map((x) => parseFloat(x.trim()));
+        map.flyTo([la, ln], 16, { duration: 0.8 });
+        L.circleMarker([la, ln], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+          .bindPopup(`<b>📍 Vị trí hiện tại của bạn</b><br/>${gps}`)
+          .addTo(markerLayer).openPopup();
+      } catch (err) {
+        showToast(`Không lấy được GPS: ${escapeHtml(err.message)}`, 'error');
+      }
+    });
+
+    // Optional KML / GeoJSON Overlay Loader (Desktop)
+    const geoInp = document.getElementById('geoFileInput');
+    document.getElementById('btnUploadGeo').addEventListener('click', () => geoInp.click());
+    geoInp.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; e.target.value = '';
+      if (!f) return;
+      try {
+        const text = await f.text();
+        customGeoLayer.clearLayers();
+        if (f.name.toLowerCase().endsWith('.kml')) {
+          const xml = new DOMParser().parseFromString(text, 'text/xml');
+          const coordNodes = Array.from(xml.getElementsByTagName('coordinates'));
+          let cnt = 0;
+          coordNodes.forEach((node) => {
+            const pts = node.textContent.trim().split(/\s+/).map((pair) => {
+              const p = pair.split(',').map(Number);
+              return (p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])) ? [p[1], p[0]] : null;
+            }).filter(Boolean);
+            if (pts.length === 1) { L.circleMarker(pts[0], { radius: 5, color: '#facc15' }).addTo(customGeoLayer); cnt++; }
+            else if (pts.length > 1) { L.polyline(pts, { color: '#facc15', weight: 3.5 }).addTo(customGeoLayer); cnt++; }
+          });
+          showToast(`✅ Đã nạp lớp KML (${cnt} đối tượng) lên bản đồ vệ tinh!`, 'success');
+        } else {
+          const gj = JSON.parse(text);
+          const layer = L.geoJSON(gj, { style: { color: '#facc15', weight: 3.5 } }).addTo(customGeoLayer);
+          if (layer.getBounds().isValid()) map.fitBounds(layer.getBounds());
+          showToast('✅ Đã nạp lớp GeoJSON lên bản đồ vệ tinh!', 'success');
+        }
+      } catch (err) {
+        showToast(`Lỗi đọc file bản đồ: ${escapeHtml(err.message)}`, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

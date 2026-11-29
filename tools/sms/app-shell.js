@@ -41,33 +41,57 @@ export const db = getDatabase(fbApp);
 export const auth = getAuth(fbApp);
 const googleProvider = new GoogleAuthProvider();
 
-// Desktop full horizontal menu (includes Quản trị)
-const DESKTOP_NAV_ITEMS = [
-  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT' },
-  { key: 'ktdk',      href: 'index.html',     label: '📋 KTĐK Ngày' },
-  { key: 'quick',     href: 'ghi-nhan.html',  label: '📝 Ghi nhận nhanh' },
-  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KTĐK Đêm' },
-  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Nhiệt Độ (Mẫu 10)' },
-  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Pha – Đất (Mẫu 9)' },
-  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện Trở (Mẫu 11)' },
-  { key: 'admin',     href: 'admin.html',     label: '⚙️ Quản trị', desktopOnly: true },
-  { key: 'hdsd',      href: 'hdsd.html',      label: '📖 HDSD' }
+// 2-Level Desktop Navigation (5 compact top-level items)
+const DESKTOP_NAV_TREE = [
+  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc' },
+  { key: 'ban_do',    href: 'ban-do.html',    label: '🗺️ Bản đồ lưới' },
+  {
+    key: 'grp_inspect',
+    label: '📋 Kiểm tra & Báo cáo',
+    children: [
+      { key: 'ktdk',     href: 'index.html',    label: '📋 KTĐK Ngày (Tháng)' },
+      { key: 'ktd_dem',  href: 'kt-dem.html',   label: '🌙 KTĐK Đêm (Quý)' },
+      { key: 'nhiet_do', href: 'nhiet-do.html', label: '🌡️ Đo Nhiệt độ (Mẫu 10)' },
+      { key: 'pha_dat',  href: 'pha-dat.html',  label: '📏 Khoảng cách Pha – Đất (Mẫu 9)' },
+      { key: 'dien_tro', href: 'dien-tro.html', label: '⚡ Điện trở tiếp đất (Mẫu 11)' },
+      { key: 'quick',    href: 'ghi-nhan.html', label: '📝 Ghi nhận hiện trường nhanh' }
+    ]
+  },
+  { key: 'nha_thau',  href: 'nha-thau.html',  label: '🏗️ Nhà thầu thi công' },
+  {
+    key: 'grp_sys',
+    label: '⚙️ Hệ thống',
+    children: [
+      { key: 'admin', href: 'admin.html', label: '⚙️ Quản trị & Nhật ký ký', desktopOnly: true },
+      { key: 'hdsd',  href: 'hdsd.html',  label: '📖 Hướng dẫn sử dụng' }
+    ]
+  }
 ];
 
-// Mobile Slide-out Drawer: ONLY 8 field-oriented items (NO admin.html)
-const MOBILE_DRAWER_ITEMS = [
-  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT (Nhóm)' },
-  { key: 'ktdk',      href: 'index.html',     label: '📋 Lập phiếu KTĐK Ngày' },
-  { key: 'quick',     href: 'ghi-nhan.html',  label: '📝 Ghi nhận hiện trường nhanh' },
-  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KTĐK Đêm' },
-  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Đo Nhiệt độ (Mẫu 10)' },
-  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Khoảng cách Pha – Đất (Mẫu 9)' },
-  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện trở tiếp đất (Mẫu 11)' },
-  { key: 'hdsd',      href: 'hdsd.html',      label: '📖 Hướng dẫn sử dụng' }
+// 2-Level Mobile Slide-out Drawer (Field-focused, hides admin.html)
+const MOBILE_DRAWER_TREE = [
+  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT' },
+  { key: 'ban_do',    href: 'ban-do.html',    label: '🗺️ Bản đồ lưới điện' },
+  {
+    key: 'grp_inspect',
+    label: '📋 Kiểm tra & Báo cáo',
+    children: [
+      { key: 'ktdk',     href: 'index.html',    label: '📋 Lập phiếu KTĐK Ngày' },
+      { key: 'quick',    href: 'ghi-nhan.html', label: '📝 Ghi nhận nhanh' },
+      { key: 'ktd_dem',  href: 'kt-dem.html',   label: '🌙 KTĐK Đêm' },
+      { key: 'nhiet_do', href: 'nhiet-do.html', label: '🌡️ Đo Nhiệt độ (Mẫu 10)' },
+      { key: 'pha_dat',  href: 'pha-dat.html',  label: '📏 Pha – Đất (Mẫu 9)' },
+      { key: 'dien_tro', href: 'dien-tro.html', label: '⚡ Điện trở đất (Mẫu 11)' }
+    ]
+  },
+  { key: 'nha_thau', href: 'nha-thau.html', label: '🏗️ Nhà thầu thi công' },
+  { key: 'hdsd',     href: 'hdsd.html',     label: '📖 Hướng dẫn sử dụng' }
 ];
 
 const SHORT_PAGE_TITLES = {
-  cong_viec: 'Công việc PCT/LCT',
+  cong_viec: 'Công việc',
+  ban_do:    'Bản đồ lưới điện',
+  nha_thau:  'Nhà thầu thi công',
   ktdk:      'KTĐK Ngày',
   quick:     'Ghi nhận nhanh',
   ktd_dem:   'KTĐK Đêm',
@@ -135,13 +159,23 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
         <button type="button" class="btn btn-primary btn-field-action" id="drawerAuthBtn" style="width:100%;min-height:42px;font-size:14px;">🔐 Đăng nhập Gmail LĐ2</button>
       </div>
       <nav class="drawer-nav">
-        ${MOBILE_DRAWER_ITEMS.map((item) => `
-          <a class="drawer-link ${item.key === activePageKey ? 'active' : ''}" href="${item.href}">${item.label}</a>
-        `).join('')}
+        ${MOBILE_DRAWER_TREE.map((item) => {
+          if (item.children) {
+            const hasActive = item.children.some((c) => c.key === activePageKey);
+            return `
+              <details class="drawer-group" ${hasActive ? 'open' : ''}>
+                <summary class="${hasActive ? 'active' : ''}"><span>${item.label}</span><span style="font-size:12px;">▾</span></summary>
+                <div class="drawer-sub-list">
+                  ${item.children.map((c) => `<a class="drawer-link ${c.key === activePageKey ? 'active' : ''}" href="${c.href}">${c.label}</a>`).join('')}
+                </div>
+              </details>`;
+          }
+          return `<a class="drawer-link ${item.key === activePageKey ? 'active' : ''}" href="${item.href}">${item.label}</a>`;
+        }).join('')}
       </nav>
     </aside>
 
-    <!-- DESKTOP FULL TOPBAR & NAV (min-width: 768px) -->
+    <!-- DESKTOP FULL TOPBAR & 2-LEVEL NAV (min-width: 768px) -->
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="index.html">
@@ -166,9 +200,19 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     <nav class="mode-bar">
       <div class="mode-bar-inner">
         <div class="mode-tabs">
-          ${DESKTOP_NAV_ITEMS.map((item) => `
-            <a class="mode-tab ${item.key === activePageKey ? 'active' : ''} ${item.desktopOnly ? 'desktop-only' : ''}" href="${item.href}">${item.label}</a>
-          `).join('')}
+          ${DESKTOP_NAV_TREE.map((item) => {
+            if (item.children) {
+              const hasActive = item.children.some((c) => c.key === activePageKey);
+              return `
+                <div class="nav-dropdown">
+                  <button type="button" class="mode-tab nav-dd-trigger ${hasActive ? 'active' : ''}">${item.label} <span style="font-size:11px;opacity:0.75;">▾</span></button>
+                  <div class="nav-dropdown-menu">
+                    ${item.children.map((c) => `<a class="nav-sub-link ${c.key === activePageKey ? 'active' : ''} ${c.desktopOnly ? 'desktop-only' : ''}" href="${c.href}">${c.label}</a>`).join('')}
+                  </div>
+                </div>`;
+            }
+            return `<a class="mode-tab ${item.key === activePageKey ? 'active' : ''}" href="${item.href}">${item.label}</a>`;
+          }).join('')}
         </div>
       </div>
     </nav>
@@ -228,6 +272,20 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
   drawerBackdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // Desktop 2-level click toggle support (in addition to hover)
+  document.querySelectorAll('.nav-dd-trigger').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = btn.closest('.nav-dropdown');
+      const wasOpen = dd.classList.contains('open');
+      document.querySelectorAll('.nav-dropdown.open').forEach((x) => x.classList.remove('open'));
+      if (!wasOpen) dd.classList.add('open');
+    });
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-dropdown.open').forEach((x) => x.classList.remove('open'));
+  });
 
   // Toast & Lightbox
   const toastWrap = document.getElementById('toastWrap');
