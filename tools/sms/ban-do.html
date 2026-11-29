@@ -3,108 +3,210 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bản Đồ Lưới Điện Vệ Tinh &amp; Công Tác — Đội QLLĐ 2</title>
+  <title>Bản Đồ Lưới Điện — Đội QLLĐ 2</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
-    .map-shell { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 16px; align-items: start; }
-    #gridMap { width: 100%; height: 74vh; min-height: 520px; border-radius: 12px; border: 1px solid var(--border); z-index: 1; }
-    .map-legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; font-weight: 600; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
-    .lg-item { display: inline-flex; align-items: center; gap: 6px; }
-    .lg-line { width: 22px; height: 4px; border-radius: 3px; display: inline-block; }
-    .lg-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #334155; display: inline-block; }
-    .pulse-work-marker {
-      width: 28px; height: 28px; border-radius: 50%; background: #e30613; color: #fff;
-      border: 2.5px solid #fff; display: grid; place-items: center; font-size: 14px;
-      box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.7); animation: evnPulse 1.8s infinite;
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
     }
-    .pulse-contractor-marker {
-      width: 28px; height: 28px; border-radius: 50%; background: #f59e0b; color: #fff;
-      border: 2.5px solid #fff; display: grid; place-items: center; font-size: 14px;
-      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); animation: evnPulseAmber 2.1s infinite;
-    }
-    @keyframes evnPulse {
-      0% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.72); }
-      70% { box-shadow: 0 0 0 14px rgba(227, 6, 19, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0); }
-    }
-    @keyframes evnPulseAmber {
-      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72); }
-      70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-    }
-    .active-work-item {
-      border: 1px solid var(--border); border-left: 4px solid var(--evn-red); border-radius: 9px;
-      padding: 10px 11px; background: #fff; cursor: pointer; transition: all 0.14s;
-    }
-    .active-work-item.contractor { border-left-color: var(--accent); }
-    .active-work-item:hover { background: #f8fafc; border-color: var(--primary-border); }
 
-    /* Bảng điều khiển đa lớp GIS nổi trên bản đồ */
-    .gis-layer-box {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 900;
-      width: 270px;
-      max-height: calc(100% - 24px);
-      background: rgba(255, 255, 255, 0.96);
+    /* Thanh menu gọn trên cùng dành cho frame lồng */
+    .embed-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+    }
+    .menu-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .menu-group::-webkit-scrollbar { display: none; }
+
+    .menu-btn, .menu-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .menu-btn:hover, .menu-select:hover {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+    }
+    .menu-btn.active {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #fff;
+    }
+    .menu-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .menu-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .pill-stat {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .pill-red { background: rgba(220, 38, 38, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .pill-amber { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .pill-gis { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(125, 211, 252, 0.4); }
+
+    /* Vùng bản đồ chiếm toàn bộ phần còn lại của frame */
+    #gridMap {
+      position: fixed;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - 44px);
+      z-index: 1;
+    }
+
+    /* Ngăn kéo nổi mở khi cần */
+    .drawer-pop {
+      position: fixed;
+      top: 52px;
+      z-index: 1050;
+      width: 330px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100vh - 64px);
+      background: rgba(255, 255, 255, 0.98);
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
-      display: flex;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      display: none;
       flex-direction: column;
       overflow: hidden;
       font-size: 12px;
     }
-    .gis-layer-head {
+    .drawer-pop.open { display: flex; }
+
+    .drawer-left { left: 10px; }
+    .drawer-right { right: 10px; width: 295px; }
+
+    .drawer-head {
       background: #0f172a;
       color: #fff;
       padding: 8px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 700;
-      cursor: pointer;
+      font-weight: 800;
+      font-size: 12.5px;
     }
-    .gis-layer-tools {
-      padding: 6px 9px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .gis-layer-tools input {
-      width: 100%;
-      padding: 5px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-    .gis-layer-btns {
-      display: flex;
-      gap: 5px;
-    }
-    .gis-layer-btns button {
-      flex: 1;
-      padding: 4px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
+    .drawer-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      width: 22px;
+      height: 22px;
       border-radius: 5px;
-      background: #fff;
       cursor: pointer;
+      font-weight: 800;
+      line-height: 1;
     }
-    .gis-layer-btns button:hover { background: #e2e8f0; }
-    .gis-layer-body {
-      padding: 6px 9px;
+    .drawer-close:hover { background: #dc2626; }
+
+    .drawer-body {
+      padding: 9px 10px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 7px;
     }
+
+    /* Công cụ định vị sự cố rơ le */
+    .fault-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .drawer-body label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .drawer-body input, .drawer-body select {
+      width: 100%;
+      padding: 5px 7px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .fault-result {
+      font-size: 11.5px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 7px 8px;
+      color: #1e293b;
+      line-height: 1.4;
+      display: none;
+    }
+
+    /* Danh sách công tác / nhà thầu gọn */
+    .active-work-item {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #dc2626;
+      border-radius: 8px;
+      padding: 8px 9px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .active-work-item.contractor { border-left-color: #f59e0b; }
+    .active-work-item:hover { background: #f8fafc; }
+
+    /* Danh sách lớp GIS */
     .gis-layer-row {
       display: flex;
       align-items: center;
@@ -138,6 +240,19 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
+
+    /* Ghi chú dạng thẻ gọn khi bật */
+    .legend-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #1e293b;
+      padding: 2px 0;
+    }
+    .lg-line { width: 20px; height: 4px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .lg-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #334155; display: inline-block; flex-shrink: 0; }
+
     .gis-popup-tbl {
       border-collapse: collapse;
       width: 100%;
@@ -151,188 +266,165 @@
     }
     .gis-popup-tbl th { background: #f1f5f9; width: 38%; }
 
-
-    /* Công cụ định vị sự cố rơ le khoảng cách */
-    .fault-box {
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      border-radius: 10px;
-      padding: 10px 11px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+    .pulse-work-marker {
+      width: 26px; height: 26px; border-radius: 50%; background: #e30613; color: #fff;
+      border: 2px solid #fff; display: grid; place-items: center; font-size: 13px;
+      box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.7); animation: evnPulse 1.8s infinite;
     }
-    .fault-box-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #b91c1c;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .fault-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .fault-box label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #334155;
-      display: block;
-      margin-bottom: 2px;
-    }
-    .fault-box input, .fault-box select {
-      width: 100%;
-      padding: 6px 8px;
-      font-size: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #fff;
-    }
-    .fault-result {
-      font-size: 11.5px;
-      background: #fff;
-      border: 1px solid #fecaca;
-      border-radius: 7px;
-      padding: 7px 8px;
-      color: #1e293b;
-      line-height: 1.45;
-      display: none;
+    .pulse-contractor-marker {
+      width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; color: #fff;
+      border: 2px solid #fff; display: grid; place-items: center; font-size: 13px;
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); animation: evnPulseAmber 2.1s infinite;
     }
     .fault-pulse-pin {
-      width: 32px; height: 32px; border-radius: 50%; background: #dc2626; color: #fff;
-      border: 3px solid #fef08a; display: grid; place-items: center; font-size: 16px;
+      width: 30px; height: 30px; border-radius: 50%; background: #dc2626; color: #fff;
+      border: 2.5px solid #fef08a; display: grid; place-items: center; font-size: 15px;
       box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.85); animation: evnPulse 1.3s infinite;
     }
-
-    @media (max-width: 1080px) {
-      .map-shell { grid-template-columns: 1fr; }
-      #gridMap { height: 60vh; min-height: 400px; }
-      .gis-layer-box { width: 230px; }
+    @keyframes evnPulse {
+      0% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.72); }
+      70% { box-shadow: 0 0 0 12px rgba(227, 6, 19, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0); }
+    }
+    @keyframes evnPulseAmber {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72); }
+      70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <!-- TOP CONTROLS & LEGEND -->
-    <section class="team-progress-bar" style="margin-bottom:12px;">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:15px;font-weight:800;color:var(--primary);">🛰️ Bản Đồ Lưới Điện Vệ Tinh — Đội QLLĐ 2</span>
-        <span class="badge b-red" id="mapActiveCount">0 đoạn đang công tác</span>
-        <span class="badge b-amber" id="mapContractorCount">0 công trường nhà thầu</span>
-        <span class="badge b-cat" id="gisTotalBadge">GIS: Đang tải...</span>
-      </div>
-      <div class="cv-sync-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="mapBaseLayer" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:700;">
-          <option value="google_sat">🛰️ Ảnh vệ tinh Google (Rõ nét)</option>
-          <option value="google_hybrid">🛣️ Vệ tinh + Tên đường (Google)</option>
-          <option value="google_road">🗺️ Bản đồ đường phố (Google)</option>
-          <option value="esri_sat">🌍 Ảnh vệ tinh Esri HD</option>
-          <option value="osm">🧭 Bản đồ OpenStreetMap</option>
-        </select>
-        <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnLocateMe">📍 Vị trí của tôi</button>
-        <button type="button" class="btn btn-outline btn-sm btn-field-action" id="btnFitActive">🎯 Phóng tới đoạn công tác</button>
-        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnUploadGeo">📂 Nạp lớp KML / GeoJSON</button>
-        <input type="file" id="geoFileInput" accept=".geojson,.json,.kml" hidden />
-      </div>
-    </section>
+  <!-- MENU CHÍNH GỌN CHO FRAME LỒNG -->
+  <header class="embed-topbar">
+    <div class="menu-group">
+      <button type="button" class="menu-btn" id="btnToggleFault" title="Tìm &amp; định vị sự cố rơ le">⚡ Sự cố</button>
+      <button type="button" class="menu-btn" id="btnToggleWorkList" title="Danh sách công tác &amp; nhà thầu">🚧 Công tác</button>
+      <button type="button" class="menu-btn primary" id="btnToggleLayers" title="Bật/tắt các lớp bản đồ lưới điện">🗂️ Lớp bản đồ</button>
+      <button type="button" class="menu-btn" id="btnToggleLegend" title="Xem ghi chú ký hiệu">🏷️ Ghi chú</button>
 
-    <div class="map-legend">
-      <span class="lg-item"><span class="lg-line" style="background:#e30613;height:6px;box-shadow:0 0 8px #e30613;"></span> Đang có công tác</span>
-      <span class="lg-item"><span class="lg-line" style="background:#f59e0b;height:5px;"></span> Nhà thầu thi công</span>
-      <span class="lg-item"><span class="lg-line" style="background:#ea580c;"></span> ĐD LĐCT Vận hành (GIS)</span>
-      <span class="lg-item"><span class="lg-dot" style="background:#ef4444;"></span> Trụ vận hành (GIS)</span>
-      <span class="lg-item"><span class="lg-dot" style="background:#1d4ed8;"></span> Trạm biến áp (GIS)</span>
-      <span class="lg-item"><span class="lg-line" style="background:#7c3aed;"></span> Tuyến 220kV (KTĐK)</span>
-      <span class="lg-item"><span class="lg-line" style="background:#004a99;"></span> Tuyến 110kV (KTĐK)</span>
-      <label class="checkbox-row" style="margin:0 0 0 auto;font-size:12.5px;">
+      <select id="mapBaseLayer" class="menu-select" title="Chọn bản đồ nền">
+        <option value="google_sat">🛰️ Vệ tinh Google</option>
+        <option value="google_hybrid">🛣️ Vệ tinh + Tên</option>
+        <option value="google_road">🗺️ Đường Google</option>
+        <option value="esri_sat">🌍 Esri Sat</option>
+        <option value="osm">🧭 OSM</option>
+      </select>
+
+      <select id="mapTeamFilter" class="menu-select" title="Lọc theo nhóm">
+        <option value="ALL">Tất cả Nhóm</option>
+        <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
+        <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
+        <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
+        <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
+      </select>
+    </div>
+
+    <div class="menu-group">
+      <span class="pill-stat pill-red" id="mapActiveCount">0 công tác</span>
+      <span class="pill-stat pill-amber" id="mapContractorCount">0 nhà thầu</span>
+      <span class="pill-stat pill-gis" id="gisTotalBadge">GIS: ...</span>
+      <button type="button" class="menu-btn btn-field-action" id="btnLocateMe" title="Vị trí hiện tại">📍 GPS</button>
+      <button type="button" class="menu-btn btn-field-action" id="btnFitActive" title="Phóng tới công tác">🎯</button>
+      <button type="button" class="menu-btn desktop-only" id="btnUploadGeo" title="Nạp KML / GeoJSON">📂</button>
+      <input type="file" id="geoFileInput" accept=".geojson,.json,.kml" hidden />
+    </div>
+  </header>
+
+  <!-- BẢN ĐỒ CHÍNH -->
+  <div id="gridMap"></div>
+
+  <!-- TÙY CHỌN MỞ KHI CẦN: TÌM KIẾM & ĐỊNH VỊ SỰ CỐ RƠ LE -->
+  <div class="drawer-pop drawer-left" id="faultDrawer">
+    <div class="drawer-head">
+      <span>⚡ Định vị sự cố rơ le</span>
+      <button type="button" class="drawer-close" data-close="faultDrawer">×</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <label for="faultBreakerFilter">Máy cắt đầu tuyến (MC / TBA / PMIS)</label>
+        <input type="text" id="faultBreakerFilter" placeholder="Gõ H19-172, BCHM102, 171, 172..." style="margin-bottom:5px;" />
+        <select id="faultBreakerSelect">
+          <option value="">-- Đang nạp máy cắt GIS... --</option>
+        </select>
+      </div>
+      <div class="fault-grid">
+        <div>
+          <label for="faultDistanceKm">Khoảng cách rơ le (km)</label>
+          <input type="number" id="faultDistanceKm" step="0.01" min="0" placeholder="VD: 12.88" />
+        </div>
+        <div>
+          <label for="faultToleranceM">Sai số (±m)</label>
+          <input type="number" id="faultToleranceM" step="50" min="50" value="250" />
+        </div>
+      </div>
+      <div>
+        <label for="faultLineSelect">Tuyến xuất tuyến</label>
+        <select id="faultLineSelect">
+          <option value="AUTO">-- Tự động dò tuyến nối từ MC --</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnLocateFault" style="flex:1;background:#dc2626;border-color:#b91c1c;font-weight:800;">
+          🎯 Xác định sự cố
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnFaultClear">Xóa</button>
+      </div>
+      <div class="fault-result" id="faultResultBox"></div>
+    </div>
+  </div>
+
+  <!-- TÙY CHỌN MỞ KHI CẦN: DANH SÁCH CÔNG TÁC & NHÀ THẦU -->
+  <div class="drawer-pop drawer-left" id="workDrawer">
+    <div class="drawer-head">
+      <span>🚧 Đang công tác &amp; Thi công</span>
+      <button type="button" class="drawer-close" data-close="workDrawer">×</button>
+    </div>
+    <div class="drawer-body">
+      <label class="checkbox-row" style="margin:0;font-size:11.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
         <input type="checkbox" id="chkOnlyActive" />
         <span>Chỉ hiện đoạn đang công tác &amp; nhà thầu</span>
       </label>
-    </div>
-
-    <div class="map-shell">
-      <!-- LEFT SIDEBAR: ACTIVE WORK + CONTRACTORS + TEAM FILTER -->
-      <aside class="card">
-        <div class="card-header">
-          <div class="card-title">🚧 Đang công tác &amp; Thi công</div>
-          <select id="mapTeamFilter" style="width:auto;padding:5px 8px;font-size:12px;font-weight:700;">
-            <option value="ALL">Tất cả 4 Nhóm</option>
-            <option value="Nhóm 1 - T.Trường">Nhóm 1 - T.Trường</option>
-            <option value="Nhóm 2 - Khoa">Nhóm 2 - Khoa</option>
-            <option value="Nhóm 3 - Nhã">Nhóm 3 - Nhã</option>
-            <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
-          </select>
-        </div>
-        <div class="card-body" style="padding:12px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
-          <!-- CÔNG CỤ XÁC ĐỊNH VỊ TRÍ SỰ CỐ RƠ LE -->
-          <div class="fault-box" id="faultLocatorBox">
-            <div class="fault-box-title">
-              <span>⚡ Định vị sự cố theo Rơ le</span>
-              <button type="button" id="btnFaultClear" style="border:none;background:transparent;color:#991b1b;font-size:11px;font-weight:700;cursor:pointer;">Xóa ghim</button>
-            </div>
-            <div>
-              <label for="faultBreakerFilter">1. Tìm &amp; Chọn Máy cắt đầu tuyến (MC / TBA / PMIS)</label>
-              <input type="text" id="faultBreakerFilter" placeholder="Gõ H19-172, BCHM102, 171, 172..." style="margin-bottom:5px;" />
-              <select id="faultBreakerSelect">
-                <option value="">-- Đang nạp danh sách máy cắt GIS... --</option>
-              </select>
-            </div>
-            <div class="fault-grid">
-              <div>
-                <label for="faultDistanceKm">2. Khoảng cách rơ le (km)</label>
-                <input type="number" id="faultDistanceKm" step="0.01" min="0" placeholder="VD: 12.88" />
-              </div>
-              <div>
-                <label for="faultToleranceM">Sai số rà soát (±m)</label>
-                <input type="number" id="faultToleranceM" step="50" min="50" value="250" />
-              </div>
-            </div>
-            <div>
-              <label for="faultLineSelect">3. Tuyến đường dây xuất tuyến (Tự dò theo MC)</label>
-              <select id="faultLineSelect">
-                <option value="AUTO">-- Tự động dò tuyến nối từ MC --</option>
-              </select>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btnLocateFault" style="background:#dc2626;border-color:#b91c1c;width:100%;font-weight:800;">
-              🎯 Xác định điểm sự cố trên bản đồ
-            </button>
-            <div class="fault-result" id="faultResultBox"></div>
-          </div>
-
-          <div id="mapSidebarList" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="empty-state">⏳ Đang tải lưới điện và công tác đang diễn ra...</div>
-        </div>
-      </aside>
-
-      <!-- RIGHT: SATELLITE MAP CANVAS + GIS MULTI-LAYER PANEL -->
-      <div style="position:relative;">
-        <div id="gridMap"></div>
-
-        <div class="gis-layer-box" id="gisLayerBox">
-          <div class="gis-layer-head" id="gisPanelToggle">
-            <span>⚡ Lớp Lưới Điện GIS</span>
-            <span id="gisToggleArrow">▾</span>
-          </div>
-          <div id="gisPanelContent" style="display:flex;flex-direction:column;overflow:hidden;">
-            <div class="gis-layer-tools">
-              <input type="text" id="gisSearchInput" placeholder="Lọc mã trụ, tuyến, trạm GIS..." />
-              <div class="gis-layer-btns">
-                <button type="button" id="btnGisAllOn">Bật hết</button>
-                <button type="button" id="btnGisAllOff">Tắt hết</button>
-                <button type="button" id="btnGisFit">Zoom GIS</button>
-              </div>
-            </div>
-            <div class="gis-layer-body" id="gisLayerList">
-              <div style="color:#64748b;padding:6px;">Đang nạp dữ liệu GIS...</div>
-            </div>
-          </div>
-        </div>
+      <div id="mapSidebarList" style="display:flex;flex-direction:column;gap:7px;">
+        <div class="empty-state">⏳ Đang tải...</div>
       </div>
     </div>
-  </main>
+  </div>
+
+  <!-- TÙY CHỌN MỞ KHI CẦN: CÁC LỚP BẢN ĐỒ LƯỚI ĐIỆN -->
+  <div class="drawer-pop drawer-right" id="layersDrawer">
+    <div class="drawer-head">
+      <span>🗂️ Các lớp bản đồ lưới điện</span>
+      <button type="button" class="drawer-close" data-close="layersDrawer">×</button>
+    </div>
+    <div class="drawer-body">
+      <input type="text" id="gisSearchInput" placeholder="Lọc mã trụ, tuyến, trạm GIS..." />
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnGisAllOn" style="flex:1;padding:4px 6px;font-size:11px;">Bật hết</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnGisAllOff" style="flex:1;padding:4px 6px;font-size:11px;">Tắt hết</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnGisFit" style="flex:1;padding:4px 6px;font-size:11px;">Zoom GIS</button>
+      </div>
+      <div id="gisLayerList" style="display:flex;flex-direction:column;gap:3px;">
+        <div style="color:#64748b;padding:4px;">Đang nạp dữ liệu GIS...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TÙY CHỌN MỞ KHI CẦN: GHI CHÚ BẢN ĐỒ -->
+  <div class="drawer-pop drawer-right" id="legendDrawer" style="width:255px;">
+    <div class="drawer-head">
+      <span>🏷️ Ghi chú bản đồ</span>
+      <button type="button" class="drawer-close" data-close="legendDrawer">×</button>
+    </div>
+    <div class="drawer-body" style="gap:6px;">
+      <div class="legend-chip-row"><span class="lg-line" style="background:#e30613;height:5px;"></span> Đoạn đang công tác</div>
+      <div class="legend-chip-row"><span class="lg-line" style="background:#f59e0b;height:5px;"></span> Nhà thầu thi công</div>
+      <div class="legend-chip-row"><span class="lg-line" style="background:#ea580c;"></span> ĐD LĐCT Vận hành (GIS)</div>
+      <div class="legend-chip-row"><span class="lg-dot" style="background:#ef4444;"></span> Trụ vận hành (GIS)</div>
+      <div class="legend-chip-row"><span class="lg-dot" style="background:#1d4ed8;"></span> Trạm biến áp (GIS)</div>
+      <div class="legend-chip-row"><span class="lg-line" style="background:#7c3aed;"></span> Tuyến 220kV (KTĐK)</div>
+      <div class="legend-chip-row"><span class="lg-line" style="background:#004a99;"></span> Tuyến 110kV (KTĐK)</div>
+    </div>
+  </div>
 
   <script type="module">
     import { ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
@@ -343,18 +435,58 @@
     const shell = initAppShell('ban_do');
     const { db, config, showToast, getCurrentGps } = shell;
 
-    // 1. Khởi tạo bản đồ Leaflet với preferCanvas để vẽ mượt 13.900+ đối tượng GIS
+    // Điều khiển mở/đóng các ngăn kéo trên menu chính (mặc định thu gọn để nhường toàn khung bản đồ)
+    const DRAWERS = ['faultDrawer', 'workDrawer', 'layersDrawer', 'legendDrawer'];
+    const BTN_MAP = {
+      faultDrawer: 'btnToggleFault',
+      workDrawer: 'btnToggleWorkList',
+      layersDrawer: 'btnToggleLayers',
+      legendDrawer: 'btnToggleLegend'
+    };
+
+    function toggleDrawer(drawerId) {
+      const target = document.getElementById(drawerId);
+      if (!target) return;
+      const willOpen = !target.classList.contains('open');
+      DRAWERS.forEach((id) => {
+        const el = document.getElementById(id);
+        const btn = document.getElementById(BTN_MAP[id]);
+        if (el) el.classList.remove('open');
+        if (btn) btn.classList.remove('active');
+      });
+      if (willOpen) {
+        target.classList.add('open');
+        const btn = document.getElementById(BTN_MAP[drawerId]);
+        if (btn) btn.classList.add('active');
+      }
+    }
+
+    document.getElementById('btnToggleFault').addEventListener('click', () => toggleDrawer('faultDrawer'));
+    document.getElementById('btnToggleWorkList').addEventListener('click', () => toggleDrawer('workDrawer'));
+    document.getElementById('btnToggleLayers').addEventListener('click', () => toggleDrawer('layersDrawer'));
+    document.getElementById('btnToggleLegend').addEventListener('click', () => toggleDrawer('legendDrawer'));
+
+    document.querySelectorAll('.drawer-close').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-close');
+        document.getElementById(id)?.classList.remove('open');
+        const bId = BTN_MAP[id];
+        if (bId) document.getElementById(bId)?.classList.remove('active');
+      });
+    });
+
+    // 1. Khởi tạo bản đồ Leaflet
     const map = L.map('gridMap', { zoomControl: true, preferCanvas: true }).setView([10.90, 106.58], 11);
 
     const baseLayers = {
       google_sat: L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        maxZoom: 21, attribution: 'Google Satellite • Đội QLLĐ 2'
+        maxZoom: 21, attribution: 'Google Satellite'
       }),
       google_hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 21, attribution: 'Google Satellite Hybrid • Đội QLLĐ 2'
+        maxZoom: 21, attribution: 'Google Satellite Hybrid'
       }),
       google_road: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-        maxZoom: 21, attribution: 'Google Maps • Đội QLLĐ 2'
+        maxZoom: 21, attribution: 'Google Maps'
       }),
       esri_sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 20, attribution: 'Esri World Imagery'
@@ -384,19 +516,19 @@
     ];
 
     const GIS_LAYER_STYLES = {
-      1:  { color: '#dc2626', fillColor: '#ef4444', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: true  }, // Trụ Điện Vận Hành
-      2:  { color: '#64748b', fillColor: '#94a3b8', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: false }, // Trụ Điện Cô Lập
-      3:  { color: '#ea580c', fillColor: '#fb923c', weight: 3.5, dashArray: null, kind: 'line', defaultOn: true }, // Đường Dây LĐCT Vận Hành
-      4:  { color: '#7c3aed', fillColor: '#a78bfa', weight: 3,   dashArray: '6,6', kind: 'line', defaultOn: false }, // Đường Dây LĐCT Cô Lập
-      5:  { color: '#0284c7', fillColor: '#38bdf8', weight: 1.5, fillOpacity: 0.35, kind: 'poly', defaultOn: false }, // Móng trụ
-      6:  { color: '#0d9488', fillColor: '#2dd4bf', weight: 4,   dashArray: '4,4', kind: 'line', defaultOn: true }, // Hầm Cáp
-      8:  { color: '#b45309', fillColor: '#f59e0b', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  }, // MBT Lực
-      9:  { color: '#16a34a', fillColor: '#4ade80', weight: 2,   radius: 5,   kind: 'dot',  defaultOn: true  }, // Thiết Bị Đóng Cắt
-      10: { color: '#be123c', fillColor: '#fb7185', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  }, // Trạm Vận Hành =<1k & >35
-      11: { color: '#1d4ed8', fillColor: '#60a5fa', weight: 2,   radius: 6.5, kind: 'dot',  defaultOn: true  }  // Trạm Vận Hành =<577k & >1k
+      1:  { color: '#dc2626', fillColor: '#ef4444', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: true  },
+      2:  { color: '#64748b', fillColor: '#94a3b8', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: false },
+      3:  { color: '#ea580c', fillColor: '#fb923c', weight: 3.5, dashArray: null, kind: 'line', defaultOn: true },
+      4:  { color: '#7c3aed', fillColor: '#a78bfa', weight: 3,   dashArray: '6,6', kind: 'line', defaultOn: false },
+      5:  { color: '#0284c7', fillColor: '#38bdf8', weight: 1.5, fillOpacity: 0.35, kind: 'poly', defaultOn: false },
+      6:  { color: '#0d9488', fillColor: '#2dd4bf', weight: 4,   dashArray: '4,4', kind: 'line', defaultOn: true },
+      8:  { color: '#b45309', fillColor: '#f59e0b', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  },
+      9:  { color: '#16a34a', fillColor: '#4ade80', weight: 2,   radius: 5,   kind: 'dot',  defaultOn: true  },
+      10: { color: '#be123c', fillColor: '#fb7185', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  },
+      11: { color: '#1d4ed8', fillColor: '#60a5fa', weight: 2,   radius: 6.5, kind: 'dot',  defaultOn: true  }
     };
 
-    const gisLayerRegistry = new Map(); // layerId -> { group, checkbox, count }
+    const gisLayerRegistry = new Map();
     let gisGeoJsonCache = null;
 
     function buildGisPopup(props, geomType) {
@@ -522,7 +654,7 @@
         gisLayerRegistry.set(entry.layerId, { group: grp, checkbox: cb, count: entry.features.length });
       });
 
-      document.getElementById('gisTotalBadge').textContent = `GIS: ${visibleCount.toLocaleString('vi-VN')} đối tượng`;
+      document.getElementById('gisTotalBadge').textContent = `GIS: ${visibleCount.toLocaleString('vi-VN')}`;
     }
 
     async function loadGisGeoJson() {
@@ -538,20 +670,12 @@
             if (typeof renderMapAndSidebar === 'function') renderMapAndSidebar();
             return;
           }
-        } catch (_) { /* thử đường dẫn kế tiếp */ }
+        } catch (_) {}
       }
-      document.getElementById('gisTotalBadge').textContent = 'GIS: Chưa tìm thấy file GeoJSON';
+      document.getElementById('gisTotalBadge').textContent = 'GIS: N/A';
       document.getElementById('gisLayerList').innerHTML =
-        '<div style="color:#b45309;padding:6px;line-height:1.4;">Chưa có <b>output_gis/luoidien_caothe.geojson</b> trên host. Hãy upload file hoặc dùng nút <b>📂 Nạp lớp KML / GeoJSON</b> ở trên.</div>';
+        '<div style="color:#b45309;padding:4px;">Chưa có <b>output_gis/luoidien_caothe.geojson</b> trên host. Dùng nút 📂 để nạp file.</div>';
     }
-
-    document.getElementById('gisPanelToggle').addEventListener('click', () => {
-      const body = document.getElementById('gisPanelContent');
-      const arrow = document.getElementById('gisToggleArrow');
-      const isHidden = body.style.display === 'none';
-      body.style.display = isHidden ? 'flex' : 'none';
-      arrow.textContent = isHidden ? '▾' : '▸';
-    });
 
     document.getElementById('gisSearchInput').addEventListener('input', (e) => {
       if (gisGeoJsonCache) renderGisLayers(gisGeoJsonCache, e.target.value);
@@ -586,13 +710,12 @@
       if (merged && merged.isValid()) map.fitBounds(merged.pad(0.05));
     });
 
-
     // =========================================================================
-    // 2B. BỘ TÍNH TOÁN ĐỊNH VỊ SỰ CỐ TỪ MÁY CẮT ĐẦU TUYẾN + KHOẢNG CÁCH RƠ LE
+    // 2B. ĐỊNH VỊ SỰ CỐ TỪ MÁY CẮT ĐẦU TUYẾN + KHOẢNG CÁCH RƠ LE
     // =========================================================================
     const faultLayer = L.layerGroup().addTo(map);
     let cachedBreakers = [];
-    let cachedGroupedLines = []; // [{ key, label, paths: [ [[lat,lng],...] ], sampleProps }]
+    let cachedGroupedLines = [];
 
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
@@ -605,11 +728,9 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // Nối liền các đoạn polyline rời rạc của cùng một tuyến thành chuỗi liên tục từ đầu gần MC nhất
     function stitchLineSegmentsFromStart(paths, startLatLng) {
       if (!paths || !paths.length) return [];
       const remaining = paths.map((pts) => pts.slice());
-      // Tìm đoạn có đầu mút gần startLatLng nhất
       let bestIdx = 0;
       let reverseFirst = false;
       let bestDist = Infinity;
@@ -625,12 +746,11 @@
       if (reverseFirst) current.reverse();
       const stitched = current.slice();
 
-      // Ghép nối tiếp các đoạn kế tiếp có đầu mút nằm trong bán kính 120m
       while (remaining.length > 0) {
         const tail = stitched[stitched.length - 1];
         let nextIdx = -1;
         let revNext = false;
-        let minGap = 120; // ngưỡng hở tối đa 120m giữa 2 phân đoạn GIS
+        let minGap = 120;
 
         remaining.forEach((pts, i) => {
           const d0 = haversineMeters(tail[0], tail[1], pts[0][0], pts[0][1]);
@@ -708,7 +828,6 @@
     function initFaultLocatorCatalog() {
       if (!gisGeoJsonCache || !Array.isArray(gisGeoJsonCache.features)) return;
 
-      // 1. Gom danh sách Thiết bị đóng cắt (Layer 9) làm điểm đặt máy cắt đầu tuyến
       cachedBreakers = [];
       for (const ft of gisGeoJsonCache.features) {
         const p = ft.properties || {};
@@ -735,7 +854,6 @@
       }
       cachedBreakers.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
 
-      // 2. Gom nhóm các đường dây vận hành (Layer 3) theo MADD / TENDDAY / MAVH
       const lineMap = new Map();
       for (const ft of getGisLineFeatures()) {
         const p = ft.properties || {};
@@ -777,9 +895,7 @@
       const sel = document.getElementById('faultLineSelect');
       if (!sel) return;
 
-      let candidateLines = cachedGroupedLines;
       if (breakerObj) {
-        // Sắp xếp ưu tiên tuyến có đỉnh gần máy cắt nhất (< 500m)
         const scored = cachedGroupedLines.map((ln) => {
           let minD = Infinity;
           ln.paths.forEach((pts) => {
@@ -796,7 +912,7 @@
         nearby.forEach((ln) => {
           const opt = document.createElement('option');
           opt.value = ln.key;
-          opt.textContent = `⭐ [Cách ${Math.round(ln.minD)}m] ${ln.label}`;
+          opt.textContent = `⭐ [${Math.round(ln.minD)}m] ${ln.label}`;
           sel.appendChild(opt);
         });
         scored.filter((x) => x.minD > 600).forEach((ln) => {
@@ -809,7 +925,7 @@
       }
 
       sel.innerHTML = '<option value="AUTO">-- Tự động dò tuyến nối từ MC --</option>';
-      candidateLines.forEach((ln) => {
+      cachedGroupedLines.forEach((ln) => {
         const opt = document.createElement('option');
         opt.value = ln.key;
         opt.textContent = ln.label;
@@ -820,12 +936,14 @@
     window.__selectFaultBreakerByObjId = function (objId) {
       const b = cachedBreakers.find((x) => x.objectId === Number(objId));
       if (!b) return;
+      document.getElementById('faultDrawer')?.classList.add('open');
+      document.getElementById('btnToggleFault')?.classList.add('active');
       document.getElementById('faultBreakerFilter').value = b.title;
       populateBreakerDropdown(b.title);
       document.getElementById('faultBreakerSelect').value = String(b.objectId);
       populateLineDropdown(b);
       map.closePopup();
-      showToast(`⚡ Đã chọn MC gốc: ${b.title}. Nhập khoảng cách rơ le (km) để định vị!`, 'success');
+      showToast(`⚡ MC gốc: ${b.title}. Nhập khoảng cách rơ le (km).`, 'success');
     };
 
     document.getElementById('faultBreakerFilter').addEventListener('input', (e) => {
@@ -836,9 +954,7 @@
       const id = Number(e.target.value);
       const b = cachedBreakers.find((x) => x.objectId === id) || null;
       populateLineDropdown(b);
-      if (b) {
-        map.flyTo(b.latlng, 15, { duration: 0.6 });
-      }
+      if (b) map.flyTo(b.latlng, 15, { duration: 0.6 });
     });
 
     document.getElementById('btnFaultClear').addEventListener('click', () => {
@@ -856,11 +972,11 @@
       const chosenLineKey = document.getElementById('faultLineSelect').value;
 
       if (!breakerId) {
-        showToast('Vui lòng chọn Máy cắt đầu tuyến trước!', 'error');
+        showToast('Chọn Máy cắt đầu tuyến trước!', 'error');
         return;
       }
       if (isNaN(distKm) || distKm <= 0) {
-        showToast('Vui lòng nhập khoảng cách rơ le báo (km > 0)!', 'error');
+        showToast('Nhập khoảng cách rơ le (km > 0)!', 'error');
         return;
       }
 
@@ -871,7 +987,6 @@
       if (chosenLineKey && chosenLineKey !== 'AUTO') {
         targetLine = cachedGroupedLines.find((l) => l.key === chosenLineKey);
       } else {
-        // Tự chọn tuyến có đầu/đỉnh gần máy cắt nhất
         let bestD = Infinity;
         cachedGroupedLines.forEach((ln) => {
           ln.paths.forEach((pts) => {
@@ -884,7 +999,7 @@
       }
 
       if (!targetLine || !targetLine.paths.length) {
-        showToast('Không tìm thấy đường dây nối tiếp từ máy cắt này trong dữ liệu GIS!', 'error');
+        showToast('Không tìm thấy tuyến nối từ máy cắt này trên GIS!', 'error');
         return;
       }
 
@@ -895,7 +1010,6 @@
 
       faultLayer.clearLayers();
 
-      // 1. Đánh dấu Máy cắt xuất phát
       L.circleMarker(breaker.latlng, {
         radius: 8,
         color: '#fef08a',
@@ -903,57 +1017,38 @@
         fillColor: '#1d4ed8',
         fillOpacity: 1
       })
-        .bindPopup(`<b>🔌 MC Xuất phát: ${escapeHtml(breaker.title)}</b><br/>${escapeHtml(breaker.sub)}`)
+        .bindPopup(`<b>🔌 MC: ${escapeHtml(breaker.title)}</b><br/>${escapeHtml(breaker.sub)}`)
         .addTo(faultLayer);
 
-      // 2. Tô đậm quãng đường từ MC tới điểm sự cố
-      L.polyline(calc.traveledPath, {
-        color: '#fef08a',
-        weight: 11,
-        opacity: 0.55,
-        interactive: false
-      }).addTo(faultLayer);
-
-      L.polyline(calc.traveledPath, {
-        color: '#dc2626',
-        weight: 5,
-        opacity: 0.98
-      }).addTo(faultLayer);
-
-      // 3. Vòng tròn bán kính sai số rà soát rơ le
+      L.polyline(calc.traveledPath, { color: '#fef08a', weight: 11, opacity: 0.55, interactive: false }).addTo(faultLayer);
+      L.polyline(calc.traveledPath, { color: '#dc2626', weight: 5, opacity: 0.98 }).addTo(faultLayer);
       L.circle(calc.latlng, {
-        radius: tolM,
-        color: '#dc2626',
-        weight: 2,
-        dashArray: '5,5',
-        fillColor: '#ef4444',
-        fillOpacity: 0.18
+        radius: tolM, color: '#dc2626', weight: 2, dashArray: '5,5', fillColor: '#ef4444', fillOpacity: 0.18
       }).addTo(faultLayer);
 
-      // 4. Ghim vị trí sự cố & tìm trụ gần nhất
       const nearPole = findNearestPoleInfo(calc.latlng, targetLine.sampleProps?.MAVH || targetLine.key);
       const latStr = calc.latlng[0].toFixed(6);
       const lngStr = calc.latlng[1].toFixed(6);
       const gmapUrl = `https://www.google.com/maps?q=${latStr},${lngStr}`;
 
       const warnText = calc.overflow
-        ? `<div style="color:#b45309;font-weight:700;margin-top:3px;">⚠️ Khoảng cách ${distKm} km vượt tổng chiều dài tuyến GIS (${(calc.totalMeters / 1000).toFixed(2)} km) — đang ghim tại cuối tuyến!</div>`
+        ? `<div style="color:#b45309;font-weight:700;margin-top:3px;">⚠️ Vượt chiều dài tuyến GIS (${(calc.totalMeters / 1000).toFixed(2)} km) — ghim cuối tuyến.</div>`
         : '';
 
       const poleText = nearPole
-        ? `Trụ gần nhất: <b>Trụ ${escapeHtml(String(nearPole.soTru))}</b> (${escapeHtml(nearPole.maPmis || nearPole.maTuyen)}) — cách <b>${nearPole.distM} m</b>`
+        ? `Trụ gần nhất: <b>Trụ ${escapeHtml(String(nearPole.soTru))}</b> (${escapeHtml(nearPole.maPmis || nearPole.maTuyen)}) — <b>${nearPole.distM} m</b>`
         : 'Chưa đối chiếu được trụ gần nhất';
 
       const popupFault = `
-        <div style="min-width:235px;font-family:Inter,sans-serif;">
-          <div style="font-weight:800;color:#dc2626;font-size:13.5px;">⚡ VỊ TRÍ SỰ CỐ RƠ LE (${distKm} km)</div>
-          <div style="font-size:12px;margin-top:3px;">MC gốc: <b>${escapeHtml(breaker.title)}</b></div>
+        <div style="min-width:230px;font-family:Inter,sans-serif;">
+          <div style="font-weight:800;color:#dc2626;font-size:13px;">⚡ SỰ CỐ RƠ LE (${distKm} km)</div>
+          <div style="font-size:12px;margin-top:3px;">MC: <b>${escapeHtml(breaker.title)}</b></div>
           <div style="font-size:12px;">Tuyến: <b>${escapeHtml(targetLine.label)}</b></div>
           <div style="font-size:12px;margin-top:3px;">${poleText}</div>
           <div style="font-size:11.5px;color:#475569;margin-top:3px;">GPS: <b>${latStr}, ${lngStr}</b> (±${tolM}m)</div>
           ${warnText}
-          <div style="margin-top:7px;">
-            <a href="${gmapUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:5px 9px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🧭 Mở Google Maps dẫn đường</a>
+          <div style="margin-top:6px;">
+            <a href="${gmapUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:4px 8px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🧭 Google Maps</a>
           </div>
         </div>
       `;
@@ -961,39 +1056,35 @@
       const faultIcon = L.divIcon({
         className: '',
         html: '<div class="fault-pulse-pin">⚡</div>',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
-      const marker = L.marker(calc.latlng, { icon: faultIcon }).bindPopup(popupFault).addTo(faultLayer);
-      marker.openPopup();
+      L.marker(calc.latlng, { icon: faultIcon }).bindPopup(popupFault).addTo(faultLayer).openPopup();
 
       const bounds = L.latLngBounds([breaker.latlng, calc.latlng, ...calc.traveledPath]);
       map.fitBounds(bounds.pad(0.22), { maxZoom: 16 });
 
       resBox.style.display = 'block';
       resBox.innerHTML = `
-        <div style="font-weight:800;color:#dc2626;">🎯 Điểm sự cố cách MC ${escapeHtml(breaker.title)}: ${distKm} km</div>
+        <div style="font-weight:800;color:#dc2626;">🎯 ${escapeHtml(breaker.title)} • ${distKm} km</div>
         <div>• Tuyến: <b>${escapeHtml(targetLine.label)}</b></div>
         <div>• ${poleText}</div>
-        <div>• Tọa độ: <b>${latStr}, ${lngStr}</b> (±${tolM} m)</div>
+        <div>• GPS: <b>${latStr}, ${lngStr}</b> (±${tolM} m)</div>
         ${warnText}
-        <div style="margin-top:5px;">
-          <a href="${gmapUrl}" target="_blank" rel="noopener" style="color:#004a99;font-weight:700;text-decoration:underline;">🧭 Mở chỉ đường Google Maps</a>
-        </div>
+        <div style="margin-top:4px;"><a href="${gmapUrl}" target="_blank" rel="noopener" style="color:#004a99;font-weight:700;">🧭 Mở Google Maps</a></div>
       `;
     });
 
     loadGisGeoJson();
 
     // =========================================================================
-    // 3. CÁC LỚP KTĐK, TRẠM, CÔNG TÁC & NHÀ THẦU HIỆN HỮU (GIỮ NGUYÊN)    // =========================================================================
     // 3. BÁM ĐƯỜNG DÂY & TRỤ THỰC TẾ TỪ GIS CHO CÔNG TÁC & NHÀ THẦU
     // =========================================================================
     function normStr(s) {
       return String(s || '')
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
     }
@@ -1016,7 +1107,6 @@
       });
     }
 
-    // Chuyển tọa độ GeoJSON [lng, lat] -> Leaflet [lat, lng]
     function geomToLatLngPaths(geometry) {
       if (!geometry) return [];
       if (geometry.type === 'LineString') {
@@ -1044,15 +1134,11 @@
       let bestD = Infinity;
       for (let i = 0; i < pts.length; i++) {
         const d = dist2(pts[i], targetLatLng);
-        if (d < bestD) {
-          bestD = d;
-          bestIdx = i;
-        }
+        if (d < bestD) { bestD = d; bestIdx = i; }
       }
       return { index: bestIdx, dist: bestD };
     }
 
-    // Tìm các trụ khớp với khoảng trụ trong nội dung công tác / nhà thầu (VD: "Trụ 64 → 72" hoặc "T3 - T9A")
     function extractPoleRangeFromText(text) {
       const raw = String(text || '');
       const matches = Array.from(raw.matchAll(/(?:tru|t|so\s*tru)?\s*([0-9]{1,4}[a-z0-9]*)\s*(?:->|→|-|–|to|den)\s*(?:tru|t|so\s*tru)?\s*([0-9]{1,4}[a-z0-9]*)/gi));
@@ -1074,7 +1160,6 @@
         if (!soTru) continue;
 
         if (tokens.includes(soTru)) {
-          // Ưu tiên trụ thuộc tuyến khớp nếu có lineTokens
           const routeScore = lineTokens.some((lt) => lt && (maTuyen.includes(lt) || maPmis.includes(lt))) ? 2 : 1;
           matched.push({ latlng: [Number(c[1]), Number(c[0])], soTru, maPmis, routeScore });
         }
@@ -1083,7 +1168,6 @@
       return matched;
     }
 
-    // Cắt đoạn dây thực tế theo khoảng trụ đầu - cuối nếu tìm thấy cả 2 trụ
     function slicePathBetweenPoles(pts, poleA, poleB) {
       if (!pts || pts.length < 2 || !poleA || !poleB) return pts;
       const idxA = nearestVertexIndex(pts, poleA.latlng).index;
@@ -1097,22 +1181,18 @@
       return pts;
     }
 
-    // Khớp nội dung công tác hoặc tuyến nhà thầu với đường dây thực tế của Layer 3 / Layer 4
     function resolveRealGridPaths(descriptionText, fallbackRouteId) {
       const lines = getGisLineFeatures();
       const normDesc = normStr(descriptionText);
-
-      // Trích từ khóa tên tuyến từ fallbackRouteId (nếu có) hoặc mô tả
       const routeObj = KTDK_ROUTES.find((r) => r.id === fallbackRouteId);
       const candidatePhrases = [];
       if (routeObj?.lineMain) candidatePhrases.push(normStr(routeObj.lineMain));
       if (normDesc) candidatePhrases.push(normDesc);
 
-      // Tách cụm từ có nghĩa (bỏ từ nối ngắn)
       const keywords = new Set();
       candidatePhrases.forEach((phrase) => {
         phrase
-          .replace(/\b(dd|duong day|110kv|220kv|ldct|van hanh|co lap|pe3000|dz)\b/g, ' ')
+          .replace(/(dd|duong day|110kv|220kv|ldct|van hanh|co lap|pe3000|dz)/g, ' ')
           .split(/\s+/)
           .filter((w) => w.length >= 3)
           .forEach((w) => keywords.add(w));
@@ -1128,10 +1208,9 @@
         const hay = `${tenDay} ${maDd} ${maPmis} ${maVh}`;
 
         let score = 0;
-        // Khớp tên tuyến đầy đủ
         if (routeObj?.lineMain) {
           const mainParts = normStr(routeObj.lineMain)
-            .replace(/\b(dd|duong day|110kv|220kv)\b/g, '')
+            .replace(/(dd|duong day|110kv|220kv)/g, '')
             .split(/\s+-\s+|\s+/)
             .filter((x) => x.length >= 3);
           const hitMain = mainParts.filter((mp) => hay.includes(mp)).length;
@@ -1143,9 +1222,7 @@
 
         if (score >= 6) {
           const paths = geomToLatLngPaths(ft.geometry);
-          if (paths.length) {
-            scoredFeatures.push({ score, props: p, paths });
-          }
+          if (paths.length) scoredFeatures.push({ score, props: p, paths });
         }
       }
 
@@ -1157,23 +1234,18 @@
         let allPaths = [];
         bestGroup.forEach((g) => { allPaths = allPaths.concat(g.paths); });
 
-        // Thử cắt đúng khoảng trụ nếu mô tả có ghi "từ trụ X đến trụ Y"
         const range = extractPoleRangeFromText(descriptionText);
         if (range && allPaths.length) {
           const lineTokens = Array.from(keywords);
           const polesA = findPolesByTokens([range.from], lineTokens);
           const polesB = findPolesByTokens([range.to], lineTokens);
           if (polesA.length && polesB.length) {
-            // Chọn path gần nhất với 2 trụ
             let bestPath = allPaths[0];
             let bestSpan = Infinity;
             allPaths.forEach((pts) => {
               const dA = nearestVertexIndex(pts, polesA[0].latlng).dist;
               const dB = nearestVertexIndex(pts, polesB[0].latlng).dist;
-              if (dA + dB < bestSpan) {
-                bestSpan = dA + dB;
-                bestPath = pts;
-              }
+              if (dA + dB < bestSpan) { bestSpan = dA + dB; bestPath = pts; }
             });
             return {
               paths: [slicePathBetweenPoles(bestPath, polesA[0], polesB[0])],
@@ -1190,7 +1262,6 @@
         };
       }
 
-      // Dự phòng về ROUTE_GEOMETRIES nếu chưa khớp được tên trên GIS
       if (fallbackRouteId && ROUTE_GEOMETRIES[fallbackRouteId]?.path?.length >= 2) {
         return {
           paths: [ROUTE_GEOMETRIES[fallbackRouteId].path],
@@ -1209,7 +1280,6 @@
       return mainPath[midIdx] || mainPath[0];
     }
 
-    // Trạm biến áp tham chiếu từ grid-geo.js
     Object.values(SUBSTATIONS).forEach((s) => {
       L.circleMarker([s.lat, s.lng], {
         radius: s.volt.includes('220') ? 6.5 : 5,
@@ -1218,7 +1288,7 @@
         fillColor: s.volt.includes('220') ? '#7c3aed' : '#004a99',
         fillOpacity: 0.95
       })
-        .bindPopup(`<b>⚡ ${escapeHtml(s.name)}</b><br/>Cấp điện áp: <b>${escapeHtml(s.volt)}</b><br/>Tọa độ: ${s.lat}, ${s.lng}`)
+        .bindPopup(`<b>⚡ ${escapeHtml(s.name)}</b><br/>Cấp ĐA: <b>${escapeHtml(s.volt)}</b><br/>${s.lat}, ${s.lng}`)
         .addTo(subLayer);
     });
 
@@ -1282,7 +1352,7 @@
       const resolvedWorkList = activeWorks.map((w) => {
         const fallbackRid = (w.routeIds || [])[0] || null;
         const resolved = resolveRealGridPaths(w.content, fallbackRid);
-        return { ...w, resolvedPaths: resolved?.paths || [], resolvedSource: resolved?.source || 'NONE', resolvedLabel: resolved?.label || '' };
+        return { ...w, resolvedPaths: resolved?.paths || [], resolvedLabel: resolved?.label || '' };
       });
 
       const resolvedContractorList = activeContractors.map((c) => {
@@ -1291,16 +1361,14 @@
         return { ...c, resolvedPaths: resolved?.paths || [], resolvedLabel: resolved?.label || c.tuyenDuongDay || '' };
       });
 
-      document.getElementById('mapActiveCount').textContent = `${resolvedWorkList.length} đoạn đang công tác`;
-      document.getElementById('mapContractorCount').textContent = `${resolvedContractorList.length} công trường nhà thầu`;
+      document.getElementById('mapActiveCount').textContent = `${resolvedWorkList.length} công tác`;
+      document.getElementById('mapContractorCount').textContent = `${resolvedContractorList.length} nhà thầu`;
 
-      // Chỉ vẽ lớp dây thô ROUTE_GEOMETRIES khi chưa có luoidien_caothe.geojson hoặc bật chkOnlyActive
       if (!hasGisData || onlyActive) {
         KTDK_ROUTES.forEach((rt) => {
           if (teamFilter !== 'ALL' && rt.team !== teamFilter) return;
           const geo = ROUTE_GEOMETRIES[rt.id];
-          if (!geo) return;
-          if (onlyActive) return; // Đoạn đang công tác sẽ vẽ bám sát GIS bên dưới
+          if (!geo || onlyActive) return;
 
           const is220 = (rt.voltage || '').includes('220');
           L.polyline(geo.path, {
@@ -1308,59 +1376,35 @@
             weight: is220 ? 3.2 : 2.5,
             opacity: 0.65
           })
-            .bindPopup(`<b>[${escapeHtml(rt.sheet)}] ${escapeHtml(rt.lineMain)}</b><br/>Cấp ĐA: <b>${escapeHtml(rt.voltage)}</b> • ${escapeHtml(rt.team)}`)
+            .bindPopup(`<b>[${escapeHtml(rt.sheet)}] ${escapeHtml(rt.lineMain)}</b><br/>${escapeHtml(rt.voltage)} • ${escapeHtml(rt.team)}`)
             .addTo(routeLayer);
         });
       }
 
-      // Vẽ highlight bám sát đường dây thực tế GIS cho từng phiếu công tác đang diễn ra
       resolvedWorkList.forEach((w) => {
         if (!w.resolvedPaths.length) return;
         const popupHtml = `
-          <div style="min-width:230px;font-family:Inter,sans-serif;">
-            <div style="font-weight:800;color:#e30613;font-size:13px;">🚧 ${escapeHtml(w.code)} — ĐANG CÔNG TÁC</div>
-            <div style="font-size:12px;color:#334155;margin:3px 0;">Tuyến GIS: <b>${escapeHtml(w.resolvedLabel || '—')}</b></div>
-            <div style="font-size:12px;color:#0f172a;margin-top:4px;">${escapeHtml(w.content || '')}</div>
+          <div style="min-width:225px;font-family:Inter,sans-serif;">
+            <div style="font-weight:800;color:#e30613;font-size:13px;">🚧 ${escapeHtml(w.code)}</div>
+            <div style="font-size:12px;color:#334155;margin:2px 0;"><b>${escapeHtml(w.resolvedLabel || '—')}</b></div>
+            <div style="font-size:12px;color:#0f172a;">${escapeHtml(w.content || '')}</div>
             <div style="font-size:11.5px;color:#475569;margin-top:4px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
-            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-              <a href="cong-viec.html" style="padding:4px 8px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📅 Xem PCT/LCT</a>
-              <a href="index.html?nhom=${encodeURIComponent(w.nhom || '')}" style="padding:4px 8px;background:#f1f5f9;color:#0f172a;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📋 Lập KTĐK</a>
-            </div>
           </div>`;
 
         w.resolvedPaths.forEach((pts) => {
-          L.polyline(pts, {
-            color: '#ff4d4f',
-            weight: 14,
-            opacity: 0.34,
-            interactive: false
-          }).addTo(activeGlowLayer);
-
-          L.polyline(pts, {
-            color: '#e30613',
-            weight: 6,
-            opacity: 0.98,
-            dashArray: '10, 6'
-          })
-            .bindPopup(popupHtml)
-            .addTo(routeLayer);
-
+          L.polyline(pts, { color: '#ff4d4f', weight: 14, opacity: 0.34, interactive: false }).addTo(activeGlowLayer);
+          L.polyline(pts, { color: '#e30613', weight: 6, opacity: 0.98, dashArray: '10, 6' }).bindPopup(popupHtml).addTo(routeLayer);
           pts.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
         });
 
         const midPt = getPathMidpoint(w.resolvedPaths);
-        const icon = L.divIcon({ className: '', html: '<div class="pulse-work-marker">🚧</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+        const icon = L.divIcon({ className: '', html: '<div class="pulse-work-marker">🚧</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
         L.marker(midPt, { icon }).bindPopup(popupHtml).addTo(markerLayer);
       });
 
-      // Vẽ highlight bám sát đường dây GIS + marker nhà thầu thi công
       resolvedContractorList.forEach((c) => {
         c.resolvedPaths.forEach((pts) => {
-          L.polyline(pts, {
-            color: '#f59e0b',
-            weight: 5.5,
-            opacity: 0.95
-          }).addTo(routeLayer);
+          L.polyline(pts, { color: '#f59e0b', weight: 5.5, opacity: 0.95 }).addTo(routeLayer);
           pts.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
         });
 
@@ -1374,23 +1418,21 @@
         if (!coords) coords = [10.955, 106.590];
         activeHighlightBounds.push(coords);
 
-        const icon = L.divIcon({ className: '', html: '<div class="pulse-contractor-marker">🏗️</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+        const icon = L.divIcon({ className: '', html: '<div class="pulse-contractor-marker">🏗️</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
         L.marker(coords, { icon })
-          .bindPopup(`<div style="min-width:220px;font-family:Inter,sans-serif;">
+          .bindPopup(`<div style="min-width:215px;font-family:Inter,sans-serif;">
             <div style="font-weight:800;color:#b45309;">🏗️ ${escapeHtml(c.tenNhaThau)}</div>
-            <div style="font-size:12.5px;font-weight:700;margin:3px 0;">${escapeHtml(c.tenCongTrinh)}</div>
-            <div style="font-size:12px;color:#475569;">Tuyến: <b>${escapeHtml(c.resolvedLabel || c.tuyenDuongDay)}</b> • Trụ: <b>${escapeHtml(c.khoangTru || '—')}</b></div>
-            <div style="font-size:12px;margin-top:3px;">GS ATĐ: <b>${escapeHtml(c.giamSatAtd || '—')}</b> • Trạng thái: <b>${escapeHtml(c.status)}</b></div>
-            <div style="margin-top:7px;"><a href="nha-thau.html" style="padding:4px 9px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🏗️ Mở hồ sơ Nhà thầu</a></div>
+            <div style="font-size:12px;font-weight:700;margin:2px 0;">${escapeHtml(c.tenCongTrinh)}</div>
+            <div style="font-size:11.5px;color:#475569;">${escapeHtml(c.resolvedLabel || c.tuyenDuongDay)} • ${escapeHtml(c.khoangTru || '—')}</div>
+            <div style="font-size:11.5px;margin-top:2px;">GS ATĐ: <b>${escapeHtml(c.giamSatAtd || '—')}</b> • <b>${escapeHtml(c.status)}</b></div>
           </div>`)
           .addTo(markerLayer);
       });
 
-      // Render danh sách bên trái
       const side = document.getElementById('mapSidebarList');
       side.innerHTML = '';
       if (!resolvedWorkList.length && !resolvedContractorList.length) {
-        side.innerHTML = '<div class="empty-state">Hiện không có đoạn công tác hoặc công trường nhà thầu nào đang mở trong nhóm lọc.</div>';
+        side.innerHTML = '<div class="empty-state">Không có công tác hoặc nhà thầu đang mở.</div>';
         return;
       }
 
@@ -1398,25 +1440,21 @@
         const div = document.createElement('div');
         div.className = 'active-work-item';
         div.innerHTML = `
-          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:3px;">
             <span class="rec-id">${escapeHtml(w.code)}</span>
-            <span class="badge b-red">🚧 Đang công tác</span>
+            <span class="badge b-red">🚧 Công tác</span>
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--navy);">${escapeHtml((w.content || '').slice(0, 110))}</div>
-          <div style="font-size:11px;color:#004a99;margin-top:2px;">⚡ ${escapeHtml(w.resolvedLabel || 'Đang dò tuyến GIS')}</div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy);">${escapeHtml((w.content || '').slice(0, 105))}</div>
+          <div style="font-size:11px;color:#004a99;margin-top:2px;">${escapeHtml(w.resolvedLabel || '')}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">🕒 ${escapeHtml(w.start || '')} • ${escapeHtml(w.chtt || '')}</div>
         `;
         div.addEventListener('click', () => {
           if (w.resolvedPaths.length) {
             const bounds = L.latLngBounds(w.resolvedPaths.flat());
-            if (bounds.isValid()) {
-              map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
-              return;
-            }
+            if (bounds.isValid()) { map.fitBounds(bounds.pad(0.25), { maxZoom: 15 }); return; }
           }
           const rid = (w.routeIds || [])[0];
-          const target = rid ? getRouteMidpoint(rid) : [10.95, 106.59];
-          map.flyTo(target, 14, { duration: 0.7 });
+          map.flyTo(rid ? getRouteMidpoint(rid) : [10.95, 106.59], 14, { duration: 0.7 });
         });
         side.appendChild(div);
       });
@@ -1425,21 +1463,18 @@
         const div = document.createElement('div');
         div.className = 'active-work-item contractor';
         div.innerHTML = `
-          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:3px;">
             <span class="badge b-amber">🏗️ Nhà thầu</span>
             <span class="badge b-cat">${escapeHtml(c.nhom || '')}</span>
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--navy);">${escapeHtml(c.tenNhaThau)}</div>
-          <div style="font-size:12px;color:#334155;margin-top:2px;">${escapeHtml(c.tenCongTrinh)} (${escapeHtml(c.khoangTru || '')})</div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">GS ATĐ: ${escapeHtml(c.giamSatAtd || '—')} • <b>${escapeHtml(c.status)}</b></div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy);">${escapeHtml(c.tenNhaThau)}</div>
+          <div style="font-size:11.5px;color:#334155;">${escapeHtml(c.tenCongTrinh)} (${escapeHtml(c.khoangTru || '')})</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">GS: ${escapeHtml(c.giamSatAtd || '—')} • <b>${escapeHtml(c.status)}</b></div>
         `;
         div.addEventListener('click', () => {
           if (c.resolvedPaths.length) {
             const bounds = L.latLngBounds(c.resolvedPaths.flat());
-            if (bounds.isValid()) {
-              map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
-              return;
-            }
+            if (bounds.isValid()) { map.fitBounds(bounds.pad(0.25), { maxZoom: 15 }); return; }
           }
           let target = c.routeId ? getRouteMidpoint(c.routeId) : [10.95, 106.59];
           if (c.gps && c.gps.includes(',')) {
@@ -1509,14 +1544,13 @@
         const [la, ln] = gps.split(',').map((x) => parseFloat(x.trim()));
         map.flyTo([la, ln], 16, { duration: 0.8 });
         L.circleMarker([la, ln], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
-          .bindPopup(`<b>📍 Vị trí hiện tại của bạn</b><br/>${gps}`)
+          .bindPopup(`<b>📍 Vị trí hiện tại</b><br/>${gps}`)
           .addTo(markerLayer).openPopup();
       } catch (err) {
-        showToast(`Không lấy được GPS: ${escapeHtml(err.message)}`, 'error');
+        showToast(`Lỗi GPS: ${escapeHtml(err.message)}`, 'error');
       }
     });
 
-    // Nạp thủ công KML / GeoJSON từ máy (nếu cần)
     const geoInp = document.getElementById('geoFileInput');
     document.getElementById('btnUploadGeo').addEventListener('click', () => geoInp.click());
     geoInp.addEventListener('change', async (e) => {
@@ -1537,7 +1571,7 @@
             if (pts.length === 1) { L.circleMarker(pts[0], { radius: 5, color: '#facc15' }).addTo(customGeoLayer); cnt++; }
             else if (pts.length > 1) { L.polyline(pts, { color: '#facc15', weight: 3.5 }).addTo(customGeoLayer); cnt++; }
           });
-          showToast(`✅ Đã nạp lớp KML (${cnt} đối tượng) lên bản đồ vệ tinh!`, 'success');
+          showToast(`✅ Đã nạp KML (${cnt} đối tượng)!`, 'success');
         } else {
           const gj = JSON.parse(text);
           if (gj && Array.isArray(gj.features) && gj.features.some((ft) => ft.properties && ft.properties.layer_id !== undefined)) {
@@ -1545,15 +1579,15 @@
             initFaultLocatorCatalog();
             renderGisLayers(gj, '');
             renderMapAndSidebar();
-            showToast(`✅ Đã nạp ${gj.features.length} đối tượng đa lớp GIS!`, 'success');
+            showToast(`✅ Đã nạp ${gj.features.length} đối tượng GIS!`, 'success');
           } else {
             const layer = L.geoJSON(gj, { style: { color: '#facc15', weight: 3.5 } }).addTo(customGeoLayer);
             if (layer.getBounds().isValid()) map.fitBounds(layer.getBounds());
-            showToast('✅ Đã nạp lớp GeoJSON lên bản đồ vệ tinh!', 'success');
+            showToast('✅ Đã nạp GeoJSON!', 'success');
           }
         }
       } catch (err) {
-        showToast(`Lỗi đọc file bản đồ: ${escapeHtml(err.message)}`, 'error');
+        showToast(`Lỗi đọc file: ${escapeHtml(err.message)}`, 'error');
       }
     });
   </script>
