@@ -241,24 +241,33 @@
       return { color: c, fillColor: c, weight: 3, radius: 5, fillOpacity: 0.3, kind: "auto" };
     }
 
-    const map = L.map("map", { preferCanvas: true }).setView([10.78, 106.70], 11);
+const map = L.map("map", { preferCanvas: true }).setView([10.78, 106.70], 12);
 
+    const googleSat = L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+      maxZoom: 21,
+      attribution: "Google Satellite"
+    });
+    const googleHybrid = L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+      maxZoom: 21,
+      attribution: "Google Hybrid"
+    });
     const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 20,
       attribution: "&copy; OpenStreetMap"
-    });
-    const cartoLight = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 20,
-      attribution: "&copy; CartoDB"
     });
     const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 20,
       attribution: "Esri World Imagery"
     });
 
-    osm.addTo(map);
+    googleSat.addTo(map);
     L.control.layers(
-      { "Bản đồ OSM": osm, "Nền sáng tối giản": cartoLight, "Ảnh vệ tinh Esri": esriSat },
+      {
+        "Vệ tinh Google": googleSat,
+        "Vệ tinh + Tên đường Google": googleHybrid,
+        "Bản đồ OSM": osm,
+        "Ảnh vệ tinh Esri": esriSat
+      },
       {},
       { position: "topleft" }
     ).addTo(map);
