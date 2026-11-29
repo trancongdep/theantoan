@@ -151,6 +151,62 @@
     }
     .gis-popup-tbl th { background: #f1f5f9; width: 38%; }
 
+
+    /* Công cụ định vị sự cố rơ le khoảng cách */
+    .fault-box {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .fault-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #b91c1c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fault-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .fault-box label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .fault-box input, .fault-box select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .fault-result {
+      font-size: 11.5px;
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 7px 8px;
+      color: #1e293b;
+      line-height: 1.45;
+      display: none;
+    }
+    .fault-pulse-pin {
+      width: 32px; height: 32px; border-radius: 50%; background: #dc2626; color: #fff;
+      border: 3px solid #fef08a; display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.85); animation: evnPulse 1.3s infinite;
+    }
+
     @media (max-width: 1080px) {
       .map-shell { grid-template-columns: 1fr; }
       #gridMap { height: 60vh; min-height: 400px; }
@@ -210,7 +266,43 @@
             <option value="Nhóm 4 - Sơn">Nhóm 4 - Sơn</option>
           </select>
         </div>
-        <div class="card-body" style="padding:12px;max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;" id="mapSidebarList">
+        <div class="card-body" style="padding:12px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
+          <!-- CÔNG CỤ XÁC ĐỊNH VỊ TRÍ SỰ CỐ RƠ LE -->
+          <div class="fault-box" id="faultLocatorBox">
+            <div class="fault-box-title">
+              <span>⚡ Định vị sự cố theo Rơ le</span>
+              <button type="button" id="btnFaultClear" style="border:none;background:transparent;color:#991b1b;font-size:11px;font-weight:700;cursor:pointer;">Xóa ghim</button>
+            </div>
+            <div>
+              <label for="faultBreakerFilter">1. Tìm &amp; Chọn Máy cắt đầu tuyến (MC / TBA / PMIS)</label>
+              <input type="text" id="faultBreakerFilter" placeholder="Gõ H19-172, BCHM102, 171, 172..." style="margin-bottom:5px;" />
+              <select id="faultBreakerSelect">
+                <option value="">-- Đang nạp danh sách máy cắt GIS... --</option>
+              </select>
+            </div>
+            <div class="fault-grid">
+              <div>
+                <label for="faultDistanceKm">2. Khoảng cách rơ le (km)</label>
+                <input type="number" id="faultDistanceKm" step="0.01" min="0" placeholder="VD: 12.88" />
+              </div>
+              <div>
+                <label for="faultToleranceM">Sai số rà soát (±m)</label>
+                <input type="number" id="faultToleranceM" step="50" min="50" value="250" />
+              </div>
+            </div>
+            <div>
+              <label for="faultLineSelect">3. Tuyến đường dây xuất tuyến (Tự dò theo MC)</label>
+              <select id="faultLineSelect">
+                <option value="AUTO">-- Tự động dò tuyến nối từ MC --</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnLocateFault" style="background:#dc2626;border-color:#b91c1c;width:100%;font-weight:800;">
+              🎯 Xác định điểm sự cố trên bản đồ
+            </button>
+            <div class="fault-result" id="faultResultBox"></div>
+          </div>
+
+          <div id="mapSidebarList" style="display:flex;flex-direction:column;gap:10px;">
           <div class="empty-state">⏳ Đang tải lưới điện và công tác đang diễn ra...</div>
         </div>
       </aside>
@@ -314,12 +406,17 @@
         .slice(0, 25)
         .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(String(v))}</td></tr>`)
         .join('');
-      const title = props.name || props.code || 'Đối tượng GIS';
+      const title = props.MA_PMIS || props.MATBDC || props.TENDDAY || props.SOTRU || props.name || props.code || 'Đối tượng GIS';
       const sub = props.layer_name || `Lớp ${props.layer_id ?? ''}`;
+      const isBreaker = Number(props.layer_id) === 9;
+      const actionBtn = isBreaker
+        ? `<div style="margin-top:6px;"><button type="button" onclick="window.__selectFaultBreakerByObjId && window.__selectFaultBreakerByObjId(${Number(props.OBJECTID)})" style="width:100%;padding:5px 8px;background:#dc2626;color:#fff;border:none;border-radius:5px;font-size:11.5px;font-weight:700;cursor:pointer;">⚡ Chọn làm Máy cắt đầu tuyến sự cố</button></div>`
+        : '';
       return `
-        <div style="max-height:240px;overflow-y:auto;min-width:220px;font-family:Inter,sans-serif;">
+        <div style="max-height:260px;overflow-y:auto;min-width:230px;font-family:Inter,sans-serif;">
           <div style="font-weight:800;color:#004a99;font-size:13px;">⚡ ${escapeHtml(String(title))}</div>
           <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(String(sub))} (${escapeHtml(geomType)})</div>
+          ${actionBtn}
           <table class="gis-popup-tbl">${rows || '<tr><td colspan="2">Không có thuộc tính</td></tr>'}</table>
         </div>
       `;
@@ -436,6 +533,7 @@
           const data = await resp.json();
           if (data && Array.isArray(data.features)) {
             gisGeoJsonCache = data;
+            initFaultLocatorCatalog();
             renderGisLayers(data, '');
             if (typeof renderMapAndSidebar === 'function') renderMapAndSidebar();
             return;
@@ -486,6 +584,403 @@
         }
       }
       if (merged && merged.isValid()) map.fitBounds(merged.pad(0.05));
+    });
+
+
+    // =========================================================================
+    // 2B. BỘ TÍNH TOÁN ĐỊNH VỊ SỰ CỐ TỪ MÁY CẮT ĐẦU TUYẾN + KHOẢNG CÁCH RƠ LE
+    // =========================================================================
+    const faultLayer = L.layerGroup().addTo(map);
+    let cachedBreakers = [];
+    let cachedGroupedLines = []; // [{ key, label, paths: [ [[lat,lng],...] ], sampleProps }]
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Nối liền các đoạn polyline rời rạc của cùng một tuyến thành chuỗi liên tục từ đầu gần MC nhất
+    function stitchLineSegmentsFromStart(paths, startLatLng) {
+      if (!paths || !paths.length) return [];
+      const remaining = paths.map((pts) => pts.slice());
+      // Tìm đoạn có đầu mút gần startLatLng nhất
+      let bestIdx = 0;
+      let reverseFirst = false;
+      let bestDist = Infinity;
+
+      remaining.forEach((pts, i) => {
+        const dStart = haversineMeters(startLatLng[0], startLatLng[1], pts[0][0], pts[0][1]);
+        const dEnd = haversineMeters(startLatLng[0], startLatLng[1], pts[pts.length - 1][0], pts[pts.length - 1][1]);
+        if (dStart < bestDist) { bestDist = dStart; bestIdx = i; reverseFirst = false; }
+        if (dEnd < bestDist) { bestDist = dEnd; bestIdx = i; reverseFirst = true; }
+      });
+
+      let current = remaining.splice(bestIdx, 1)[0];
+      if (reverseFirst) current.reverse();
+      const stitched = current.slice();
+
+      // Ghép nối tiếp các đoạn kế tiếp có đầu mút nằm trong bán kính 120m
+      while (remaining.length > 0) {
+        const tail = stitched[stitched.length - 1];
+        let nextIdx = -1;
+        let revNext = false;
+        let minGap = 120; // ngưỡng hở tối đa 120m giữa 2 phân đoạn GIS
+
+        remaining.forEach((pts, i) => {
+          const d0 = haversineMeters(tail[0], tail[1], pts[0][0], pts[0][1]);
+          const d1 = haversineMeters(tail[0], tail[1], pts[pts.length - 1][0], pts[pts.length - 1][1]);
+          if (d0 < minGap) { minGap = d0; nextIdx = i; revNext = false; }
+          if (d1 < minGap) { minGap = d1; nextIdx = i; revNext = true; }
+        });
+
+        if (nextIdx === -1) break;
+        const seg = remaining.splice(nextIdx, 1)[0];
+        if (revNext) seg.reverse();
+        stitched.push(...seg.slice(1));
+      }
+
+      return stitched;
+    }
+
+    function interpolateAlongPath(pts, targetMeters) {
+      if (!pts || pts.length < 2) return null;
+      let acc = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const segLen = haversineMeters(p1[0], p1[1], p2[0], p2[1]);
+        if (acc + segLen >= targetMeters) {
+          const ratio = segLen > 0 ? (targetMeters - acc) / segLen : 0;
+          const lat = p1[0] + (p2[0] - p1[0]) * ratio;
+          const lng = p1[1] + (p2[1] - p1[1]) * ratio;
+          return {
+            latlng: [lat, lng],
+            reachedMeters: targetMeters,
+            traveledPath: [...pts.slice(0, i + 1), [lat, lng]],
+            overflow: false
+          };
+        }
+        acc += segLen;
+      }
+      const last = pts[pts.length - 1];
+      return {
+        latlng: last,
+        reachedMeters: acc,
+        traveledPath: pts.slice(),
+        overflow: true,
+        totalMeters: acc
+      };
+    }
+
+    function findNearestPoleInfo(targetLatLng, lineKeyHint) {
+      const poles = getGisPoleFeatures();
+      if (!poles.length) return null;
+      let best = null;
+      let bestDist = Infinity;
+      const hintNorm = normStr(lineKeyHint || '');
+
+      for (const ft of poles) {
+        const c = ft.geometry?.coordinates;
+        if (!Array.isArray(c) || c.length < 2) continue;
+        const p = ft.properties || {};
+        const d = haversineMeters(targetLatLng[0], targetLatLng[1], Number(c[1]), Number(c[0]));
+        const routeBonus = hintNorm && normStr(`${p.MATUYENDAY || ''} ${p.MA_PMIS || ''}`).includes(hintNorm) ? 0.75 : 1.0;
+        if (d * routeBonus < bestDist) {
+          bestDist = d * routeBonus;
+          best = {
+            soTru: p.SOTRU || p.code || '—',
+            maPmis: p.MA_PMIS || '',
+            maTuyen: p.MATUYENDAY || '',
+            distM: Math.round(d),
+            latlng: [Number(c[1]), Number(c[0])]
+          };
+        }
+      }
+      return best;
+    }
+
+    function initFaultLocatorCatalog() {
+      if (!gisGeoJsonCache || !Array.isArray(gisGeoJsonCache.features)) return;
+
+      // 1. Gom danh sách Thiết bị đóng cắt (Layer 9) làm điểm đặt máy cắt đầu tuyến
+      cachedBreakers = [];
+      for (const ft of gisGeoJsonCache.features) {
+        const p = ft.properties || {};
+        if (Number(p.layer_id) !== 9 || ft.geometry?.type !== 'Point') continue;
+        const c = ft.geometry.coordinates;
+        if (!Array.isArray(c) || c.length < 2) continue;
+
+        const maPmis = String(p.MA_PMIS || '').trim();
+        const maTbdc = String(p.MATBDC || '').trim();
+        const chiDanh = String(p.CHIDANH || '').trim();
+        const tba = String(p.TBA || '').trim();
+        const volt = p.DIENAPVANHANH ? `${p.DIENAPVANHANH}kV` : '';
+        const title = maPmis || [tba, chiDanh].filter(Boolean).join('-') || maTbdc || `MC #${p.OBJECTID}`;
+        const sub = [maTbdc && maTbdc !== title ? maTbdc : '', volt, tba ? `TBA ${tba}` : ''].filter(Boolean).join(' • ');
+
+        cachedBreakers.push({
+          objectId: Number(p.OBJECTID),
+          title,
+          sub,
+          searchText: normStr(`${title} ${maPmis} ${maTbdc} ${chiDanh} ${tba} ${volt}`),
+          latlng: [Number(c[1]), Number(c[0])],
+          props: p
+        });
+      }
+      cachedBreakers.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+
+      // 2. Gom nhóm các đường dây vận hành (Layer 3) theo MADD / TENDDAY / MAVH
+      const lineMap = new Map();
+      for (const ft of getGisLineFeatures()) {
+        const p = ft.properties || {};
+        if (Number(p.layer_id) !== 3) continue;
+        const key = String(p.MADD || p.MA_PMIS || p.TENDDAY || p.OBJECTID).trim();
+        const label = p.TENDDAY
+          ? `${p.TENDDAY} (${p.MADD || p.MAVH || ''})`.replace(/\(\)$/, '').trim()
+          : `${p.MADD || p.MA_PMIS || 'Tuyến ' + key}`;
+        const paths = geomToLatLngPaths(ft.geometry);
+        if (!paths.length) continue;
+
+        if (!lineMap.has(key)) {
+          lineMap.set(key, { key, label, paths: [], sampleProps: p });
+        }
+        lineMap.get(key).paths.push(...paths);
+      }
+      cachedGroupedLines = Array.from(lineMap.values()).sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+
+      populateBreakerDropdown('');
+      populateLineDropdown(null);
+    }
+
+    function populateBreakerDropdown(filterStr) {
+      const sel = document.getElementById('faultBreakerSelect');
+      if (!sel) return;
+      const q = normStr(filterStr);
+      const list = q ? cachedBreakers.filter((b) => b.searchText.includes(q)) : cachedBreakers;
+
+      sel.innerHTML = `<option value="">-- Chọn máy cắt (${list.length} thiết bị) --</option>`;
+      list.slice(0, 250).forEach((b) => {
+        const opt = document.createElement('option');
+        opt.value = String(b.objectId);
+        opt.textContent = b.sub ? `${b.title} (${b.sub})` : b.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateLineDropdown(breakerObj) {
+      const sel = document.getElementById('faultLineSelect');
+      if (!sel) return;
+
+      let candidateLines = cachedGroupedLines;
+      if (breakerObj) {
+        // Sắp xếp ưu tiên tuyến có đỉnh gần máy cắt nhất (< 500m)
+        const scored = cachedGroupedLines.map((ln) => {
+          let minD = Infinity;
+          ln.paths.forEach((pts) => {
+            pts.forEach((pt) => {
+              const d = haversineMeters(breakerObj.latlng[0], breakerObj.latlng[1], pt[0], pt[1]);
+              if (d < minD) minD = d;
+            });
+          });
+          return { ...ln, minD };
+        }).sort((a, b) => a.minD - b.minD);
+
+        const nearby = scored.filter((x) => x.minD <= 600);
+        sel.innerHTML = `<option value="AUTO">-- Tự động (${nearby.length ? 'Gần MC: ' + nearby[0].label : 'Dò tuyến gần nhất'}) --</option>`;
+        nearby.forEach((ln) => {
+          const opt = document.createElement('option');
+          opt.value = ln.key;
+          opt.textContent = `⭐ [Cách ${Math.round(ln.minD)}m] ${ln.label}`;
+          sel.appendChild(opt);
+        });
+        scored.filter((x) => x.minD > 600).forEach((ln) => {
+          const opt = document.createElement('option');
+          opt.value = ln.key;
+          opt.textContent = ln.label;
+          sel.appendChild(opt);
+        });
+        return;
+      }
+
+      sel.innerHTML = '<option value="AUTO">-- Tự động dò tuyến nối từ MC --</option>';
+      candidateLines.forEach((ln) => {
+        const opt = document.createElement('option');
+        opt.value = ln.key;
+        opt.textContent = ln.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.__selectFaultBreakerByObjId = function (objId) {
+      const b = cachedBreakers.find((x) => x.objectId === Number(objId));
+      if (!b) return;
+      document.getElementById('faultBreakerFilter').value = b.title;
+      populateBreakerDropdown(b.title);
+      document.getElementById('faultBreakerSelect').value = String(b.objectId);
+      populateLineDropdown(b);
+      map.closePopup();
+      showToast(`⚡ Đã chọn MC gốc: ${b.title}. Nhập khoảng cách rơ le (km) để định vị!`, 'success');
+    };
+
+    document.getElementById('faultBreakerFilter').addEventListener('input', (e) => {
+      populateBreakerDropdown(e.target.value);
+    });
+
+    document.getElementById('faultBreakerSelect').addEventListener('change', (e) => {
+      const id = Number(e.target.value);
+      const b = cachedBreakers.find((x) => x.objectId === id) || null;
+      populateLineDropdown(b);
+      if (b) {
+        map.flyTo(b.latlng, 15, { duration: 0.6 });
+      }
+    });
+
+    document.getElementById('btnFaultClear').addEventListener('click', () => {
+      faultLayer.clearLayers();
+      const resBox = document.getElementById('faultResultBox');
+      resBox.style.display = 'none';
+      resBox.innerHTML = '';
+    });
+
+    document.getElementById('btnLocateFault').addEventListener('click', () => {
+      const resBox = document.getElementById('faultResultBox');
+      const breakerId = Number(document.getElementById('faultBreakerSelect').value);
+      const distKm = parseFloat(document.getElementById('faultDistanceKm').value);
+      const tolM = Math.max(50, parseFloat(document.getElementById('faultToleranceM').value) || 250);
+      const chosenLineKey = document.getElementById('faultLineSelect').value;
+
+      if (!breakerId) {
+        showToast('Vui lòng chọn Máy cắt đầu tuyến trước!', 'error');
+        return;
+      }
+      if (isNaN(distKm) || distKm <= 0) {
+        showToast('Vui lòng nhập khoảng cách rơ le báo (km > 0)!', 'error');
+        return;
+      }
+
+      const breaker = cachedBreakers.find((b) => b.objectId === breakerId);
+      if (!breaker) return;
+
+      let targetLine = null;
+      if (chosenLineKey && chosenLineKey !== 'AUTO') {
+        targetLine = cachedGroupedLines.find((l) => l.key === chosenLineKey);
+      } else {
+        // Tự chọn tuyến có đầu/đỉnh gần máy cắt nhất
+        let bestD = Infinity;
+        cachedGroupedLines.forEach((ln) => {
+          ln.paths.forEach((pts) => {
+            pts.forEach((pt) => {
+              const d = haversineMeters(breaker.latlng[0], breaker.latlng[1], pt[0], pt[1]);
+              if (d < bestD) { bestD = d; targetLine = ln; }
+            });
+          });
+        });
+      }
+
+      if (!targetLine || !targetLine.paths.length) {
+        showToast('Không tìm thấy đường dây nối tiếp từ máy cắt này trong dữ liệu GIS!', 'error');
+        return;
+      }
+
+      const stitchedPts = stitchLineSegmentsFromStart(targetLine.paths, breaker.latlng);
+      const targetMeters = distKm * 1000;
+      const calc = interpolateAlongPath(stitchedPts, targetMeters);
+      if (!calc) return;
+
+      faultLayer.clearLayers();
+
+      // 1. Đánh dấu Máy cắt xuất phát
+      L.circleMarker(breaker.latlng, {
+        radius: 8,
+        color: '#fef08a',
+        weight: 3,
+        fillColor: '#1d4ed8',
+        fillOpacity: 1
+      })
+        .bindPopup(`<b>🔌 MC Xuất phát: ${escapeHtml(breaker.title)}</b><br/>${escapeHtml(breaker.sub)}`)
+        .addTo(faultLayer);
+
+      // 2. Tô đậm quãng đường từ MC tới điểm sự cố
+      L.polyline(calc.traveledPath, {
+        color: '#fef08a',
+        weight: 11,
+        opacity: 0.55,
+        interactive: false
+      }).addTo(faultLayer);
+
+      L.polyline(calc.traveledPath, {
+        color: '#dc2626',
+        weight: 5,
+        opacity: 0.98
+      }).addTo(faultLayer);
+
+      // 3. Vòng tròn bán kính sai số rà soát rơ le
+      L.circle(calc.latlng, {
+        radius: tolM,
+        color: '#dc2626',
+        weight: 2,
+        dashArray: '5,5',
+        fillColor: '#ef4444',
+        fillOpacity: 0.18
+      }).addTo(faultLayer);
+
+      // 4. Ghim vị trí sự cố & tìm trụ gần nhất
+      const nearPole = findNearestPoleInfo(calc.latlng, targetLine.sampleProps?.MAVH || targetLine.key);
+      const latStr = calc.latlng[0].toFixed(6);
+      const lngStr = calc.latlng[1].toFixed(6);
+      const gmapUrl = `https://www.google.com/maps?q=${latStr},${lngStr}`;
+
+      const warnText = calc.overflow
+        ? `<div style="color:#b45309;font-weight:700;margin-top:3px;">⚠️ Khoảng cách ${distKm} km vượt tổng chiều dài tuyến GIS (${(calc.totalMeters / 1000).toFixed(2)} km) — đang ghim tại cuối tuyến!</div>`
+        : '';
+
+      const poleText = nearPole
+        ? `Trụ gần nhất: <b>Trụ ${escapeHtml(String(nearPole.soTru))}</b> (${escapeHtml(nearPole.maPmis || nearPole.maTuyen)}) — cách <b>${nearPole.distM} m</b>`
+        : 'Chưa đối chiếu được trụ gần nhất';
+
+      const popupFault = `
+        <div style="min-width:235px;font-family:Inter,sans-serif;">
+          <div style="font-weight:800;color:#dc2626;font-size:13.5px;">⚡ VỊ TRÍ SỰ CỐ RƠ LE (${distKm} km)</div>
+          <div style="font-size:12px;margin-top:3px;">MC gốc: <b>${escapeHtml(breaker.title)}</b></div>
+          <div style="font-size:12px;">Tuyến: <b>${escapeHtml(targetLine.label)}</b></div>
+          <div style="font-size:12px;margin-top:3px;">${poleText}</div>
+          <div style="font-size:11.5px;color:#475569;margin-top:3px;">GPS: <b>${latStr}, ${lngStr}</b> (±${tolM}m)</div>
+          ${warnText}
+          <div style="margin-top:7px;">
+            <a href="${gmapUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:5px 9px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🧭 Mở Google Maps dẫn đường</a>
+          </div>
+        </div>
+      `;
+
+      const faultIcon = L.divIcon({
+        className: '',
+        html: '<div class="fault-pulse-pin">⚡</div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+      const marker = L.marker(calc.latlng, { icon: faultIcon }).bindPopup(popupFault).addTo(faultLayer);
+      marker.openPopup();
+
+      const bounds = L.latLngBounds([breaker.latlng, calc.latlng, ...calc.traveledPath]);
+      map.fitBounds(bounds.pad(0.22), { maxZoom: 16 });
+
+      resBox.style.display = 'block';
+      resBox.innerHTML = `
+        <div style="font-weight:800;color:#dc2626;">🎯 Điểm sự cố cách MC ${escapeHtml(breaker.title)}: ${distKm} km</div>
+        <div>• Tuyến: <b>${escapeHtml(targetLine.label)}</b></div>
+        <div>• ${poleText}</div>
+        <div>• Tọa độ: <b>${latStr}, ${lngStr}</b> (±${tolM} m)</div>
+        ${warnText}
+        <div style="margin-top:5px;">
+          <a href="${gmapUrl}" target="_blank" rel="noopener" style="color:#004a99;font-weight:700;text-decoration:underline;">🧭 Mở chỉ đường Google Maps</a>
+        </div>
+      `;
     });
 
     loadGisGeoJson();
@@ -1047,6 +1542,7 @@
           const gj = JSON.parse(text);
           if (gj && Array.isArray(gj.features) && gj.features.some((ft) => ft.properties && ft.properties.layer_id !== undefined)) {
             gisGeoJsonCache = gj;
+            initFaultLocatorCatalog();
             renderGisLayers(gj, '');
             renderMapAndSidebar();
             showToast(`✅ Đã nạp ${gj.features.length} đối tượng đa lớp GIS!`, 'success');
