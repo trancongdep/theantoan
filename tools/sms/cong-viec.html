@@ -15,9 +15,9 @@
         <div>
           <div class="kpi-label">Tổng PCT / LCT</div>
           <div class="kpi-val" id="cvTotal">0</div>
-          <div class="kpi-sub">Đội QLLĐ 2 (LDCT-LD2-DD)</div>
+          <div class="kpi-sub">Đội QLLĐ 2 (Tổ Đường dây)</div>
         </div>
-        <div class="kpi-icon" style="background:#e6f4ff;color:#1677ff;">📅</div>
+        <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">📅</div>
       </div>
       <div class="kpi-card">
         <div>
@@ -25,15 +25,15 @@
           <div class="kpi-val" id="cvPct" style="color:var(--evn-red);">0</div>
           <div class="kpi-sub">Cắt điện / Bảo trì / Khai quang</div>
         </div>
-        <div class="kpi-icon" style="background:#fff2f0;color:#cf1322;">📋</div>
+        <div class="kpi-icon" style="background:#fef2f2;color:#e30613;">📋</div>
       </div>
       <div class="kpi-card">
         <div>
           <div class="kpi-label">Lệnh công tác (LCT)</div>
-          <div class="kpi-val" id="cvLct" style="color:var(--evn-blue);">0</div>
+          <div class="kpi-val" id="cvLct" style="color:var(--primary);">0</div>
           <div class="kpi-sub">Kiểm tra định kỳ / Ngoại quan</div>
         </div>
-        <div class="kpi-icon" style="background:#e6f4ff;color:#154397;">⚡</div>
+        <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">⚡</div>
       </div>
       <div class="kpi-card">
         <div>
@@ -41,28 +41,30 @@
           <div class="kpi-val" id="cvActive" style="color:var(--warning);">0</div>
           <div class="kpi-sub">Chưa hoàn thành / Đã tiếp nhận</div>
         </div>
-        <div class="kpi-icon" style="background:#fffbe6;color:#d46b08;">👷</div>
+        <div class="kpi-icon" style="background:#fffbeb;color:#b45309;">👷</div>
       </div>
     </section>
 
-    <!-- TEAM FILTER BAR + APPCT SYNC TOOLBAR -->
+    <!-- LIVE APPCT SYNC & TEAM FILTER BAR (Mobile + Laptop) -->
     <section class="team-progress-bar">
-      <div>
-        <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:6px;">
-          Phân bổ Phiếu công tác &amp; Lệnh công tác theo Nhóm (tự động ánh xạ theo Chỉ huy trực tiếp)
+      <div style="flex:1;min-width:240px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:15px;font-weight:700;color:var(--navy);">Phân bổ PCT / LCT theo Nhóm</span>
+          <span class="badge b-blue" id="appctSyncBadge">⏳ Đang đồng bộ AppCT...</span>
         </div>
         <div class="team-chips" id="cvTeamChips"></div>
       </div>
-      <div class="desktop-only" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="btnImportAppct">📥 Nạp file Excel từ App Công Trường</button>
+      <div class="cv-sync-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnSyncAppctLive">🔄 Đồng bộ AppCT ngay</button>
+        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnImportAppct">📥 Nạp Excel AppCT</button>
         <input type="file" id="appctFileInput" accept=".xlsx,.xls,.csv" hidden />
-        <button type="button" class="btn btn-outline btn-sm" id="btnToggleAddForm">+ Thêm nhanh PCT/LCT</button>
-        <a class="btn btn-outline btn-sm" href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">↗ Mở App Công Trường</a>
+        <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnToggleAddForm">+ Thêm thủ công</button>
+        <a class="btn btn-outline btn-sm desktop-only" href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">↗ Mở App Công Trường</a>
       </div>
     </section>
 
-    <!-- MANUAL ADD PANEL (COLLAPSIBLE) -->
-    <section class="card hidden" id="manualAddCard" style="margin-bottom:16px;">
+    <!-- MANUAL ADD PANEL (COLLAPSIBLE, DESKTOP) -->
+    <section class="card hidden desktop-only" id="manualAddCard" style="margin-bottom:16px;">
       <div class="card-header">
         <div class="card-title">➕ Thêm / Cập nhật công việc PCT hoặc LCT thủ công</div>
         <button type="button" class="btn btn-outline btn-sm" id="btnCloseAddForm">✕ Đóng</button>
@@ -135,19 +137,19 @@
     <!-- FILTER & TASK LIST -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">📋 Danh sách Phiếu công tác &amp; Lệnh công tác (Đội QLLĐ 2)</div>
+        <div class="card-title">📋 Danh sách Phiếu công tác &amp; Lệnh công tác (AppCT)</div>
         <span class="badge b-blue" id="cvCountBadge">0 công việc</span>
       </div>
       <div class="toolbar">
         <div class="search-wrap">
-          <input type="search" id="cvSearch" placeholder="🔍 Tìm mã PCT/LCT, nội dung, tuyến đường dây, tên Chỉ huy trực tiếp..." />
+          <input type="search" id="cvSearch" placeholder="🔍 Tìm mã PCT/LCT, tuyến đường dây, Chỉ huy trực tiếp..." />
         </div>
         <div class="filter-pills" id="cvTypeFilters">
           <button type="button" class="filter-pill active" data-type="ALL">Tất cả</button>
-          <button type="button" class="filter-pill" data-type="PCT">Phiếu công tác (PCT)</button>
-          <button type="button" class="filter-pill" data-type="LCT">Lệnh công tác (LCT)</button>
+          <button type="button" class="filter-pill" data-type="PCT">PCT</button>
+          <button type="button" class="filter-pill" data-type="LCT">LCT</button>
         </div>
-        <select id="cvStatusFilter" style="width:auto;padding:5px 10px;font-size:12px;font-weight:600;">
+        <select id="cvStatusFilter" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:600;">
           <option value="ALL">Mọi trạng thái</option>
           <option value="ACTIVE">Đang mở / Đã tiếp nhận</option>
           <option value="Đã hoàn thành">Đã hoàn thành</option>
@@ -155,7 +157,9 @@
         </select>
       </div>
 
-      <div class="feed-list" id="cvList" style="max-height:none;"></div>
+      <div class="feed-list" id="cvList" style="max-height:none;">
+        <div class="empty-state">⏳ Đang tải dữ liệu Phiếu công tác &amp; Lệnh công tác trực tiếp từ App Công Trường...</div>
+      </div>
     </section>
   </main>
 
@@ -164,47 +168,22 @@
     import { initAppShell, escapeHtml } from './app-shell.js';
     import { DEFAULT_LD2_ROSTER } from './ld2-auth.js';
 
-    const shell = initAppShell('cong_viec');
-    const { db, config, showToast, requireAuthorizedUser, getRoster } = shell;
-
-    // Seed data surveyed directly from appct.evnhcmc.vn (LDCT-LD2-DD — Nov 2026)
-    const SEED_APPCT_TASKS = [
-      // --- PHIẾU CÔNG TÁC (PCT) ---
-      { id: 'PCT_113_2026', type: 'PCT', code: '113/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 28-11-2026', end: '18:00 28-11-2026', chtt: 'Trần Thanh Phong - 009724', ncp: 'Nguyễn Thái Sơn - 006906', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã tiếp nhận', coord: 'Đã điều phối', content: 'Bàn giao hiện trường, phối hợp kiểm tra và xử lý các vướng mắc trong quá trình cải tạo đường dây 110kV Hóc Môn - Tân Quy - giai đoạn 2 (Khoảng trụ T6A đến T9A)' },
-      { id: 'PCT_112_2026', type: 'PCT', code: '112/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 28-11-2026', end: '18:00 28-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã tiếp nhận', coord: 'Đã điều phối', content: 'Bàn giao hiện trường, phối hợp kiểm tra và xử lý các vướng mắc trong quá trình cải tạo đường dây 110kV Hóc Môn - Tân Quy - giai đoạn 2 (Khoảng trụ T3 đến T6A)' },
-      { id: 'PCT_111_2026', type: 'PCT', code: '111/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 24-11-2026', end: '18:00 24-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bàn giao hiện trường, phối hợp kiểm tra và xử lý các vướng mắc trong quá trình cải tạo đường dây 110kV Hóc Môn - Tân Quy - giai đoạn 2 (Khoảng trụ T3 đến T6A)' },
-      { id: 'PCT_110_2026', type: 'PCT', code: '110/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 24-11-2026', end: '18:00 24-11-2026', chtt: 'Trần Thanh Phong - 009724', ncp: 'Nguyễn Thái Sơn - 006906', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bàn giao hiện trường, phối hợp kiểm tra và xử lý các vướng mắc trong quá trình cải tạo đường dây 110kV Hóc Môn - Tân Quy - giai đoạn 2 (Khoảng trụ T6A đến T9A)' },
-      { id: 'PCT_109_2026', type: 'PCT', code: '109/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 21-11-2026', end: '18:00 22-11-2026', chtt: 'Trần Thanh Phong - 009724', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bàn giao mặt bằng, phối hợp kiểm tra và xử lý các vướng mắc trong quá trình cải tạo đường dây 110kV Gò Đậu - Phú Hòa Đông - giai đoạn 1' },
-      { id: 'PCT_108_2026', type: 'PCT', code: '108/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 20-11-2026', end: '16:00 20-11-2026', chtt: 'Nguyễn Thái Sơn - 006906', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Chặt cây khai quang khoảng trụ T6 đến T7 ĐD 110kV Củ Chi 2 - Bàu Đưng và T57 đến T58 ĐD 110kV Cầu Bông - Củ Chi 2, Củ Chi 2 - Phú Hòa Đông (02 đường dây đi chung trụ)' },
-      { id: 'PCT_107_2026', type: 'PCT', code: '107/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 16-11-2026', end: '16:00 16-11-2026', chtt: 'Phùng Quang Trường - 005932', ncp: 'Bùi Dương Đông - 004319', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Chặt cây khai quang khoảng trụ T13 đến T14 và T18 đến T19' },
-      { id: 'PCT_106_2026', type: 'PCT', code: '106/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 15-11-2026', end: '16:30 15-11-2026', chtt: 'Trần Thanh Phong - 009724', ncp: 'Nguyễn Thái Sơn - 006906', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bảo trì định kỳ, lau sứ, vệ sinh sứ và phụ kiện từ trụ T210A đến trụ ĐN2 + thay sứ bể trụ T205' },
-      { id: 'PCT_105_2026', type: 'PCT', code: '105/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 08-11-2026', end: '16:30 08-11-2026', chtt: 'Nguyễn Thái Sơn - 006906', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bảo trì định kỳ, lau sứ, vệ sinh sứ và phụ kiện trụ T1..T4, VT75..V71, T5..T20' },
-      { id: 'PCT_104_2026', type: 'PCT', code: '104/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 07-11-2026', end: '16:30 07-11-2026', chtt: 'Nguyễn Thái Sơn - 006906', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bảo trì định kỳ, lau sứ, vệ sinh sứ và phụ kiện trụ T1, T2, T3, T4, T7, T8, T9, T10' },
-      { id: 'PCT_103_2026', type: 'PCT', code: '103/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 06-11-2026', end: '16:30 06-11-2026', chtt: 'Nguyễn Thái Sơn - 006906', ncp: 'Nguyễn Thanh Nhàn - 008378', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Bảo trì định kỳ, lau sứ, vệ sinh sứ và phụ kiện trụ T5, T6, T14, T15, T21, T22, T26, T27' },
-      { id: 'PCT_101_2026', type: 'PCT', code: '101/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 25-10-2026', end: '16:30 25-10-2026', chtt: 'Nguyễn Ngọc Thành Trường - 009114', ncp: 'Nguyễn Thanh Khoa - 009718', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Thay sứ bể + BTĐK trụ T7, T26' },
-      { id: 'PCT_100_2026', type: 'PCT', code: '100/2026/LDCT-LD2-DD', risk: 'Cấp 3: Mức độ rủi ro cao', start: '08:00 21-10-2026', end: '16:00 21-10-2026', chtt: 'Nguyễn Ngọc Thành Trường - 009114', ncp: 'Bùi Dương Đông - 004319', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Đã điều phối', content: 'Chặt cây khai quang khoảng trụ T34 và T02 đến T07' },
-      // --- LỆNH CÔNG TÁC (LCT) ---
-      { id: 'LCT_411_2026', type: 'LCT', code: '411/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 25-11-2026', end: '16:00 25-11-2026', chtt: 'Nguyễn Hoàng Long - 010549', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Củ Chi 2 đến trụ 34A đến trụ 34B và từ trạm Củ Chi 2 đến trụ T18' },
-      { id: 'LCT_410_2026', type: 'LCT', code: '410/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 25-11-2026', end: '16:00 25-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trụ T48 đến trụ T55 đến trụ T200A đến trạm Tân Quy (đường dây đang tạm ngừng vận hành)' },
-      { id: 'LCT_409_2026', type: 'LCT', code: '409/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 25-11-2026', end: '16:00 25-11-2026', chtt: 'Phùng Quang Trường - 005932', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Bình Tân đến trạm Tân Bình 1 đến trạm Tân Bình 3' },
-      { id: 'LCT_408_2026', type: 'LCT', code: '408/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 23-11-2026', end: '16:00 23-11-2026', chtt: 'Nguyễn Bá Trung - 007470', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trụ T50 đến trạm Củ Chi 2' },
-      { id: 'LCT_407_2026', type: 'LCT', code: '407/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 23-11-2026', end: '16:00 23-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trụ ĐN2 đến trụ ĐN1' },
-      { id: 'LCT_406_2026', type: 'LCT', code: '406/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 23-11-2026', end: '16:00 23-11-2026', chtt: 'Nguyễn Minh Hải - 009712', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trụ T13 đến trạm Bình Chánh' },
-      { id: 'LCT_405_2026', type: 'LCT', code: '405/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 23-11-2026', end: '16:00 23-11-2026', chtt: 'Nguyễn Ngọc Thành Trường - 009114', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Tân Bình 2 đến trạm Bà Quẹo' },
-      { id: 'LCT_404_2026', type: 'LCT', code: '404/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 19-11-2026', end: '16:00 19-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Hủy công tác', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Tân Quy đến trụ ĐN 2' },
-      { id: 'LCT_403_2026', type: 'LCT', code: '403/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 19-11-2026', end: '16:00 19-11-2026', chtt: 'Phùng Quang Trường - 005932', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Gò Vấp đến trạm Hóc Môn đến trạm Lưu động Bà Điểm' },
-      { id: 'LCT_402_2026', type: 'LCT', code: '402/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 18-11-2026', end: '16:00 18-11-2026', chtt: 'Nguyễn Bá Trung - 007470', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trụ 210A đến trụ T41' },
-      { id: 'LCT_401_2026', type: 'LCT', code: '401/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 18-11-2026', end: '16:00 18-11-2026', chtt: 'Nguyễn Thái Sơn - 006906', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Cầu Bông đến trụ T20' },
-      { id: 'LCT_400_2026', type: 'LCT', code: '400/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 18-11-2026', end: '16:00 18-11-2026', chtt: 'Trần Quang Nhã - 005934', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Đông Nam đến trụ T48' },
-      { id: 'LCT_399_2026', type: 'LCT', code: '399/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 18-11-2026', end: '16:00 18-11-2026', chtt: 'Nguyễn Minh Hải - 009712', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Bình Chánh đến trụ T13' },
-      { id: 'LCT_398_2026', type: 'LCT', code: '398/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 17-11-2026', end: '16:00 17-11-2026', chtt: 'Nguyễn Bá Trung - 007470', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Củ Chi 2 đến trạm Củ Chi' },
-      { id: 'LCT_397_2026', type: 'LCT', code: '397/2026/LDCT-LD2-DD', risk: 'Cấp 1: Mức độ rủi ro thấp', start: '08:00 17-11-2026', end: '16:00 17-11-2026', chtt: 'Nguyễn Thanh Nhàn - 008378', ncp: 'Trần Ngọc Lâm - 005469', issuer: 'Trần Ngọc Lâm - 005469', status: 'Đã hoàn thành', coord: 'Kiểm tra ngoại quan', content: 'Kiểm tra định kỳ ngày từ trạm Cầu Bông đến trạm Tân Phú Trung và từ trạm Xuân Thới Sơn đến trụ T48' }
-    ];
-
     const TEAMS_ORDER = ['Nhóm 1 - T.Trường', 'Nhóm 2 - Khoa', 'Nhóm 3 - Nhã', 'Nhóm 4 - Sơn', 'Tổ Đường Dây'];
-    let liveTasks = [];
+    let appctLiveTasks = [];
+    let fbCustomTasks = [];
     let activeTeam = 'ALL';
     let activeType = 'ALL';
+    let hasUserPickedTeam = false;
+
+    const shell = initAppShell('cong_viec', ({ profile }) => {
+      if (!hasUserPickedTeam && profile && TEAMS_ORDER.includes(profile.nhom) && profile.nhom !== 'Tổ Đường Dây') {
+        activeTeam = profile.nhom;
+        renderAll();
+      }
+    });
+    const { db, config, showToast, requireAuthorizedUser, getRoster } = shell;
+
+    const CACHE_STORAGE_KEY = 'ld2_appct_tasks_cache_v1';
 
     function inferTeamFromChtt(chttStr, explicitTeam = '') {
       if (explicitTeam && TEAMS_ORDER.includes(explicitTeam)) return explicitTeam;
@@ -224,7 +203,6 @@
     }
 
     function parseVnStartTs(str) {
-      // "08:00 28-11-2026" or "28/11/2026"
       const m = String(str || '').match(/(\d{1,2}):(\d{2})\s+(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
       if (m) return new Date(Number(m[5]), Number(m[4]) - 1, Number(m[3]), Number(m[1]), Number(m[2])).getTime();
       const d = String(str || '').match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
@@ -234,20 +212,24 @@
 
     function getMergedTasks() {
       const map = new Map();
-      SEED_APPCT_TASKS.forEach((t) => map.set(t.code, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) }));
-      liveTasks.forEach((t) => {
+      // Live AppCT tasks first
+      appctLiveTasks.forEach((t) => {
         if (!t || !t.code) return;
-        map.set(t.code, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) });
+        map.set(`${t.type}_${t.code}`, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) });
+      });
+      // Merge custom/Excel-imported Firebase tasks if any
+      fbCustomTasks.forEach((t) => {
+        if (!t || !t.code) return;
+        const k = `${t.type}_${t.code}`;
+        if (!map.has(k)) {
+          map.set(k, { ...t, nhom: inferTeamFromChtt(t.chtt, t.nhom) });
+        }
       });
       return Array.from(map.values()).sort((a, b) => parseVnStartTs(b.start) - parseVnStartTs(a.start));
     }
 
-    function isCancelled(st) {
-      return /hủy|huỷ/i.test(String(st || ''));
-    }
-    function isDone(st) {
-      return /hoàn thành|đã khóa|kết thúc/i.test(String(st || ''));
-    }
+    function isCancelled(st) { return /hủy|huỷ/i.test(String(st || '')); }
+    function isDone(st) { return /hoàn thành|đã khóa|kết thúc/i.test(String(st || '')); }
 
     function statusBadge(st) {
       if (isCancelled(st)) return { cls: 'b-red', label: st || 'Hủy công tác' };
@@ -267,19 +249,23 @@
       document.getElementById('cvLct').textContent = lctCnt;
       document.getElementById('cvActive').textContent = activeCnt;
 
-      // Team chips
+      // Team filter chips
       const chipsEl = document.getElementById('cvTeamChips');
       const teamCounts = { ALL: all.length };
       TEAMS_ORDER.forEach((tm) => { teamCounts[tm] = all.filter((t) => t.nhom === tm).length; });
       chipsEl.innerHTML = [
-        `<button type="button" class="team-chip ${activeTeam === 'ALL' ? 'active' : ''}" data-tm="ALL">Tất cả nhóm <span class="cnt">(${teamCounts.ALL})</span></button>`,
+        `<button type="button" class="team-chip ${activeTeam === 'ALL' ? 'active' : ''}" data-tm="ALL">Tất cả <span class="cnt">(${teamCounts.ALL})</span></button>`,
         ...TEAMS_ORDER.map((tm) => `<button type="button" class="team-chip ${activeTeam === tm ? 'active' : ''}" data-tm="${escapeHtml(tm)}">${escapeHtml(tm)} <span class="cnt">(${teamCounts[tm]})</span></button>`)
       ].join('');
       chipsEl.querySelectorAll('.team-chip').forEach((btn) => {
-        btn.addEventListener('click', () => { activeTeam = btn.dataset.tm; renderAll(); });
+        btn.addEventListener('click', () => {
+          hasUserPickedTeam = true;
+          activeTeam = btn.dataset.tm;
+          renderAll();
+        });
       });
 
-      // Filter list
+      // Filter cards
       const q = document.getElementById('cvSearch').value.trim().toLowerCase();
       const stFilter = document.getElementById('cvStatusFilter').value;
       const filtered = all.filter((t) => {
@@ -306,10 +292,10 @@
       filtered.forEach((t) => {
         const sb = statusBadge(t.status);
         const typeCls = t.type === 'PCT' ? 'b-red' : 'b-blue';
-        const typeLabel = t.type === 'PCT' ? 'Phiếu công tác (PCT)' : 'Lệnh công tác (LCT)';
+        const typeLabel = t.type === 'PCT' ? 'PCT' : 'LCT';
         const card = document.createElement('article');
         card.className = 'record-card';
-        const ktdkUrl = `index.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&note=${encodeURIComponent(t.content.slice(0, 140))}`;
+        const ktdkUrl = `index.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&note=${encodeURIComponent((t.content || '').slice(0, 140))}`;
         const quickUrl = `ghi-nhan.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}`;
 
         card.innerHTML = `
@@ -318,32 +304,83 @@
             <div class="badges">
               <span class="badge ${typeCls}">${typeLabel}</span>
               <span class="badge b-cat">${escapeHtml(t.nhom)}</span>
-              ${t.coord ? `<span class="badge b-cat">${escapeHtml(t.coord)}</span>` : ''}
+              ${t.coord ? `<span class="badge b-cat desktop-only">${escapeHtml(t.coord)}</span>` : ''}
               <span class="badge ${sb.cls}">${escapeHtml(sb.label)}</span>
             </div>
           </div>
           <div class="rec-title">${escapeHtml(t.content)}</div>
           <div class="rec-meta">
             <span>🕒 <b>${escapeHtml(t.start)}</b>${t.end ? ` → ${escapeHtml(t.end)}` : ''}</span>
-            <span>👷 Chỉ huy trực tiếp: <b>${escapeHtml(t.chtt)}</b></span>
-            ${t.ncp ? `<span>✍️ ${t.type === 'PCT' ? 'Người cho phép' : 'Người ra lệnh'}: ${escapeHtml(t.ncp)}</span>` : ''}
+            <span>👷 CHTT: <b>${escapeHtml(t.chtt)}</b></span>
+            ${t.ncp ? `<span class="desktop-only">✍️ ${t.type === 'PCT' ? 'Người cho phép' : 'Người ra lệnh'}: ${escapeHtml(t.ncp)}</span>` : ''}
           </div>
           <div class="rec-footer">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="btn btn-primary btn-sm" href="${ktdkUrl}">📋 Lập phiếu KTĐK theo ${t.type}</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="${ktdkUrl}">📋 Lập phiếu KTĐK</a>
               <a class="btn btn-outline btn-sm" href="${quickUrl}">📝 Ghi nhận hiện trường</a>
+              ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
             </div>
-            <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(t.risk || '')}</span>
+            <span class="desktop-only" style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(t.risk || '')}</span>
           </div>
         `;
         listEl.appendChild(card);
       });
     }
 
-    // Listen to synced tasks from Firebase
+    // Automatic Live Sync from AppCT via Apps Script backend (Mobile & Laptop)
+    async function loadAppCTTasks(force = false) {
+      const badge = document.getElementById('appctSyncBadge');
+      const btn = document.getElementById('btnSyncAppctLive');
+      btn.disabled = true;
+      badge.className = 'badge b-amber';
+      badge.textContent = force ? '⏳ Đang tải mới từ AppCT...' : '⏳ Đang đồng bộ AppCT...';
+
+      try {
+        const url = `${config.GAS_WEBAPP_URL}?action=appcttasks${force ? '&force=1' : ''}&pageSize=30`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.tasks)) {
+          throw new Error((data && data.error) || 'Không nhận được dữ liệu từ AppCT');
+        }
+        appctLiveTasks = data.tasks;
+        try {
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({ syncedAt: data.syncedAt, tasks: data.tasks }));
+        } catch (e) {}
+
+        badge.className = data.stale ? 'badge b-amber' : 'badge b-green';
+        badge.textContent = data.stale
+          ? `⚠️ Đệm AppCT (${data.syncedAt || 'cũ'})`
+          : `🟢 AppCT tự động • ${data.syncedAt || 'vừa xong'}`;
+        renderAll();
+        if (force) {
+          showToast(`✅ Đã đồng bộ mới <b>${data.count} công việc</b> (${data.pctCount} PCT, ${data.lctCount} LCT) từ App Công Trường!`, 'success', 4500);
+        }
+      } catch (err) {
+        badge.className = 'badge b-red';
+        badge.textContent = '⚠️ Chưa đồng bộ được AppCT';
+        if (force) showToast(`Lỗi đồng bộ AppCT: ${escapeHtml(err.message)}`, 'error', 6000);
+        renderAll();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Hydrate instant cache from localStorage while live fetch runs
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || 'null');
+      if (cached && Array.isArray(cached.tasks) && cached.tasks.length) {
+        appctLiveTasks = cached.tasks;
+        renderAll();
+      }
+    } catch (e) {}
+
+    // Fetch live AppCT tasks automatically on load (both Mobile & Laptop)
+    loadAppCTTasks(false);
+    document.getElementById('btnSyncAppctLive').addEventListener('click', () => loadAppCTTasks(true));
+
+    // Also listen to custom Firebase tasks (manual additions / Excel imports)
     onValue(ref(db, config.FB_TASKS_PATH), (snap) => {
-      const val = snap.val() || {};
-      liveTasks = Object.values(val);
+      fbCustomTasks = Object.values(snap.val() || {});
       renderAll();
     });
 
@@ -359,7 +396,7 @@
       });
     });
 
-    // Manual Add Toggle & Submit
+    // Manual Add (Desktop backup)
     const manualCard = document.getElementById('manualAddCard');
     document.getElementById('btnToggleAddForm').addEventListener('click', () => manualCard.classList.toggle('hidden'));
     document.getElementById('btnCloseAddForm').addEventListener('click', () => manualCard.classList.add('hidden'));
@@ -374,18 +411,13 @@
       const nhom = inferTeamFromChtt(chtt, document.getElementById('mtNhom').value);
       const safeKey = `${type}_${code.replace(/[^A-Za-z0-9]/g, '_')}`;
       const rec = {
-        id: safeKey,
-        type,
-        code,
+        id: safeKey, type, code,
         start: document.getElementById('mtStart').value.trim(),
         end: document.getElementById('mtEnd').value.trim(),
-        chtt,
-        ncp: document.getElementById('mtNcp').value.trim(),
-        nhom,
+        chtt, ncp: document.getElementById('mtNcp').value.trim(), nhom,
         status: document.getElementById('mtStatus').value,
         content: document.getElementById('mtContent').value.trim(),
-        updatedBy: actor.name,
-        updatedAt: Date.now()
+        updatedBy: actor.name, updatedAt: Date.now()
       };
       try {
         await set(ref(db, `${config.FB_TASKS_PATH}/${safeKey}`), rec);
@@ -397,40 +429,31 @@
       }
     });
 
-    // 1-Click Import AppCT Excel Export (.xlsx from /work-order-manager or /offical-order-manager)
+    // Optional Excel Import (Desktop backup)
     const fileInput = document.getElementById('appctFileInput');
     document.getElementById('btnImportAppct').addEventListener('click', () => {
       const actor = requireAuthorizedUser('nạp file Excel từ App Công Trường');
       if (!actor) return;
       fileInput.click();
     });
-
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
       const actor = requireAuthorizedUser('nạp file Excel từ App Công Trường');
       if (!actor) return;
-
       try {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array' });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
-        // Find header row containing "Mã Phiếu công tác" or "Mã Lệnh công tác"
-        let hdrIdx = -1;
-        let detectedType = 'PCT';
+        let hdrIdx = -1, detectedType = 'PCT';
         for (let i = 0; i < Math.min(10, rows.length); i++) {
           const joined = rows[i].map((c) => String(c || '').trim().toLowerCase()).join('|');
           if (joined.includes('mã phiếu công tác')) { hdrIdx = i; detectedType = 'PCT'; break; }
           if (joined.includes('mã lệnh công tác')) { hdrIdx = i; detectedType = 'LCT'; break; }
         }
-        if (hdrIdx < 0) {
-          showToast('Không nhận diện được cột chuẩn của file Export App Công Trường (cần cột Mã Phiếu công tác hoặc Mã Lệnh công tác).', 'error', 6500);
-          return;
-        }
-
+        if (hdrIdx < 0) { showToast('Không nhận diện được cột chuẩn của file Export AppCT.', 'error', 6000); return; }
         const headers = rows[hdrIdx].map((h) => String(h || '').trim().toLowerCase());
         const col = (...keys) => headers.findIndex((h) => keys.some((k) => h.includes(k)));
         const iCode = col('mã phiếu công tác', 'mã lệnh công tác');
@@ -443,56 +466,38 @@
         const iNcp = col('người cho phép', 'người ra lệnh');
         const iCoord = col('trạng thái điều phối', 'loại công việc');
         const iStatus = headers.findLastIndex ? headers.findLastIndex((h) => h === 'trạng thái') : col('trạng thái');
-
         const roster = (getRoster && getRoster().length) ? getRoster() : DEFAULT_LD2_ROSTER;
         const knownMsnvs = new Set(roster.map((r) => String(r.msnv || '').trim()).filter(Boolean));
         let imported = 0;
-
         for (let r = hdrIdx + 1; r < rows.length; r++) {
           const row = rows[r];
           const code = String(row[iCode] || '').trim();
           const content = String(row[iContent] || '').trim();
           if (!code || !content) continue;
-
           const chtt = iChtt >= 0 ? String(row[iChtt] || '').trim() : '';
           const unit = iUnit >= 0 ? String(row[iUnit] || '').trim() : '';
           const msnvHit = (chtt.match(/\b(0\d{5})\b/) || [])[1];
           const isLd2 = /ld2|đội qllđ 2|tổ đường dây|đường dây 1|đường dây 2/i.test(`${code} ${unit}`) || (msnvHit && knownMsnvs.has(msnvHit));
           if (!isLd2) continue;
-
           const nhom = inferTeamFromChtt(chtt);
           const safeKey = `${detectedType}_${code.replace(/[^A-Za-z0-9]/g, '_')}`;
-          const rec = {
-            id: safeKey,
-            type: detectedType,
-            code,
+          await set(ref(db, `${config.FB_TASKS_PATH}/${safeKey}`), {
+            id: safeKey, type: detectedType, code,
             risk: iRisk >= 0 ? String(row[iRisk] || '').trim() : '',
             start: iStart >= 0 ? String(row[iStart] || '').trim() : '',
             end: iEnd >= 0 ? String(row[iEnd] || '').trim() : '',
-            chtt,
-            ncp: iNcp >= 0 ? String(row[iNcp] || '').trim() : '',
+            chtt, ncp: iNcp >= 0 ? String(row[iNcp] || '').trim() : '',
             coord: iCoord >= 0 ? String(row[iCoord] || '').trim() : '',
             status: iStatus >= 0 ? String(row[iStatus] || '').trim() : 'Đã tiếp nhận',
-            nhom,
-            content,
-            updatedBy: actor.name,
-            updatedAt: Date.now()
-          };
-          await set(ref(db, `${config.FB_TASKS_PATH}/${safeKey}`), rec);
+            nhom, content, updatedBy: actor.name, updatedAt: Date.now()
+          });
           imported++;
         }
-
-        if (imported === 0) {
-          showToast('File Excel không có dòng nào thuộc Đội QLLĐ 2 (LDCT-LD2-DD / Tổ Đường dây).', 'error', 6000);
-        } else {
-          showToast(`✅ Đã nạp thành công <b>${imported} ${detectedType}</b> của Đội QLLĐ 2 và tự động phân Nhóm 1–4!`, 'success', 6000);
-        }
+        showToast(imported ? `✅ Đã nạp ${imported} ${detectedType} từ file Excel!` : 'Không có dòng nào thuộc Đội QLLĐ 2.', imported ? 'success' : 'error', 5000);
       } catch (err) {
-        showToast(`Lỗi đọc file Excel AppCT: ${escapeHtml(err.message)}`, 'error', 6500);
+        showToast(`Lỗi đọc file Excel: ${escapeHtml(err.message)}`, 'error', 6000);
       }
     });
-
-    renderAll();
   </script>
 </body>
 </html>
