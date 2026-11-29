@@ -13,6 +13,7 @@
     .map-legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; font-weight: 600; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
     .lg-item { display: inline-flex; align-items: center; gap: 6px; }
     .lg-line { width: 22px; height: 4px; border-radius: 3px; display: inline-block; }
+    .lg-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #334155; display: inline-block; }
     .pulse-work-marker {
       width: 28px; height: 28px; border-radius: 50%; background: #e30613; color: #fff;
       border: 2.5px solid #fff; display: grid; place-items: center; font-size: 14px;
@@ -39,9 +40,121 @@
     }
     .active-work-item.contractor { border-left-color: var(--accent); }
     .active-work-item:hover { background: #f8fafc; border-color: var(--primary-border); }
+
+    /* Bảng điều khiển đa lớp GIS nổi trên bản đồ */
+    .gis-layer-box {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 900;
+      width: 270px;
+      max-height: calc(100% - 24px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .gis-layer-head {
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gis-layer-tools {
+      padding: 6px 9px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gis-layer-tools input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .gis-layer-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .gis-layer-btns button {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .gis-layer-btns button:hover { background: #e2e8f0; }
+    .gis-layer-body {
+      padding: 6px 9px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gis-layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 2px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .gis-layer-row:last-child { border-bottom: none; }
+    .gis-layer-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .gis-layer-label span.lbl-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gis-cnt {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .gis-popup-tbl {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 11.5px;
+      margin-top: 5px;
+    }
+    .gis-popup-tbl th, .gis-popup-tbl td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 6px;
+      text-align: left;
+    }
+    .gis-popup-tbl th { background: #f1f5f9; width: 38%; }
+
     @media (max-width: 1080px) {
       .map-shell { grid-template-columns: 1fr; }
       #gridMap { height: 60vh; min-height: 400px; }
+      .gis-layer-box { width: 230px; }
     }
   </style>
 </head>
@@ -53,12 +166,15 @@
         <span style="font-size:15px;font-weight:800;color:var(--primary);">🛰️ Bản Đồ Lưới Điện Vệ Tinh — Đội QLLĐ 2</span>
         <span class="badge b-red" id="mapActiveCount">0 đoạn đang công tác</span>
         <span class="badge b-amber" id="mapContractorCount">0 công trường nhà thầu</span>
+        <span class="badge b-cat" id="gisTotalBadge">GIS: Đang tải...</span>
       </div>
       <div class="cv-sync-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select id="mapBaseLayer" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:700;">
-          <option value="google_hybrid">🛰️ Ảnh vệ tinh + Tên đường (Google)</option>
+          <option value="google_sat">🛰️ Ảnh vệ tinh Google (Rõ nét)</option>
+          <option value="google_hybrid">🛣️ Vệ tinh + Tên đường (Google)</option>
+          <option value="google_road">🗺️ Bản đồ đường phố (Google)</option>
           <option value="esri_sat">🌍 Ảnh vệ tinh Esri HD</option>
-          <option value="osm">🗺️ Bản đồ đường phố (OSM)</option>
+          <option value="osm">🧭 Bản đồ OpenStreetMap</option>
         </select>
         <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnLocateMe">📍 Vị trí của tôi</button>
         <button type="button" class="btn btn-outline btn-sm btn-field-action" id="btnFitActive">🎯 Phóng tới đoạn công tác</button>
@@ -68,10 +184,13 @@
     </section>
 
     <div class="map-legend">
-      <span class="lg-item"><span class="lg-line" style="background:#e30613;height:6px;box-shadow:0 0 8px #e30613;"></span> Đang có công tác (Highlight)</span>
+      <span class="lg-item"><span class="lg-line" style="background:#e30613;height:6px;box-shadow:0 0 8px #e30613;"></span> Đang có công tác</span>
       <span class="lg-item"><span class="lg-line" style="background:#f59e0b;height:5px;"></span> Nhà thầu thi công</span>
-      <span class="lg-item"><span class="lg-line" style="background:#7c3aed;"></span> Đường dây 220kV</span>
-      <span class="lg-item"><span class="lg-line" style="background:#004a99;"></span> Đường dây 110kV</span>
+      <span class="lg-item"><span class="lg-line" style="background:#ea580c;"></span> ĐD LĐCT Vận hành (GIS)</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#ef4444;"></span> Trụ vận hành (GIS)</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#1d4ed8;"></span> Trạm biến áp (GIS)</span>
+      <span class="lg-item"><span class="lg-line" style="background:#7c3aed;"></span> Tuyến 220kV (KTĐK)</span>
+      <span class="lg-item"><span class="lg-line" style="background:#004a99;"></span> Tuyến 110kV (KTĐK)</span>
       <label class="checkbox-row" style="margin:0 0 0 auto;font-size:12.5px;">
         <input type="checkbox" id="chkOnlyActive" />
         <span>Chỉ hiện đoạn đang công tác &amp; nhà thầu</span>
@@ -96,9 +215,29 @@
         </div>
       </aside>
 
-      <!-- RIGHT: SATELLITE MAP CANVAS -->
+      <!-- RIGHT: SATELLITE MAP CANVAS + GIS MULTI-LAYER PANEL -->
       <div style="position:relative;">
         <div id="gridMap"></div>
+
+        <div class="gis-layer-box" id="gisLayerBox">
+          <div class="gis-layer-head" id="gisPanelToggle">
+            <span>⚡ Lớp Lưới Điện GIS</span>
+            <span id="gisToggleArrow">▾</span>
+          </div>
+          <div id="gisPanelContent" style="display:flex;flex-direction:column;overflow:hidden;">
+            <div class="gis-layer-tools">
+              <input type="text" id="gisSearchInput" placeholder="Lọc mã trụ, tuyến, trạm GIS..." />
+              <div class="gis-layer-btns">
+                <button type="button" id="btnGisAllOn">Bật hết</button>
+                <button type="button" id="btnGisAllOff">Tắt hết</button>
+                <button type="button" id="btnGisFit">Zoom GIS</button>
+              </div>
+            </div>
+            <div class="gis-layer-body" id="gisLayerList">
+              <div style="color:#64748b;padding:6px;">Đang nạp dữ liệu GIS...</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -112,21 +251,27 @@
     const shell = initAppShell('ban_do');
     const { db, config, showToast, getCurrentGps } = shell;
 
-    // 1. Initialize Leaflet Map with Satellite Hybrid default
-    const map = L.map('gridMap', { zoomControl: true }).setView([10.90, 106.58], 11);
+    // 1. Khởi tạo bản đồ Leaflet với preferCanvas để vẽ mượt 13.900+ đối tượng GIS
+    const map = L.map('gridMap', { zoomControl: true, preferCanvas: true }).setView([10.90, 106.58], 11);
 
     const baseLayers = {
+      google_sat: L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        maxZoom: 21, attribution: 'Google Satellite • Đội QLLĐ 2'
+      }),
       google_hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 20, attribution: 'Google Satellite Hybrid • Đội QLLĐ 2'
+        maxZoom: 21, attribution: 'Google Satellite Hybrid • Đội QLLĐ 2'
+      }),
+      google_road: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 21, attribution: 'Google Maps • Đội QLLĐ 2'
       }),
       esri_sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, attribution: 'Esri World Imagery'
+        maxZoom: 20, attribution: 'Esri World Imagery'
       }),
       osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, attribution: '© OpenStreetMap'
+        maxZoom: 20, attribution: '© OpenStreetMap'
       })
     };
-    let currentBase = baseLayers.google_hybrid.addTo(map);
+    let currentBase = baseLayers.google_sat.addTo(map);
     document.getElementById('mapBaseLayer').addEventListener('change', (e) => {
       map.removeLayer(currentBase);
       currentBase = baseLayers[e.target.value].addTo(map);
@@ -138,7 +283,215 @@
     const subLayer = L.layerGroup().addTo(map);
     const customGeoLayer = L.layerGroup().addTo(map);
 
-    // Draw substations
+    // =========================================================================
+    // 2. BẢN ĐỒ LƯỚI ĐIỆN ĐA LỚP TỪ GIS (luoidien_caothe.geojson)
+    // =========================================================================
+    const GIS_GEOJSON_CANDIDATES = [
+      './output_gis/luoidien_caothe.geojson',
+      './luoidien_caothe.geojson'
+    ];
+
+    const GIS_LAYER_STYLES = {
+      1:  { color: '#dc2626', fillColor: '#ef4444', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: true  }, // Trụ Điện Vận Hành
+      2:  { color: '#64748b', fillColor: '#94a3b8', weight: 2,   radius: 4.5, kind: 'dot',  defaultOn: false }, // Trụ Điện Cô Lập
+      3:  { color: '#ea580c', fillColor: '#fb923c', weight: 3.5, dashArray: null, kind: 'line', defaultOn: true }, // Đường Dây LĐCT Vận Hành
+      4:  { color: '#7c3aed', fillColor: '#a78bfa', weight: 3,   dashArray: '6,6', kind: 'line', defaultOn: false }, // Đường Dây LĐCT Cô Lập
+      5:  { color: '#0284c7', fillColor: '#38bdf8', weight: 1.5, fillOpacity: 0.35, kind: 'poly', defaultOn: false }, // Móng trụ
+      6:  { color: '#0d9488', fillColor: '#2dd4bf', weight: 4,   dashArray: '4,4', kind: 'line', defaultOn: true }, // Hầm Cáp
+      8:  { color: '#b45309', fillColor: '#f59e0b', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  }, // MBT Lực
+      9:  { color: '#16a34a', fillColor: '#4ade80', weight: 2,   radius: 5,   kind: 'dot',  defaultOn: true  }, // Thiết Bị Đóng Cắt
+      10: { color: '#be123c', fillColor: '#fb7185', weight: 2,   radius: 6,   kind: 'dot',  defaultOn: true  }, // Trạm Vận Hành =<1k & >35
+      11: { color: '#1d4ed8', fillColor: '#60a5fa', weight: 2,   radius: 6.5, kind: 'dot',  defaultOn: true  }  // Trạm Vận Hành =<577k & >1k
+    };
+
+    const gisLayerRegistry = new Map(); // layerId -> { group, checkbox, count }
+    let gisGeoJsonCache = null;
+
+    function buildGisPopup(props, geomType) {
+      const skip = new Set(['_layer_id', '_layer_name']);
+      const rows = Object.entries(props || {})
+        .filter(([k, v]) => !skip.has(k) && v !== null && v !== undefined && String(v).trim() !== '')
+        .slice(0, 25)
+        .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(String(v))}</td></tr>`)
+        .join('');
+      const title = props.name || props.code || 'Đối tượng GIS';
+      const sub = props.layer_name || `Lớp ${props.layer_id ?? ''}`;
+      return `
+        <div style="max-height:240px;overflow-y:auto;min-width:220px;font-family:Inter,sans-serif;">
+          <div style="font-weight:800;color:#004a99;font-size:13px;">⚡ ${escapeHtml(String(title))}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(String(sub))} (${escapeHtml(geomType)})</div>
+          <table class="gis-popup-tbl">${rows || '<tr><td colspan="2">Không có thuộc tính</td></tr>'}</table>
+        </div>
+      `;
+    }
+
+    function renderGisLayers(geojson, filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      for (const item of gisLayerRegistry.values()) {
+        map.removeLayer(item.group);
+      }
+
+      const byLayer = new Map();
+      for (const feat of geojson.features || []) {
+        const p = feat.properties || {};
+        const lid = p.layer_id ?? 0;
+        const lname = p.layer_name || `Lớp ${lid}`;
+        if (q) {
+          const hay = `${p.code || ''} ${p.name || ''} ${lname} ${JSON.stringify(p)}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        if (!byLayer.has(lid)) {
+          byLayer.set(lid, { layerId: lid, layerName: lname, features: [] });
+        }
+        byLayer.get(lid).features.push(feat);
+      }
+
+      const sorted = Array.from(byLayer.values()).sort((a, b) => a.layerId - b.layerId);
+      const listEl = document.getElementById('gisLayerList');
+      listEl.innerHTML = '';
+
+      let visibleCount = 0;
+      sorted.forEach((entry) => {
+        const prev = gisLayerRegistry.get(entry.layerId);
+        const st = GIS_LAYER_STYLES[entry.layerId] || { color: '#2563eb', fillColor: '#60a5fa', weight: 3, radius: 5, kind: 'line', defaultOn: true };
+        const checked = prev && prev.checkbox ? prev.checkbox.checked : (q ? true : st.defaultOn);
+
+        const grp = L.geoJSON(
+          { type: 'FeatureCollection', features: entry.features },
+          {
+            pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+              radius: st.radius || 5,
+              color: st.color,
+              fillColor: st.fillColor || st.color,
+              fillOpacity: 0.88,
+              weight: st.weight || 2
+            }),
+            style: (feature) => {
+              const gt = feature.geometry?.type;
+              if (gt === 'Polygon' || gt === 'MultiPolygon') {
+                return { color: st.color, fillColor: st.fillColor || st.color, weight: st.weight || 2, fillOpacity: st.fillOpacity ?? 0.3 };
+              }
+              return { color: st.color, weight: st.weight || 3, opacity: 0.9, dashArray: st.dashArray || null };
+            },
+            onEachFeature: (feature, layer) => {
+              layer.bindPopup(() => buildGisPopup(feature.properties || {}, feature.geometry?.type || ''));
+            }
+          }
+        );
+
+        const row = document.createElement('div');
+        row.className = 'gis-layer-row';
+
+        const lbl = document.createElement('label');
+        lbl.className = 'gis-layer-label';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checked;
+
+        const gType = entry.features[0]?.geometry?.type || '';
+        const swatch = document.createElement('span');
+        if (gType === 'Point' || st.kind === 'dot') {
+          swatch.style.cssText = `width:10px;height:10px;border-radius:50%;background:${st.fillColor || st.color};border:1.5px solid #fff;box-shadow:0 0 0 1px #334155;flex-shrink:0;`;
+        } else if (gType === 'Polygon' || st.kind === 'poly') {
+          swatch.style.cssText = `width:12px;height:10px;border-radius:2px;border:1.5px solid ${st.color};background:${st.fillColor || st.color}44;flex-shrink:0;`;
+        } else {
+          swatch.style.cssText = `width:14px;height:3.5px;border-radius:2px;background:${st.color};flex-shrink:0;`;
+        }
+
+        const txt = document.createElement('span');
+        txt.className = 'lbl-txt';
+        txt.title = `${entry.layerId}: ${entry.layerName}`;
+        txt.textContent = entry.layerName;
+
+        const cnt = document.createElement('span');
+        cnt.className = 'gis-cnt';
+        cnt.textContent = entry.features.length;
+
+        cb.addEventListener('change', () => {
+          if (cb.checked) grp.addTo(map);
+          else map.removeLayer(grp);
+        });
+
+        lbl.appendChild(cb);
+        lbl.appendChild(swatch);
+        lbl.appendChild(txt);
+        row.appendChild(lbl);
+        row.appendChild(cnt);
+        listEl.appendChild(row);
+
+        if (checked) grp.addTo(map);
+        visibleCount += entry.features.length;
+        gisLayerRegistry.set(entry.layerId, { group: grp, checkbox: cb, count: entry.features.length });
+      });
+
+      document.getElementById('gisTotalBadge').textContent = `GIS: ${visibleCount.toLocaleString('vi-VN')} đối tượng`;
+    }
+
+    async function loadGisGeoJson() {
+      for (const url of GIS_GEOJSON_CANDIDATES) {
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          if (data && Array.isArray(data.features)) {
+            gisGeoJsonCache = data;
+            renderGisLayers(data, '');
+            return;
+          }
+        } catch (_) { /* thử đường dẫn kế tiếp */ }
+      }
+      document.getElementById('gisTotalBadge').textContent = 'GIS: Chưa tìm thấy file GeoJSON';
+      document.getElementById('gisLayerList').innerHTML =
+        '<div style="color:#b45309;padding:6px;line-height:1.4;">Chưa có <b>output_gis/luoidien_caothe.geojson</b> trên host. Hãy upload file hoặc dùng nút <b>📂 Nạp lớp KML / GeoJSON</b> ở trên.</div>';
+    }
+
+    document.getElementById('gisPanelToggle').addEventListener('click', () => {
+      const body = document.getElementById('gisPanelContent');
+      const arrow = document.getElementById('gisToggleArrow');
+      const isHidden = body.style.display === 'none';
+      body.style.display = isHidden ? 'flex' : 'none';
+      arrow.textContent = isHidden ? '▾' : '▸';
+    });
+
+    document.getElementById('gisSearchInput').addEventListener('input', (e) => {
+      if (gisGeoJsonCache) renderGisLayers(gisGeoJsonCache, e.target.value);
+    });
+
+    document.getElementById('btnGisAllOn').addEventListener('click', () => {
+      for (const item of gisLayerRegistry.values()) {
+        if (!item.checkbox.checked) {
+          item.checkbox.checked = true;
+          item.group.addTo(map);
+        }
+      }
+    });
+
+    document.getElementById('btnGisAllOff').addEventListener('click', () => {
+      for (const item of gisLayerRegistry.values()) {
+        if (item.checkbox.checked) {
+          item.checkbox.checked = false;
+          map.removeLayer(item.group);
+        }
+      }
+    });
+
+    document.getElementById('btnGisFit').addEventListener('click', () => {
+      let merged = null;
+      for (const item of gisLayerRegistry.values()) {
+        if (item.checkbox.checked && item.count > 0) {
+          const b = item.group.getBounds();
+          if (b.isValid()) merged = merged ? merged.extend(b) : b;
+        }
+      }
+      if (merged && merged.isValid()) map.fitBounds(merged.pad(0.05));
+    });
+
+    loadGisGeoJson();
+
+    // =========================================================================
+    // 3. CÁC LỚP KTĐK, TRẠM, CÔNG TÁC & NHÀ THẦU HIỆN HỮU (GIỮ NGUYÊN)
+    // =========================================================================
     Object.values(SUBSTATIONS).forEach((s) => {
       L.circleMarker([s.lat, s.lng], {
         radius: s.volt.includes('220') ? 6.5 : 5,
@@ -154,11 +507,9 @@
     let appctTasks = [];
     let workTasksFb = {};
     let contractorSites = [];
-    let quickIncidents = [];
     let activeHighlightBounds = [];
 
     function isTaskActiveForMap(t) {
-      // Highlight tasks that are ACCEPTED, or UNACCEPTED and not completed/cancelled on AppCT
       const wf = t.wfStatus || t.status;
       if (wf === 'ACCEPTED') return true;
       if (wf === 'COMPLETED') return false;
@@ -170,7 +521,6 @@
       const merged = [];
       const seenCodes = new Set();
 
-      // From AppCT live feed merged with Firebase work_tasks
       appctTasks.forEach((raw) => {
         const fbMatch = Object.values(workTasksFb).find((x) => x && x.code && x.code.toLowerCase() === String(raw.code || '').toLowerCase());
         const item = {
@@ -185,7 +535,6 @@
         }
       });
 
-      // Also include any direct Firebase work_tasks in ACCEPTED or UNACCEPTED
       Object.values(workTasksFb).forEach((fb) => {
         if (!fb || !fb.code || seenCodes.has(fb.code.toLowerCase())) return;
         if (fb.status === 'ACCEPTED' || fb.status === 'UNACCEPTED') {
@@ -206,7 +555,7 @@
       const onlyActive = document.getElementById('chkOnlyActive').checked;
 
       const activeWorks = getActiveItems().filter((w) => teamFilter === 'ALL' || w.nhom === teamFilter);
-      const activeRouteMap = new Map(); // routeId -> [workItems]
+      const activeRouteMap = new Map();
       activeWorks.forEach((w) => {
         (w.routeIds || []).forEach((rid) => {
           if (!activeRouteMap.has(rid)) activeRouteMap.set(rid, []);
@@ -230,7 +579,6 @@
       document.getElementById('mapActiveCount').textContent = `${activeRouteMap.size} đoạn đang công tác`;
       document.getElementById('mapContractorCount').textContent = `${activeContractors.length} công trường nhà thầu`;
 
-      // Draw all 35 routes
       KTDK_ROUTES.forEach((rt) => {
         if (teamFilter !== 'ALL' && rt.team !== teamFilter) return;
         const geo = ROUTE_GEOMETRIES[rt.id];
@@ -245,7 +593,6 @@
         const is220 = (rt.voltage || '').includes('220');
         const baseColor = is220 ? '#8b5cf6' : '#38bdf8';
 
-        // Base transmission line
         const poly = L.polyline(geo.path, {
           color: hasWork ? '#e30613' : (hasContractor ? '#f59e0b' : baseColor),
           weight: hasWork ? 6 : (hasContractor ? 5 : (is220 ? 3.5 : 2.8)),
@@ -277,7 +624,6 @@
         poly.bindPopup(popupParts.join(''));
         poly.addTo(routeLayer);
 
-        // Glowing outer highlight halo for active work segments!
         if (hasWork) {
           L.polyline(geo.path, {
             color: '#ff4d4f',
@@ -293,7 +639,6 @@
         }
       });
 
-      // Contractor markers
       activeContractors.forEach((c) => {
         let coords = null;
         if (c.gps && c.gps.includes(',')) {
@@ -316,7 +661,6 @@
           .addTo(markerLayer);
       });
 
-      // Render sidebar list
       const side = document.getElementById('mapSidebarList');
       side.innerHTML = '';
       if (!activeWorks.length && !activeContractors.length) {
@@ -367,7 +711,6 @@
       });
     }
 
-    // Load live AppCT tasks + Firebase work_tasks + Firebase contractors
     fetch(`${config.GAS_WEBAPP_URL}?action=appcttasks&t=${Date.now()}`)
       .then((r) => r.json())
       .then((d) => {
@@ -389,7 +732,6 @@
     onValue(ref(db, 'field_intake/meta/contractors'), (snap) => {
       const val = snap.val() || {};
       contractorSites = Object.values(val);
-      // Seed real active Hóc Môn - Tân Quy contractor corridor if none saved yet
       if (!contractorSites.length) {
         contractorSites = [
           {
@@ -433,7 +775,7 @@
       }
     });
 
-    // Optional KML / GeoJSON Overlay Loader (Desktop)
+    // Nạp thủ công KML / GeoJSON từ máy (nếu cần)
     const geoInp = document.getElementById('geoFileInput');
     document.getElementById('btnUploadGeo').addEventListener('click', () => geoInp.click());
     geoInp.addEventListener('change', async (e) => {
@@ -457,9 +799,15 @@
           showToast(`✅ Đã nạp lớp KML (${cnt} đối tượng) lên bản đồ vệ tinh!`, 'success');
         } else {
           const gj = JSON.parse(text);
-          const layer = L.geoJSON(gj, { style: { color: '#facc15', weight: 3.5 } }).addTo(customGeoLayer);
-          if (layer.getBounds().isValid()) map.fitBounds(layer.getBounds());
-          showToast('✅ Đã nạp lớp GeoJSON lên bản đồ vệ tinh!', 'success');
+          if (gj && Array.isArray(gj.features) && gj.features.some((ft) => ft.properties && ft.properties.layer_id !== undefined)) {
+            gisGeoJsonCache = gj;
+            renderGisLayers(gj, '');
+            showToast(`✅ Đã nạp ${gj.features.length} đối tượng đa lớp GIS!`, 'success');
+          } else {
+            const layer = L.geoJSON(gj, { style: { color: '#facc15', weight: 3.5 } }).addTo(customGeoLayer);
+            if (layer.getBounds().isValid()) map.fitBounds(layer.getBounds());
+            showToast('✅ Đã nạp lớp GeoJSON lên bản đồ vệ tinh!', 'success');
+          }
         }
       } catch (err) {
         showToast(`Lỗi đọc file bản đồ: ${escapeHtml(err.message)}`, 'error');
