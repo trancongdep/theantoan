@@ -167,6 +167,7 @@
     import { initAppShell, escapeHtml, formatIsoToVn } from './app-shell.js';
     import { KTDK_TEAMS, KTDK_CHECKLIST, KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
     import { exportSingleReportExcel, exportBatchWorkbookExcel, openOfficialPrintView } from './ktdk-export.js';
+    import { subscribeCustomSignatures, buildSignatureRecord, recordSignAuditLog, resolveAbsoluteSigUrl } from './signatures.js';
 
     let app = null;
     app = initAppShell('ktdk', ({ profile }) => {
@@ -177,6 +178,7 @@
     });
 
     const { db, config, showToast, openLightbox, compressImageFile, getCurrentGps, requireAuthorizedUser } = app;
+    subscribeCustomSignatures(db);
     const now = new Date();
     const defaultYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const defaultDateISO = `${defaultYM}-${String(now.getDate()).padStart(2, '0')}`;
@@ -495,6 +497,12 @@
         if (!result || !result.ok) throw new Error(result?.error || 'Lỗi lưu phiếu');
 
         kEl.progressFill.style.width = '90%';
+        const creatorSign = buildSignatureRecord(actor, {
+          reportType: 'KTĐK Ngày',
+          maPhieu: result.maPhieu,
+          vaiTroKy: 'Người lập phiếu (Nhóm KT)',
+          yKien: payload.nhanXetNhom
+        });
         await set(ref(db, `${config.FB_KTDK_PATH}/${result.maPhieu}`), {
           maPhieu: result.maPhieu, soPhieu: result.soPhieu, kyThang, ngayKiemTra: ngayKT,
           gioBatDau: payload.gioBatDau, gioKetThuc: payload.gioKetThuc, nhomKiemTra: currentRoute.team,
@@ -506,7 +514,15 @@
           generalImages: result.generalImages || [], abnormals: result.abnormals || [],
           nhanXetNhom: payload.nhanXetNhom, yKienToTruong: '', tenToTruong: payload.tenToTruong,
           yKienLanhDao: '', tenLanhDao: payload.tenLanhDao, trangThaiDuyet: result.trangThaiDuyet || 'Chờ Tổ trưởng duyệt',
+          signatures: { workers: { [actor.msnv || actor.name]: creatorSign } },
           timestamp: result.timestamp, createdAtMs: Date.now()
+        });
+        await recordSignAuditLog({
+          db, config, actor, signRec: creatorSign,
+          reportType: 'KTĐK Ngày',
+          maPhieu: result.maPhieu,
+          tuyenDuongDay: currentRoute.lineMain,
+          kyBaoCao: kyThang
         });
 
         kEl.progressText.textContent = `✅ Đã lưu phiếu: ${result.maPhieu}`; kEl.progressFill.style.width = '100%';
@@ -601,6 +617,28 @@
           </div>`;
         }).join('')}</div>` : `<div class="rec-body" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">✅ Toàn bộ hạng mục kiểm tra đạt trạng thái Bình thường.</div>`;
 
+        const sigs = rep.signatures || {};
+        const signedWorkers = sigs.workers ? Object.values(sigs.workers) : [];
+        const sigMiniBox = (title, rec, subCount = '') => {
+          if (!rec) {
+            return `<div style="flex:1;min-width:130px;padding:6px 8px;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;font-size:11px;color:#94a3b8;">
+              <b>${title}</b><div style="margin-top:4px;">Chưa ký</div>
+            </div>`;
+          }
+          const u = rec.signatureUrl ? resolveAbsoluteSigUrl(rec.signatureUrl) : '';
+          return `<div style="flex:1;min-width:130px;padding:6px 8px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;text-align:center;font-size:11px;color:#166534;">
+            <b>${title}${subCount}</b>
+            ${u ? `<div style="margin:3px 0;"><img src="${escapeHtml(u)}" style="max-height:36px;max-width:120px;object-fit:contain;" /></div>` : ''}
+            <div style="font-weight:700;">${escapeHtml(rec.name)}</div>
+            <div style="font-size:10px;opacity:0.85;">${escapeHtml(rec.signedAt || '')}</div>
+          </div>`;
+        };
+        const sigStripHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+          ${sigMiniBox('VI. Nhóm KT', signedWorkers[0] || null, signedWorkers.length > 1 ? ` (${signedWorkers.length} người)` : '')}
+          ${sigMiniBox('VII. Tổ trưởng', sigs.toTruong || null)}
+          ${sigMiniBox('VIII. Lãnh đạo Đội', sigs.lanhDao || null)}
+        </div>`;
+
         card.innerHTML = `
           <div class="record-top">
             <span class="rec-id">${escapeHtml(rep.maPhieu)} • ${escapeHtml(rep.soPhieu || '')}</span>
@@ -614,28 +652,29 @@
           <div class="rec-title">[${escapeHtml(rep.maSheet)}] ${escapeHtml(rep.tenDuongDay)}</div>
           <div class="rec-meta"><span>📅 ${escapeHtml(rep.ngayKiemTra)} (${escapeHtml(rep.gioBatDau)}–${escapeHtml(rep.gioKetThuc)})</span><span>👷 CHTT: <b>${escapeHtml(rep.chiHuyTrucTiep)}</b></span><span>📷 ${rep.totalImages || 0} ảnh</span></div>
           ${abnListHtml}
+          ${sigStripHtml}
           <div class="rec-footer">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-success btn-sm btn-exp-xlsx">📥 Excel (.xlsx)</button>
               <button type="button" class="btn btn-primary btn-sm btn-exp-pdf">🖨️ In / PDF Chuẩn</button>
               ${rep.folderUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(rep.folderUrl)}" target="_blank">📁 Ảnh</a>` : ''}
             </div>
-            <button type="button" class="btn btn-outline btn-sm btn-toggle-approve">✍️ Ký duyệt (VII &amp; VIII)</button>
+            <button type="button" class="btn btn-outline btn-sm btn-toggle-approve">✍️ Ký duyệt (VI, VII &amp; VIII)</button>
           </div>
           <div class="approval-box hidden">
+            <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:var(--navy);">VI. Ký xác nhận thành viên nhóm kiểm tra (${signedWorkers.length} người đã ký)</span>
+              <button type="button" class="btn btn-outline btn-sm btn-sign-worker">✍️ Ký tên thành viên nhóm</button>
+            </div>
             <div class="form-grid">
               <div class="field"><label>VII. Ý kiến Tổ Đường Dây</label><input type="text" class="ap-yk-tt" value="${escapeHtml(rep.yKienToTruong || '- Nhóm lập kế hoạch kiểm tra/tuần tra định kỳ đúng quy định.')}" /></div>
               <div class="field"><label>Tổ trưởng ký</label><input type="text" class="ap-ten-tt" value="${escapeHtml(rep.tenToTruong || 'TRẦN NGỌC LÂM')}" /></div>
               <div class="field"><label>VIII. Ý kiến Lãnh đạo Đội QLLĐ 2</label><input type="text" class="ap-yk-ld" value="${escapeHtml(rep.yKienLanhDao || '- Nhóm quản lý thực hiện tuần tra/kiểm tra đúng quy định 1 tháng/lần.')}" /></div>
               <div class="field"><label>Lãnh đạo Đội ký</label><input type="text" class="ap-ten-ld" value="${escapeHtml(rep.tenLanhDao || 'TRẦN CÔNG ĐẸP')}" /></div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;">
-              <select class="ap-status" style="width:auto;padding:6px 9px;font-size:12px;font-weight:700;">
-                <option value="Chờ Tổ trưởng duyệt" ${rep.trangThaiDuyet === 'Chờ Tổ trưởng duyệt' ? 'selected' : ''}>Chờ Tổ trưởng duyệt</option>
-                <option value="Chờ Lãnh đạo Đội duyệt" ${rep.trangThaiDuyet === 'Chờ Lãnh đạo Đội duyệt' ? 'selected' : ''}>Chờ Lãnh đạo Đội duyệt</option>
-                <option value="Đã duyệt hoàn tất" ${rep.trangThaiDuyet === 'Đã duyệt hoàn tất' ? 'selected' : ''}>Đã duyệt hoàn tất</option>
-              </select>
-              <button type="button" class="btn btn-primary btn-sm btn-save-approve">💾 Lưu phê duyệt</button>
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="btn btn-outline btn-sm btn-sign-tt">✍️ Ký duyệt Tổ trưởng (VII)</button>
+              <button type="button" class="btn btn-primary btn-sm btn-sign-ld">✍️ Ký duyệt Lãnh đạo Đội (VIII)</button>
             </div>
           </div>`;
 
@@ -644,22 +683,77 @@
         card.querySelector('.btn-exp-pdf').addEventListener('click', () => openOfficialPrintView(rep, KTDK_CHECKLIST));
         const apBox = card.querySelector('.approval-box');
         card.querySelector('.btn-toggle-approve').addEventListener('click', () => apBox.classList.toggle('hidden'));
-        card.querySelector('.btn-save-approve').addEventListener('click', async (ev) => {
-          const actor = requireAuthorizedUser('phê duyệt Phiếu KTĐK'); if (!actor) return;
-          const btn = ev.currentTarget; btn.disabled = true; btn.textContent = '⏳...';
-          const upd = {
-            yKienToTruong: apBox.querySelector('.ap-yk-tt').value.trim(), tenToTruong: apBox.querySelector('.ap-ten-tt').value.trim(),
-            yKienLanhDao: apBox.querySelector('.ap-yk-ld').value.trim(), tenLanhDao: apBox.querySelector('.ap-ten-ld').value.trim(),
-            trangThaiDuyet: apBox.querySelector('.ap-status').value
-          };
+
+        async function handleKtdkSign(roleType, ev) {
+          const msgMap = { worker: 'ký xác nhận thành viên nhóm KT', toTruong: 'ký duyệt Tổ trưởng (Mục VII)', lanhDao: 'ký duyệt Lãnh đạo Đội (Mục VIII)' };
+          const actor = requireAuthorizedUser(msgMap[roleType]);
+          if (!actor) return;
+          if (roleType === 'toTruong' && actor.role !== 'TO_TRUONG' && actor.role !== 'LANH_DAO') {
+            showToast('Chỉ tài khoản Tổ trưởng / CBKT hoặc Lãnh đạo Đội mới được ký mục VII.', 'error', 5000);
+            return;
+          }
+          if (roleType === 'lanhDao' && actor.role !== 'LANH_DAO') {
+            showToast('Chỉ tài khoản Lãnh đạo Đội mới được ký duyệt mục VIII.', 'error', 5000);
+            return;
+          }
+          const btn = ev.currentTarget;
+          const origTxt = btn.textContent;
+          btn.disabled = true; btn.textContent = '⏳ Đang ký...';
           try {
+            const ykTT = apBox.querySelector('.ap-yk-tt').value.trim();
+            const tenTT = apBox.querySelector('.ap-ten-tt').value.trim() || actor.name.toUpperCase();
+            const ykLD = apBox.querySelector('.ap-yk-ld').value.trim();
+            const tenLD = apBox.querySelector('.ap-ten-ld').value.trim() || actor.name.toUpperCase();
+            const vaiTroKy = roleType === 'worker' ? 'Thành viên nhóm KT' : (roleType === 'toTruong' ? 'Tổ trưởng (Mục VII)' : 'Lãnh đạo Đội (Mục VIII)');
+            const yKienVal = roleType === 'toTruong' ? ykTT : (roleType === 'lanhDao' ? ykLD : '');
+            const signRec = buildSignatureRecord(actor, { reportType: 'KTĐK Ngày', maPhieu: rep.maPhieu, vaiTroKy, yKien: yKienVal });
+
+            const nextSigs = { ...(rep.signatures || {}), workers: { ...((rep.signatures && rep.signatures.workers) || {}) } };
+            const upd = { signatures: nextSigs };
+            if (roleType === 'worker') {
+              nextSigs.workers[actor.msnv || actor.name] = signRec;
+            } else if (roleType === 'toTruong') {
+              nextSigs.toTruong = signRec;
+              upd.yKienToTruong = ykTT;
+              upd.tenToTruong = actor.name.toUpperCase();
+              upd.trangThaiDuyet = 'Chờ Lãnh đạo Đội duyệt';
+            } else {
+              nextSigs.lanhDao = signRec;
+              upd.yKienLanhDao = ykLD;
+              upd.tenLanhDao = actor.name.toUpperCase();
+              upd.trangThaiDuyet = 'Đã duyệt hoàn tất';
+            }
+
             await update(ref(db, `${config.FB_KTDK_PATH}/${rep.maPhieu}`), upd);
-            const r = await fetch(config.GAS_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approveKtdk', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, maPhieu: rep.maPhieu, ...upd }) });
-            const d = await r.json(); if (!d.ok) throw new Error(d.error);
-            showToast(`Đã phê duyệt <b>${escapeHtml(rep.maPhieu)}</b> → ${escapeHtml(upd.trangThaiDuyet)}`, 'success');
-          } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
-          finally { btn.disabled = false; btn.textContent = '💾 Lưu phê duyệt'; }
-        });
+            if (roleType !== 'worker') {
+              await fetch(config.GAS_WEBAPP_URL, {
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'approveKtdk', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, maPhieu: rep.maPhieu,
+                  yKienToTruong: upd.yKienToTruong ?? rep.yKienToTruong ?? '', tenToTruong: upd.tenToTruong ?? tenTT,
+                  yKienLanhDao: upd.yKienLanhDao ?? rep.yKienLanhDao ?? '', tenLanhDao: upd.tenLanhDao ?? tenLD,
+                  trangThaiDuyet: upd.trangThaiDuyet
+                })
+              }).catch(() => {});
+            }
+            await recordSignAuditLog({
+              db, config, actor, signRec,
+              reportType: 'KTĐK Ngày',
+              maPhieu: rep.maPhieu,
+              tuyenDuongDay: rep.tenDuongDay || '',
+              kyBaoCao: rep.kyThang || ''
+            });
+            showToast(`✍️ <b>${escapeHtml(actor.name)}</b> đã ký ${escapeHtml(vaiTroKy)} phiếu <b>${escapeHtml(rep.maPhieu)}</b>!`, 'success', 5000);
+          } catch (err) {
+            showToast(`Lỗi ký duyệt: ${escapeHtml(err.message)}`, 'error', 6000);
+          } finally {
+            btn.disabled = false; btn.textContent = origTxt;
+          }
+        }
+
+        card.querySelector('.btn-sign-worker').addEventListener('click', (ev) => handleKtdkSign('worker', ev));
+        card.querySelector('.btn-sign-tt').addEventListener('click', (ev) => handleKtdkSign('toTruong', ev));
+        card.querySelector('.btn-sign-ld').addEventListener('click', (ev) => handleKtdkSign('lanhDao', ev));
         kEl.reportsFeed.appendChild(card);
       });
     }

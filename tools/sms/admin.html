@@ -35,11 +35,13 @@
       <!-- SUB-TABS -->
       <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="mode-tab active" data-adtab="users">👥 Quản trị Tài khoản &amp; Phân quyền</button>
-          <button type="button" class="mode-tab" data-adtab="config">⚙️ Cấu hình Thông số &amp; Ngưỡng cảnh báo</button>
-          <button type="button" class="mode-tab" data-adtab="links">🗂️ Quản lý Dữ liệu &amp; Thư mục</button>
+          <button type="button" class="mode-tab active" data-adtab="users">👥 Tài khoản &amp; Phân quyền</button>
+          <button type="button" class="mode-tab" data-adtab="signlogs">📜 Nhật ký Ký duyệt</button>
+          <button type="button" class="mode-tab" data-adtab="sigs">✍️ Kho Chữ Ký Số (16 mẫu)</button>
+          <button type="button" class="mode-tab" data-adtab="config">⚙️ Cấu hình &amp; Ngưỡng</button>
+          <button type="button" class="mode-tab" data-adtab="links">🗂️ Dữ liệu &amp; Thư mục</button>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="adBtnReload">🔄 Tải lại danh sách</button>
+        <button type="button" class="btn btn-outline btn-sm" id="adBtnReload">🔄 Tải lại dữ liệu</button>
       </div>
 
       <!-- TAB 1: USERS & RBAC -->
@@ -116,7 +118,96 @@
         </div>
       </section>
 
-      <!-- TAB 2: SYSTEM CONFIG -->
+      <!-- TAB 2: SEARCHABLE SIGNATURE AUDIT LOG -->
+      <section id="adTabSignlogs" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📜 Nhật ký Ký duyệt Điện tử (Tra cứu lịch sử ký tên)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge b-blue" id="slCountBadge">0 lượt ký</span>
+              <button type="button" class="btn btn-success btn-sm" id="btnExportSignLogsCsv">📥 Xuất CSV Nhật ký</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input type="search" id="slSearch" placeholder="🔍 Tìm tên người ký, MSNV, mã phiếu, tuyến đường dây, mã hash..." />
+            </div>
+            <select id="slFilterType" style="width:auto;padding:6px 9px;font-size:12px;font-weight:600;">
+              <option value="ALL">Mọi loại phiếu</option>
+              <option value="KTĐK Ngày">KTĐK Ngày</option>
+              <option value="KT Đêm (Quý)">KT Đêm (Quý)</option>
+              <option value="Nhiệt Độ (Mẫu 10)">Nhiệt Độ (Mẫu 10)</option>
+              <option value="Pha – Đất (Mẫu 9)">Pha – Đất (Mẫu 9)</option>
+              <option value="Điện Trở (Mẫu 11)">Điện Trở (Mẫu 11)</option>
+            </select>
+            <select id="slFilterRole" style="width:auto;padding:6px 9px;font-size:12px;font-weight:600;">
+              <option value="ALL">Mọi vai trò ký</option>
+              <option value="Người lập">Người lập phiếu</option>
+              <option value="Thành viên">Thành viên KT/Đo</option>
+              <option value="Tổ trưởng">Tổ trưởng</option>
+              <option value="Lãnh đạo">Lãnh đạo Đội</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th>Thời gian ký</th>
+                  <th>Loại phiếu</th>
+                  <th>Mã phiếu / Kỳ</th>
+                  <th>Tuyến đường dây</th>
+                  <th>Vai trò ký</th>
+                  <th>Người ký (MSNV)</th>
+                  <th>Ý kiến / Ghi chú</th>
+                  <th>Mã xác thực</th>
+                </tr>
+              </thead>
+              <tbody id="slTbody">
+                <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Chưa có lượt ký nào.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SIGNATURE GALLERY & UPLOAD -->
+      <section id="adTabSigs" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div class="card-title">⬆️ Tải lên / Cập nhật chữ ký PNG cho nhân sự</div>
+          </div>
+          <div class="card-body">
+            <form id="uploadSigForm" class="form-grid-3" novalidate>
+              <div class="field">
+                <label>MSNV nhân sự <span class="req">*</span></label>
+                <input id="sigMsnv" type="text" placeholder="VD: 008853" required />
+              </div>
+              <div class="field">
+                <label>Họ và tên <span class="req">*</span></label>
+                <input id="sigName" type="text" placeholder="VD: Hồ Minh Tuấn" required />
+              </div>
+              <div class="field">
+                <label>File ảnh chữ ký (.png / .jpg) <span class="req">*</span></label>
+                <input id="sigFile" type="file" accept="image/*" required />
+              </div>
+              <div class="field full" style="margin-bottom:0;">
+                <button type="submit" class="btn btn-primary btn-sm" id="btnUploadSig">💾 Lưu mẫu chữ ký số</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✍️ Kho Chữ Ký Số Chính Thức Đội QLLĐ 2</div>
+            <span class="badge b-green" id="sigLibCount">16 mẫu chữ ký</span>
+          </div>
+          <div class="card-body">
+            <div id="sigGalleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYSTEM CONFIG -->
       <section id="adTabConfig" class="hidden">
         <div class="card">
           <div class="card-header">
@@ -156,8 +247,11 @@
   <script type="module">
     import { ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
     import { initAppShell, escapeHtml, isAdminProfile } from './app-shell.js';
+    import { SIGNATURE_LIBRARY, SIGN_LOGS_PATH, CUSTOM_SIGS_PATH, subscribeCustomSignatures, getSignatureUrl } from './signatures.js';
 
     let adminRoster = [];
+    let signLogs = [];
+    let customSigs = {};
     let loadedOnce = false;
 
     const lockBox = document.getElementById('adminLockBox');
@@ -192,9 +286,100 @@
         btn.classList.add('active');
         const t = btn.dataset.adtab;
         document.getElementById('adTabUsers').classList.toggle('hidden', t !== 'users');
+        document.getElementById('adTabSignlogs').classList.toggle('hidden', t !== 'signlogs');
+        document.getElementById('adTabSigs').classList.toggle('hidden', t !== 'sigs');
         document.getElementById('adTabConfig').classList.toggle('hidden', t !== 'config');
         document.getElementById('adTabLinks').classList.toggle('hidden', t !== 'links');
       });
+    });
+
+    // Live Signature Audit Log (Firebase + GAS NhatKy_KyDuyet)
+    function renderSignLogs() {
+      const q = (document.getElementById('slSearch')?.value || '').trim().toLowerCase();
+      const ft = document.getElementById('slFilterType')?.value || 'ALL';
+      const fr = document.getElementById('slFilterRole')?.value || 'ALL';
+      const list = signLogs.filter((l) => {
+        if (ft !== 'ALL' && l.reportType !== ft) return false;
+        if (fr !== 'ALL' && !(l.vaiTroKy || '').toLowerCase().includes(fr.toLowerCase())) return false;
+        if (q) {
+          const hay = `${l.signedAt} ${l.reportType} ${l.maPhieu} ${l.tuyenDuongDay} ${l.kyBaoCao} ${l.vaiTroKy} ${l.msnv} ${l.hoTen} ${l.email} ${l.yKien} ${l.hash}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('slCountBadge').textContent = `${list.length} lượt ký`;
+      const tb = document.getElementById('slTbody');
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Chưa có lượt ký duyệt nào khớp bộ lọc.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map((l) => `
+        <tr>
+          <td style="white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11.5px;">${escapeHtml(l.signedAt)}</td>
+          <td><span class="badge b-blue">${escapeHtml(l.reportType)}</span></td>
+          <td><b>${escapeHtml(l.maPhieu)}</b><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(l.kyBaoCao || '')}</div></td>
+          <td style="max-width:220px;font-size:12px;">${escapeHtml(l.tuyenDuongDay || '')}</td>
+          <td><span class="badge ${(l.vaiTroKy || '').includes('Lãnh đạo') ? 'b-red' : ((l.vaiTroKy || '').includes('Tổ trưởng') ? 'b-amber' : 'b-green')}">${escapeHtml(l.vaiTroKy)}</span></td>
+          <td><b>${escapeHtml(l.hoTen)}</b><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(l.msnv)} • ${escapeHtml(l.nhom || '')}</div></td>
+          <td style="max-width:200px;font-size:12px;">${escapeHtml(l.yKien || '—')}</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--primary);">${escapeHtml(l.hash || '')}</td>
+        </tr>`).join('');
+    }
+
+    onValue(ref(db, SIGN_LOGS_PATH), (snap) => {
+      signLogs = Object.values(snap.val() || {}).sort((a, b) => (b.tsMs || 0) - (a.tsMs || 0));
+      renderSignLogs();
+    });
+    document.getElementById('slSearch').addEventListener('input', renderSignLogs);
+    document.getElementById('slFilterType').addEventListener('change', renderSignLogs);
+    document.getElementById('slFilterRole').addEventListener('change', renderSignLogs);
+    document.getElementById('btnExportSignLogsCsv').addEventListener('click', () => {
+      if (!signLogs.length) { showToast('Chưa có nhật ký ký duyệt để xuất.', 'error'); return; }
+      const hdr = ['Log_ID','Thoi_Gian_Ky','Loai_Phieu','Ma_Phieu','Ky_Bao_Cao','Tuyen_Duong_Day','Vai_Tro_Ky','MSNV','Ho_Ten','Email','Chuc_Vu','Nhom','YKien','Ma_Xac_Thuc'];
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [hdr.join(','), ...signLogs.map((l) => [l.logId,l.signedAt,l.reportType,l.maPhieu,l.kyBaoCao,l.tuyenDuongDay,l.vaiTroKy,l.msnv,l.hoTen,l.email,l.chucVu,l.nhom,l.yKien,l.hash].map(escCsv).join(','))].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `NhatKy_KyDuyet_LD2_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    });
+
+    // Signature Gallery + Upload custom PNG
+    function renderSignatureGallery() {
+      const merged = [...SIGNATURE_LIBRARY];
+      Object.entries(customSigs || {}).forEach(([msnv, obj]) => {
+        const idx = merged.findIndex((x) => x.msnv === msnv);
+        if (idx >= 0) merged[idx] = { ...merged[idx], file: obj.dataUrl, custom: true };
+        else merged.push({ msnv, name: obj.name || msnv, chucVu: obj.chucVu || '', nhom: obj.nhom || '', file: obj.dataUrl, custom: true });
+      });
+      document.getElementById('sigLibCount').textContent = `${merged.length} mẫu chữ ký`;
+      document.getElementById('sigGalleryGrid').innerHTML = merged.map((s) => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff;text-align:center;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--primary);">${escapeHtml(s.msnv)} — ${escapeHtml(s.name)}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">${escapeHtml(s.chucVu)} • ${escapeHtml(s.nhom)}</div>
+          <div style="height:82px;display:flex;align-items:center;justify-content:center;background:#fafafa;border:1px dashed #e2e8f0;border-radius:8px;padding:6px;">
+            <img src="${escapeHtml(s.file)}" alt="${escapeHtml(s.name)}" style="max-height:70px;max-width:100%;object-fit:contain;" />
+          </div>
+        </div>`).join('');
+    }
+    subscribeCustomSignatures(db, (cs) => { customSigs = cs || {}; renderSignatureGallery(); });
+    renderSignatureGallery();
+
+    document.getElementById('uploadSigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const actor = requireAuthorizedUser('tải lên mẫu chữ ký số'); if (!actor) return;
+      const msnv = document.getElementById('sigMsnv').value.trim();
+      const name = document.getElementById('sigName').value.trim();
+      const file = document.getElementById('sigFile').files?.[0];
+      if (!msnv || !name || !file) { showToast('Nhập đủ MSNV, Họ tên và chọn file ảnh chữ ký.', 'error'); return; }
+      const btn = document.getElementById('btnUploadSig'); btn.disabled = true; btn.textContent = '⏳ Đang xử lý...';
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file);
+        });
+        await set(ref(db, `${CUSTOM_SIGS_PATH}/${msnv}`), { msnv, name, dataUrl, updatedBy: actor.name, updatedAt: Date.now() });
+        showToast(`✅ Đã lưu mẫu chữ ký số cho <b>${escapeHtml(name)}</b> (${escapeHtml(msnv)})!`, 'success');
+        e.target.reset();
+      } catch (err) { showToast(`Lỗi: ${escapeHtml(err.message)}`, 'error'); }
+      finally { btn.disabled = false; btn.textContent = '💾 Lưu mẫu chữ ký số'; }
     });
 
     async function loadAdminRoster() {

@@ -7,6 +7,13 @@
 
 import { ref, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
 import { KTDK_TEAMS, KTDK_ROUTES, KTDK_POLES_BY_ROUTE } from './ktdk-catalog.js';
+import {
+  subscribeCustomSignatures,
+  buildSignatureRecord,
+  recordSignAuditLog,
+  renderPrintSignatureBox,
+  resolveAbsoluteSigUrl
+} from './signatures.js';
 
 export const SPECIALIZED_META = {
   ktd_dem: {
@@ -97,6 +104,8 @@ export function initSpecializedWorkspace(ctx) {
   let currentEntries = [];
   let pendingImages = [];
   let selectedRoute = KTDK_ROUTES[0];
+
+  subscribeCustomSignatures(db);
 
   // Subscribe to Firebase RTDB for all 4 specialized report types
   Object.keys(SPECIALIZED_META).forEach((type) => {
@@ -562,19 +571,17 @@ export function initSpecializedWorkspace(ctx) {
           <div class="rec-thumb" data-p="${esc(im.previewUrl || im.url)}" data-d="${esc(im.url)}" data-c="${esc(rep.maPhieu + ' #' + (i + 1))}">
             <img src="${esc(im.thumbUrl || im.previewUrl || im.url)}" loading="lazy" />
           </div>`).join('')}</div>` : ''}
+        ${renderSpecSignStrip(rep)}
         <div class="rec-footer">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-success btn-sm sp-exp-xlsx">📥 Excel Chuẩn (.xlsx)</button>
             <button type="button" class="btn btn-primary btn-sm sp-exp-pdf">🖨️ In / PDF Chuẩn</button>
             ${rep.folderUrl ? `<a class="btn btn-outline btn-sm" href="${esc(rep.folderUrl)}" target="_blank">📁 Drive</a>` : ''}
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <select class="sp-ap-st" style="width:auto;padding:5px 8px;font-size:11.5px;font-weight:700;">
-              <option ${rep.trangThaiDuyet === 'Chờ Tổ trưởng duyệt' ? 'selected' : ''}>Chờ Tổ trưởng duyệt</option>
-              <option ${rep.trangThaiDuyet === 'Chờ Lãnh đạo Đội duyệt' ? 'selected' : ''}>Chờ Lãnh đạo Đội duyệt</option>
-              <option ${rep.trangThaiDuyet === 'Đã duyệt hoàn tất' ? 'selected' : ''}>Đã duyệt hoàn tất</option>
-            </select>
-            <button type="button" class="btn btn-outline btn-sm sp-ap-save">💾 Duyệt</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm sp-sign-worker">✍️ Ký thành viên</button>
+            <button type="button" class="btn btn-outline btn-sm sp-sign-tt">✍️ Ký Tổ trưởng</button>
+            <button type="button" class="btn btn-primary btn-sm sp-sign-ld">✍️ Ký Lãnh đạo Đội</button>
           </div>
         </div>
       `;
@@ -585,23 +592,69 @@ export function initSpecializedWorkspace(ctx) {
         showToast(`Đã xuất Excel chuẩn <b>${SPECIALIZED_META[activeType].shortName}</b>!`, 'success');
       });
       card.querySelector('.sp-exp-pdf').addEventListener('click', () => openSpecializedPrintModal(rep, activeType));
-      card.querySelector('.sp-ap-save').addEventListener('click', async (ev) => {
-        const actor = requireAuthorizedUser('phê duyệt hồ sơ');
+
+      async function performSpecSign(roleType, ev) {
+        const labelMap = { worker: 'ký xác nhận thành viên', toTruong: 'ký duyệt Tổ trưởng', lanhDao: 'ký duyệt Lãnh đạo Đội' };
+        const actor = requireAuthorizedUser(labelMap[roleType]);
         if (!actor) return;
-        const btn = ev.currentTarget; btn.disabled = true; btn.textContent = '⏳';
-        const st = card.querySelector('.sp-ap-st').value;
+        if (roleType === 'toTruong' && actor.role !== 'TO_TRUONG' && actor.role !== 'LANH_DAO') {
+          showToast('Chỉ tài khoản Tổ trưởng / CBKT hoặc Lãnh đạo Đội mới được ký mục Tổ trưởng.', 'error', 5000);
+          return;
+        }
+        if (roleType === 'lanhDao' && actor.role !== 'LANH_DAO') {
+          showToast('Chỉ tài khoản Lãnh đạo Đội mới được ký duyệt mục Lãnh đạo Đội.', 'error', 5000);
+          return;
+        }
+        const btn = ev.currentTarget;
+        const origTxt = btn.textContent;
+        btn.disabled = true; btn.textContent = '⏳ Đang ký...';
         try {
-          await update(ref(db, `field_intake/meta/specialized_reports/${activeType}/${rep.maPhieu}`), { trangThaiDuyet: st, approvedBy: `${actor.name} (${actor.chucVu})` });
-          const r = await fetch(config.GAS_WEBAPP_URL, {
-            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'approveSpecialized', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, reportType: activeType, maPhieu: rep.maPhieu, trangThaiDuyet: st })
+          const vaiTroKy = roleType === 'worker' ? 'Thành viên KT/Đo' : (roleType === 'toTruong' ? 'Tổ trưởng' : 'Lãnh đạo Đội');
+          const signRec = buildSignatureRecord(actor, {
+            reportType: SPECIALIZED_META[activeType].shortName,
+            maPhieu: rep.maPhieu,
+            vaiTroKy
           });
-          const d = await r.json();
-          if (!d.ok) throw new Error(d.error);
-          showToast(`Đã cập nhật ${esc(rep.maPhieu)} → <b>${esc(st)}</b>`, 'success');
-        } catch (err) { showToast(`Lỗi duyệt: ${esc(err.message)}`, 'error'); }
-        finally { btn.disabled = false; btn.textContent = '💾 Duyệt'; }
-      });
+          const nextSigs = { ...(rep.signatures || {}), workers: { ...((rep.signatures && rep.signatures.workers) || {}) } };
+          let nextStatus = rep.trangThaiDuyet || 'Chờ Tổ trưởng duyệt';
+          if (roleType === 'worker') {
+            nextSigs.workers[actor.msnv || actor.name] = signRec;
+          } else if (roleType === 'toTruong') {
+            nextSigs.toTruong = signRec;
+            nextStatus = 'Chờ Lãnh đạo Đội duyệt';
+          } else {
+            nextSigs.lanhDao = signRec;
+            nextStatus = 'Đã duyệt hoàn tất';
+          }
+          await update(ref(db, `field_intake/meta/specialized_reports/${activeType}/${rep.maPhieu}`), {
+            signatures: nextSigs,
+            trangThaiDuyet: nextStatus,
+            approvedBy: `${actor.name} (${actor.chucVu})`
+          });
+          if (roleType !== 'worker') {
+            await fetch(config.GAS_WEBAPP_URL, {
+              method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'approveSpecialized', apiToken: config.API_SECRET_TOKEN, actorEmail: actor.email, reportType: activeType, maPhieu: rep.maPhieu, trangThaiDuyet: nextStatus })
+            }).catch(() => {});
+          }
+          await recordSignAuditLog({
+            db, config, actor, signRec,
+            reportType: SPECIALIZED_META[activeType].shortName,
+            maPhieu: rep.maPhieu,
+            tuyenDuongDay: rep.tenDuongDay || '',
+            kyBaoCao: rep.period || ''
+          });
+          showToast(`✍️ <b>${esc(actor.name)}</b> đã ký ${esc(vaiTroKy)} hồ sơ <b>${esc(rep.maPhieu)}</b>!`, 'success', 5000);
+        } catch (err) {
+          showToast(`Lỗi ký duyệt: ${esc(err.message)}`, 'error', 6000);
+        } finally {
+          btn.disabled = false; btn.textContent = origTxt;
+        }
+      }
+
+      card.querySelector('.sp-sign-worker').addEventListener('click', (ev) => performSpecSign('worker', ev));
+      card.querySelector('.sp-sign-tt').addEventListener('click', (ev) => performSpecSign('toTruong', ev));
+      card.querySelector('.sp-sign-ld').addEventListener('click', (ev) => performSpecSign('lanhDao', ev));
 
       feedEl.appendChild(card);
     });
@@ -727,6 +780,11 @@ export function initSpecializedWorkspace(ctx) {
         if (!r.ok) throw new Error(r.error || 'Apps Script error');
 
         pTxt.textContent = 'Đang đồng bộ hệ thống...'; pFill.style.width = '88%';
+        const creatorSign = buildSignatureRecord(actor, {
+          reportType: SPECIALIZED_META[activeType].shortName,
+          maPhieu: r.maPhieu,
+          vaiTroKy: 'Người lập phiếu'
+        });
         const fbObj = {
           ...payload,
           apiToken: undefined,
@@ -737,12 +795,20 @@ export function initSpecializedWorkspace(ctx) {
           alertCount: r.alertCount || 0,
           folderUrl: r.folderUrl || '',
           images: r.images || [],
+          signatures: { workers: { [actor.msnv || actor.name]: creatorSign } },
           trangThaiDuyet: r.trangThaiDuyet || 'Chờ Tổ trưởng duyệt',
           createdAtMs: Date.now(),
           submittedBy: getCurrentUser()?.email || ''
         };
         delete fbObj.apiToken; delete fbObj.action;
         await set(ref(db, `field_intake/meta/specialized_reports/${activeType}/${r.maPhieu}`), fbObj);
+        await recordSignAuditLog({
+          db, config, actor, signRec: creatorSign,
+          reportType: SPECIALIZED_META[activeType].shortName,
+          maPhieu: r.maPhieu,
+          tuyenDuongDay: selectedRoute.lineMain || '',
+          kyBaoCao: period
+        });
 
         pTxt.textContent = `✅ Đã lưu ${r.maPhieu} (${r.rowCount} dòng đo)!`; pFill.style.width = '100%';
         showToast(`Lưu thành công <b>${esc(r.maPhieu)}</b> (${r.rowCount} dòng đo, ${r.alertCount || 0} cảnh báo)!`, 'success', 6000);
@@ -852,6 +918,26 @@ function exportSpecializedExcel(reports, type, label) {
   XLSX.writeFile(wb, `${type.toUpperCase()}_${String(label).replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`);
 }
 
+function renderSpecSignStrip(rep) {
+  const sigs = rep.signatures || {};
+  const workers = sigs.workers ? Object.values(sigs.workers) : [];
+  const box = (label, rec) => {
+    if (!rec) return `<div style="flex:1;min-width:130px;padding:6px 8px;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;font-size:11px;color:#94a3b8;"><b>${label}</b><div style="margin-top:4px;">Chưa ký</div></div>`;
+    const u = rec.signatureUrl ? resolveAbsoluteSigUrl(rec.signatureUrl) : '';
+    return `<div style="flex:1;min-width:130px;padding:6px 8px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;text-align:center;font-size:11px;color:#166534;">
+      <b>${label}</b>
+      ${u ? `<div style="margin:3px 0;"><img src="${esc(u)}" style="max-height:36px;max-width:120px;object-fit:contain;" /></div>` : ''}
+      <div style="font-weight:700;">${esc(rec.name)}</div>
+      <div style="font-size:10px;opacity:0.85;">${esc(rec.signedAt || '')}</div>
+    </div>`;
+  };
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+    ${box(`Nhóm KT/Đo (${workers.length})`, workers[0] || null)}
+    ${box('Tổ trưởng', sigs.toTruong || null)}
+    ${box('Lãnh đạo Đội', sigs.lanhDao || null)}
+  </div>`;
+}
+
 function openSpecializedPrintModal(rep, type) {
   const meta = SPECIALIZED_META[type];
   const entries = rep.entries || [];
@@ -895,9 +981,24 @@ function openSpecializedPrintModal(rep, type) {
     <tbody>${bodyRows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${footerNote ? `<p style="font-size:10pt;font-style:italic;margin-top:8px;">* Ghi chú: ${esc(footerNote)}</p>` : ''}
     <div class="signs">
-      <div><b>NHÓM KIỂM TRA / ĐO</b><div class="sname">${esc(rep.nhanSu)}</div></div>
-      <div><b>TỔ TRƯỞNG TỔ ĐƯỜNG DÂY</b><div class="sname">TRẦN NGỌC LÂM</div></div>
-      <div><b>LÃNH ĐẠO ĐỘI QLLĐ 2</b><div class="sname">TRẦN CÔNG ĐẸP</div></div>
+      <div>
+        <b>NHÓM KIỂM TRA / ĐO</b>
+        ${(() => {
+          const wList = rep.signatures?.workers ? Object.values(rep.signatures.workers) : [];
+          if (wList.length) {
+            return wList.map((w) => `<div style="margin-top:6px;">${renderPrintSignatureBox(w, w.name, { maxHeight: 48 })}</div>`).join('');
+          }
+          return renderPrintSignatureBox(null, rep.nhanSu || '', { maxHeight: 58 });
+        })()}
+      </div>
+      <div>
+        <b>TỔ TRƯỞNG TỔ ĐƯỜNG DÂY</b>
+        ${renderPrintSignatureBox(rep.signatures?.toTruong, 'TRẦN NGỌC LÂM', { maxHeight: 64 })}
+      </div>
+      <div>
+        <b>LÃNH ĐẠO ĐỘI QLLĐ 2</b>
+        ${renderPrintSignatureBox(rep.signatures?.lanhDao, 'TRẦN CÔNG ĐẸP', { maxHeight: 64 })}
+      </div>
     </div>
   </body></html>`;
 

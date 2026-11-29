@@ -1,5 +1,6 @@
 // Official EVNHCMC LĐCT - Đội QLLĐ 2 KTĐK Ngày (1 tháng/lần)
-// Excel (.xlsx) Workbook & Print/PDF Report Exporter
+// Excel (.xlsx) Workbook & Print/PDF Report Exporter (with Authentic Digital Signatures)
+import { renderPrintSignatureBox, renderInlineWorkerSignature, findWorkerSignatureInReport } from './signatures.js';
 
 function parseDateParts(ngayStr) {
   const m = String(ngayStr || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -409,6 +410,15 @@ export function openOfficialPrintView(report, checklist) {
     <div class="sign-box">
       <b>VI. Nhận xét, đề xuất, kiến nghị của Nhóm kiểm tra:</b>
       <div style="white-space:pre-wrap;margin-top:4px;">${escapeHtml(report.nhanXetNhom || '- Đường dây vận hành bình thường, đảm bảo an toàn.')}</div>
+      <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:10.5pt;">
+        ${inspectors.map((p) => {
+          const wSig = findWorkerSignatureInReport(report, p.name);
+          return `<tr>
+            <td style="border:none;padding:4px 6px;width:45%;font-weight:700;text-transform:uppercase;">${escapeHtml(p.name)} <span style="font-weight:400;text-transform:none;font-size:9.5pt;">(${escapeHtml(p.role)})</span></td>
+            <td style="border:none;padding:4px 6px;width:55%;">Chữ ký: ${renderInlineWorkerSignature(wSig, p.name)}</td>
+          </tr>`;
+        }).join('')}
+      </table>
     </div>
     <div class="sign-box">
       <b>VII. Ý kiến của Tổ Đường Dây:</b>
@@ -422,17 +432,21 @@ export function openOfficialPrintView(report, checklist) {
       <div>
         <div class="bold">ĐẠI DIỆN NHÓM KIỂM TRA</div>
         <div><i>(Ký và ghi rõ họ tên)</i></div>
-        <div class="sign-name">${escapeHtml(report.chiHuyTrucTiep || (inspectors[0]?.name || ''))}</div>
+        ${renderPrintSignatureBox(
+          findWorkerSignatureInReport(report, report.chiHuyTrucTiep || (inspectors[0]?.name || '')) || (report.signatures?.workers ? Object.values(report.signatures.workers)[0] : null),
+          report.chiHuyTrucTiep || (inspectors[0]?.name || ''),
+          { maxHeight: 62 }
+        )}
       </div>
       <div>
         <div class="bold">TỔ TRƯỞNG TỔ ĐƯỜNG DÂY</div>
         <div><i>(Ký và ghi rõ họ tên)</i></div>
-        <div class="sign-name">${escapeHtml(report.tenToTruong || 'TRẦN NGỌC LÂM')}</div>
+        ${renderPrintSignatureBox(report.signatures?.toTruong, report.tenToTruong || 'TRẦN NGỌC LÂM', { maxHeight: 66 })}
       </div>
       <div>
         <div class="bold">LÃNH ĐẠO ĐỘI QLLĐ 2</div>
         <div><i>TP HCM, ngày ${dt.d} tháng ${dt.mo} năm ${dt.y}</i></div>
-        <div class="sign-name">${escapeHtml(report.tenLanhDao || 'TRẦN CÔNG ĐẸP')}</div>
+        ${renderPrintSignatureBox(report.signatures?.lanhDao, report.tenLanhDao || 'TRẦN CÔNG ĐẸP', { maxHeight: 66 })}
       </div>
     </div>
   </div>
