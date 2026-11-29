@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản Đồ Lưới Điện Cao Thế — Đa Lớp Phân Biệt (Leaflet)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body, #map {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .panel {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      width: 340px;
+      max-height: calc(100vh - 24px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 14px;
+    }
+    .panel-header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .panel-header .sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .panel-tools {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .search-row {
+      display: flex;
+      gap: 6px;
+    }
+    .search-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-row button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-row button:hover {
+      background: #e2e8f0;
+    }
+
+    .layer-list {
+      padding: 8px 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 6px;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .layer-item:last-child {
+      border-bottom: none;
+    }
+    .layer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+    .layer-left input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .swatch-line {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #334155;
+      flex-shrink: 0;
+    }
+    .swatch-poly {
+      width: 14px;
+      height: 12px;
+      border-radius: 2px;
+      border: 2px solid #334155;
+      flex-shrink: 0;
+    }
+    .layer-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .layer-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .popup-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .popup-table th, .popup-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .popup-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      width: 38%;
+    }
+    .popup-wrap {
+      max-height: 260px;
+      overflow-y: auto;
+      min-width: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h1>Lưới Điện Cao Thế — Đa Lớp</h1>
+      <div class="sub" id="summaryText">Đang nạp dữ liệu GeoJSON...</div>
+    </div>
+
+    <div class="panel-tools">
+      <div class="search-row">
+        <input id="searchInput" type="text" placeholder="Tìm mã / tên trụ, tuyến, trạm..." />
+        <button id="btnSearchClear" type="button" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">Xóa</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnAllOn" type="button">Bật tất cả</button>
+        <button id="btnAllOff" type="button">Tắt tất cả</button>
+        <button id="btnFitAll" type="button">Zoom toàn bộ</button>
+      </div>
+    </div>
+
+    <div class="layer-list" id="layerList"></div>
+    <div class="status-bar" id="statusBar">Nguồn: ./output_gis/luoidien_caothe.geojson</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const GEOJSON_PATH = "./output_gis/luoidien_caothe.geojson";
+
+    // Bảng màu & kiểu hiển thị phân biệt cho từng lớp lưới điện
+    const LAYER_STYLE_MAP = {
+      1:  { color: "#dc2626", fillColor: "#ef4444", weight: 2, radius: 5,   kind: "dot"  }, // Trụ Điện Vận Hành
+      2:  { color: "#64748b", fillColor: "#94a3b8", weight: 2, radius: 5,   kind: "dot"  }, // Trụ Điện Cô Lập
+      3:  { color: "#ea580c", fillColor: "#fb923c", weight: 3.5, dashArray: null, kind: "line" }, // Đường Dây LĐCT Vận Hành
+      4:  { color: "#7c3aed", fillColor: "#a78bfa", weight: 3, dashArray: "6,6", kind: "line" }, // Đường Dây LĐCT Cô Lập
+      5:  { color: "#0284c7", fillColor: "#38bdf8", weight: 2, fillOpacity: 0.35, kind: "poly" }, // Móng trụ
+      6:  { color: "#0d9488", fillColor: "#2dd4bf", weight: 4, dashArray: "4,4", kind: "line" }, // Hầm Cáp
+      8:  { color: "#b45309", fillColor: "#f59e0b", weight: 2, radius: 6,   kind: "dot"  }, // MBT Lực
+      9:  { color: "#16a34a", fillColor: "#4ade80", weight: 2, radius: 5.5, kind: "dot"  }, // Thiết Bị Đóng Cắt
+      10: { color: "#be123c", fillColor: "#fb7185", weight: 2, radius: 6.5, kind: "dot"  }, // Trạm =<1k & >35
+      11: { color: "#1d4ed8", fillColor: "#60a5fa", weight: 2, radius: 7,   kind: "dot"  }  // Trạm =<577k & >1k
+    };
+
+    const FALLBACK_PALETTE = [
+      "#e11d48", "#2563eb", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4f46e5"
+    ];
+
+    function getStyleForLayer(layerId, idx) {
+      if (LAYER_STYLE_MAP[layerId]) {
+        return LAYER_STYLE_MAP[layerId];
+      }
+      const c = FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+      return { color: c, fillColor: c, weight: 3, radius: 5, fillOpacity: 0.3, kind: "auto" };
+    }
+
+    const map = L.map("map", { preferCanvas: true }).setView([10.78, 106.70], 11);
+
+    const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap"
+    });
+    const cartoLight = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      maxZoom: 20,
+      attribution: "&copy; CartoDB"
+    });
+    const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 20,
+      attribution: "Esri World Imagery"
+    });
+
+    osm.addTo(map);
+    L.control.layers(
+      { "Bản đồ OSM": osm, "Nền sáng tối giản": cartoLight, "Ảnh vệ tinh Esri": esriSat },
+      {},
+      { position: "topleft" }
+    ).addTo(map);
+
+    function buildPopupHtml(props, geomType) {
+      const skipKeys = new Set(["_layer_id", "_layer_name"]);
+      const entries = Object.entries(props || {}).filter(
+        ([k, v]) => !skipKeys.has(k) && v !== null && v !== undefined && String(v).trim() !== ""
+      );
+      const title = props.name || props.code || "Đối tượng lưới điện";
+      const layerLabel = props.layer_name || `Lớp ${props.layer_id ?? ""}`;
+
+      const rows = entries
+        .slice(0, 30)
+        .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(String(v))}</td></tr>`)
+        .join("");
+
+      return `
+        <div class="popup-wrap">
+          <div style="font-weight:700;font-size:13px;color:#0f172a;">${escapeHtml(String(title))}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(String(layerLabel))} (${escapeHtml(geomType)})</div>
+          <table class="popup-table">
+            ${rows || "<tr><td colspan='2'>Không có thuộc tính</td></tr>"}
+          </table>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const layerGroups = new Map(); // key: layerId -> { group, styleCfg, count, checkbox }
+    let allGeoJsonData = null;
+    let searchMarker = null;
+
+    function renderLayers(data, filterText = "") {
+      const q = filterText.trim().toLowerCase();
+
+      // Xóa các lớp cũ khỏi bản đồ trước khi dựng lại
+      for (const item of layerGroups.values()) {
+        map.removeLayer(item.group);
+      }
+
+      const groupedFeatures = new Map();
+      for (const feat of data.features || []) {
+        const props = feat.properties || {};
+        const lid = props.layer_id ?? 0;
+        const lname = props.layer_name || `Lớp ${lid}`;
+
+        if (q) {
+          const hay = `${props.code || ""} ${props.name || ""} ${lname} ${JSON.stringify(props)}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+
+        if (!groupedFeatures.has(lid)) {
+          groupedFeatures.set(lid, { layerId: lid, layerName: lname, features: [] });
+        }
+        groupedFeatures.get(lid).features.push(feat);
+      }
+
+      const sortedLayers = Array.from(groupedFeatures.values()).sort((a, b) => a.layerId - b.layerId);
+      const listEl = document.getElementById("layerList");
+      listEl.innerHTML = "";
+
+      let totalVisible = 0;
+      const boundsList = [];
+
+      sortedLayers.forEach((entry, idx) => {
+        const prev = layerGroups.get(entry.layerId);
+        const isChecked = prev && prev.checkbox ? prev.checkbox.checked : true;
+        const styleCfg = getStyleForLayer(entry.layerId, idx);
+
+        const group = L.geoJSON(
+          { type: "FeatureCollection", features: entry.features },
+          {
+            pointToLayer: (feature, latlng) => {
+              return L.circleMarker(latlng, {
+                radius: styleCfg.radius || 5,
+                color: styleCfg.color,
+                fillColor: styleCfg.fillColor || styleCfg.color,
+                fillOpacity: 0.85,
+                weight: styleCfg.weight || 2
+              });
+            },
+            style: (feature) => {
+              const gtype = feature.geometry && feature.geometry.type;
+              if (gtype === "Polygon" || gtype === "MultiPolygon") {
+                return {
+                  color: styleCfg.color,
+                  fillColor: styleCfg.fillColor || styleCfg.color,
+                  weight: styleCfg.weight || 2,
+                  fillOpacity: styleCfg.fillOpacity ?? 0.25
+                };
+              }
+              return {
+                color: styleCfg.color,
+                weight: styleCfg.weight || 3,
+                opacity: 0.9,
+                dashArray: styleCfg.dashArray || null
+              };
+            },
+            onEachFeature: (feature, layer) => {
+              const gtype = feature.geometry ? feature.geometry.type : "";
+              layer.bindPopup(() => buildPopupHtml(feature.properties || {}, gtype));
+              layer.on("click", () => {
+                const p = feature.properties || {};
+                document.getElementById("statusBar").textContent =
+                  `Đang chọn: ${p.code || p.name || "Đối tượng"} — ${entry.layerName}`;
+              });
+            }
+          }
+        );
+
+        if (entry.features.length > 0) {
+          const b = group.getBounds();
+          if (b.isValid()) boundsList.push(b);
+        }
+
+        const row = document.createElement("div");
+        row.className = "layer-item";
+
+        const left = document.createElement("label");
+        left.className = "layer-left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked;
+
+        let swatchHtml = "";
+        const firstType = entry.features[0]?.geometry?.type || "";
+        if (firstType === "Point" || firstType === "MultiPoint" || styleCfg.kind === "dot") {
+          swatchHtml = `<span class="swatch-dot" style="background:${styleCfg.fillColor || styleCfg.color}"></span>`;
+        } else if (firstType === "Polygon" || firstType === "MultiPolygon" || styleCfg.kind === "poly") {
+          swatchHtml = `<span class="swatch-poly" style="border-color:${styleCfg.color};background:${styleCfg.fillColor || styleCfg.color}44"></span>`;
+        } else {
+          swatchHtml = `<span class="swatch-line" style="background:${styleCfg.color}"></span>`;
+        }
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "layer-name";
+        nameSpan.title = `${entry.layerId}: ${entry.layerName}`;
+        nameSpan.textContent = `${entry.layerName}`;
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "layer-count";
+        countSpan.textContent = String(entry.features.length);
+
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            group.addTo(map);
+          } else {
+            map.removeLayer(group);
+          }
+        });
+
+        left.appendChild(cb);
+        left.innerHTML += swatchHtml;
+        left.appendChild(nameSpan);
+
+        row.appendChild(left);
+        row.appendChild(countSpan);
+        listEl.appendChild(row);
+
+        if (isChecked) {
+          group.addTo(map);
+        }
+
+        totalVisible += entry.features.length;
+        layerGroups.set(entry.layerId, { group, styleCfg, count: entry.features.length, checkbox: cb });
+      });
+
+      document.getElementById("summaryText").textContent =
+        `Hiển thị ${totalVisible.toLocaleString("vi-VN")} / ${(data.features || []).length.toLocaleString("vi-VN")} đối tượng (${sortedLayers.length} lớp)`;
+
+      if (q && boundsList.length > 0) {
+        let merged = boundsList[0];
+        boundsList.slice(1).forEach(b => merged.extend(b));
+        map.fitBounds(merged.pad(0.08));
+      }
+    }
+
+    function zoomToAllVisible() {
+      let merged = null;
+      for (const item of layerGroups.values()) {
+        if (item.checkbox && item.checkbox.checked && item.count > 0) {
+          const b = item.group.getBounds();
+          if (b.isValid()) {
+            merged = merged ? merged.extend(b) : b;
+          }
+        }
+      }
+      if (merged && merged.isValid()) {
+        map.fitBounds(merged.pad(0.05));
+      }
+    }
+
+    document.getElementById("btnAllOn").addEventListener("click", () => {
+      for (const item of layerGroups.values()) {
+        if (item.checkbox && !item.checkbox.checked) {
+          item.checkbox.checked = true;
+          item.group.addTo(map);
+        }
+      }
+    });
+
+    document.getElementById("btnAllOff").addEventListener("click", () => {
+      for (const item of layerGroups.values()) {
+        if (item.checkbox && item.checkbox.checked) {
+          item.checkbox.checked = false;
+          map.removeLayer(item.group);
+        }
+      }
+    });
+
+    document.getElementById("btnFitAll").addEventListener("click", zoomToAllVisible);
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", () => {
+      if (allGeoJsonData) renderLayers(allGeoJsonData, searchInput.value);
+    });
+    document.getElementById("btnSearchClear").addEventListener("click", () => {
+      searchInput.value = "";
+      if (allGeoJsonData) renderLayers(allGeoJsonData, "");
+    });
+
+    fetch(GEOJSON_PATH)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((geojson) => {
+        allGeoJsonData = geojson;
+        renderLayers(geojson, "");
+        zoomToAllVisible();
+      })
+      .catch((err) => {
+        document.getElementById("summaryText").textContent = "Lỗi tải dữ liệu GeoJSON";
+        document.getElementById("statusBar").textContent =
+          `Không đọc được ${GEOJSON_PATH} (${err.message}). Hãy chạy HTTP server tại thư mục gốc dự án.`;
+      });
+  </script>
+</body>
+</html>
