@@ -11,7 +11,7 @@
 </head>
 <body>
   <main class="container" id="viewQuick">
-    <section class="kpi-grid">
+    <section class="kpi-grid desktop-only">
       <div class="kpi-card"><div><div class="kpi-label">Tổng phiếu ghi nhận</div><div class="kpi-val" id="kpiTotal">0</div></div><div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📋</div></div>
       <div class="kpi-card"><div><div class="kpi-label">Mới tiếp nhận</div><div class="kpi-val" id="kpiNew">0</div></div><div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⚡</div></div>
       <div class="kpi-card"><div><div class="kpi-label">Ưu tiên Khẩn cấp / Cao</div><div class="kpi-val" id="kpiUrgent">0</div></div><div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">🚨</div></div>
@@ -68,9 +68,9 @@
               <label><span>Hình ảnh hiện trường (Tối đa 10 ảnh)</span><span id="imgCountLabel" style="color:var(--primary);">0 ảnh</span></label>
               <div class="dropzone" id="dropzone">
                 <div style="font-size:12.5px;font-weight:700;">📷 Kéo thả hoặc chọn hình ảnh hiện trường</div>
-                <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
+                <div class="dropzone-actions">
                   <button type="button" class="btn btn-outline btn-sm" id="btnPickFiles">🖼️ Chọn nhiều ảnh</button>
-                  <button type="button" class="btn btn-outline btn-sm" id="btnCaptureCamera">📸 Chụp camera</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCaptureCamera">📷 Chụp ảnh minh chứng</button>
                 </div>
                 <input type="file" id="fileInput" accept="image/*" multiple hidden />
                 <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
@@ -88,7 +88,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">📡 Danh sách tiếp nhận hiện trường</div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <div class="desktop-only" style="display:flex;gap:7px;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">📥 Xuất CSV</button>
             <button type="button" class="btn btn-outline btn-sm" id="btnSyncSheet">🔄 Đồng bộ</button>
           </div>

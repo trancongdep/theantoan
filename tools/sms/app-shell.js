@@ -1,7 +1,9 @@
-// Shared App Shell for Đội QLLĐ 2 Portal (EVNHCMC App Công Trường Visual Sync)
-// Unified EVNHCMC Header + Logo, 9-page Nav Menu, Single Connection Status Pill
-// ("Kết nối: Bình thường / Mất kết nối"), Mandatory LĐ2 Gmail Auth + Avatar Badge,
-// Lightbox, Toast, Image Compression & GPS helpers.
+// Shared Responsive App Shell (Mobile Field vs. Laptop Admin) — Đội QLLĐ 2 (EVNHCMC)
+// - Mobile (<= 767px): Sticky 52px topbar (Hamburger 40x40 + Short Title + Network Dot + 32x32 Avatar),
+//   Slide-out Drawer with 8 field-only menu items (hides admin.html & .desktop-only tools),
+//   Auto-collapses history feeds to 5 compact cards + "Xem thêm" button.
+// - Desktop (>= 768px): Full EVNHCMC Logo + Title + Unified Connection Pill ("Kết nối: Bình thường / Mất kết nối")
+//   + Full User Profile + Full 9-item Horizontal Menu (including ⚙️ Quản trị).
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
@@ -39,17 +41,42 @@ export const db = getDatabase(fbApp);
 export const auth = getAuth(fbApp);
 const googleProvider = new GoogleAuthProvider();
 
-const NAV_ITEMS = [
+// Desktop full horizontal menu (includes Quản trị)
+const DESKTOP_NAV_ITEMS = [
   { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT' },
   { key: 'ktdk',      href: 'index.html',     label: '📋 KTĐK Ngày' },
-  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KT Đêm' },
-  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Nhiệt Độ' },
-  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Pha – Đất' },
-  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện Trở' },
   { key: 'quick',     href: 'ghi-nhan.html',  label: '📝 Ghi nhận nhanh' },
-  { key: 'admin',     href: 'admin.html',     label: '⚙️ Quản trị' },
-  { key: 'hdsd',      href: 'hdsd.html',      label: '📘 HDSD' }
+  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KTĐK Đêm' },
+  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Nhiệt Độ (Mẫu 10)' },
+  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Pha – Đất (Mẫu 9)' },
+  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện Trở (Mẫu 11)' },
+  { key: 'admin',     href: 'admin.html',     label: '⚙️ Quản trị', desktopOnly: true },
+  { key: 'hdsd',      href: 'hdsd.html',      label: '📖 HDSD' }
 ];
+
+// Mobile Slide-out Drawer: ONLY 8 field-oriented items (NO admin.html)
+const MOBILE_DRAWER_ITEMS = [
+  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT (Nhóm)' },
+  { key: 'ktdk',      href: 'index.html',     label: '📋 Lập phiếu KTĐK Ngày' },
+  { key: 'quick',     href: 'ghi-nhan.html',  label: '📝 Ghi nhận hiện trường nhanh' },
+  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KTĐK Đêm' },
+  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Đo Nhiệt độ (Mẫu 10)' },
+  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Khoảng cách Pha – Đất (Mẫu 9)' },
+  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện trở tiếp đất (Mẫu 11)' },
+  { key: 'hdsd',      href: 'hdsd.html',      label: '📖 Hướng dẫn sử dụng' }
+];
+
+const SHORT_PAGE_TITLES = {
+  cong_viec: 'Công việc PCT/LCT',
+  ktdk:      'KTĐK Ngày',
+  quick:     'Ghi nhận nhanh',
+  ktd_dem:   'KTĐK Đêm',
+  nhiet_do:  'Đo Nhiệt độ',
+  pha_dat:   'Pha – Đất',
+  dien_tro:  'Điện trở tiếp đất',
+  admin:     'Quản trị',
+  hdsd:      'Hướng dẫn sử dụng'
+};
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -75,14 +102,53 @@ function getInitials(name) {
 }
 
 export function initAppShell(activePageKey, onAuthUpdated = null) {
+  const shortTitle = SHORT_PAGE_TITLES[activePageKey] || 'SMS Đội QLLĐ 2';
+
   const headerHtml = `
+    <!-- MOBILE STICKY HEADER (52px, max-width: 767px) -->
+    <header class="mobile-topbar" aria-label="Thanh điều hướng di động">
+      <div class="mobile-top-left">
+        <button type="button" class="hamburger-btn" id="mobileMenuBtn" aria-label="Mở menu điều hướng">☰</button>
+        <div class="mobile-page-title">${escapeHtml(shortTitle)}</div>
+      </div>
+      <div class="mobile-top-right">
+        <span class="mobile-conn-dot" id="mobileConnDot" title="Kết nối: Đang kiểm tra..."></span>
+        <button type="button" class="mobile-avatar-btn guest" id="mobileAvatarBtn" title="Đăng nhập Gmail Đội QLLĐ 2">🔐</button>
+      </div>
+    </header>
+
+    <!-- MOBILE SLIDE-OUT DRAWER & BACKDROP -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menu hiện trường">
+      <div class="drawer-header">
+        <img src="evnhcmc-logo.png" alt="EVNHCMC" style="height:28px;width:auto;" />
+        <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Đóng menu">✕</button>
+      </div>
+      <div class="drawer-user-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="pill conn-warn" id="drawerConnPill" style="font-size:12px;padding:4px 10px;">
+            <span class="dot warn" id="drawerConnDot"></span>
+            <span id="drawerConnText">Kết nối: Đang kiểm tra...</span>
+          </span>
+        </div>
+        <div id="drawerUserInfo" style="font-size:13.5px;font-weight:700;color:var(--navy);">Chưa đăng nhập Gmail LĐ2</div>
+        <button type="button" class="btn btn-primary btn-field-action" id="drawerAuthBtn" style="width:100%;min-height:42px;font-size:14px;">🔐 Đăng nhập Gmail LĐ2</button>
+      </div>
+      <nav class="drawer-nav">
+        ${MOBILE_DRAWER_ITEMS.map((item) => `
+          <a class="drawer-link ${item.key === activePageKey ? 'active' : ''}" href="${item.href}">${item.label}</a>
+        `).join('')}
+      </nav>
+    </aside>
+
+    <!-- DESKTOP FULL TOPBAR & NAV (min-width: 768px) -->
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="index.html">
           <img class="brand-logo" src="evnhcmc-logo.png" alt="EVNHCMC" />
           <span class="brand-divider"></span>
           <div>
-            <div class="brand-title">ĐỘI QLLĐ 2 — GIÁM SÁT HIỆN TRƯỜNG</div>
+            <div class="brand-title">HỆ THỐNG GIÁM SÁT HIỆN TRƯỜNG (SMS) — ĐỘI QLLĐ 2</div>
             <div class="brand-sub">Công ty Lưới điện Cao thế TP.HCM</div>
           </div>
         </a>
@@ -100,8 +166,8 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     <nav class="mode-bar">
       <div class="mode-bar-inner">
         <div class="mode-tabs">
-          ${NAV_ITEMS.map((item) => `
-            <a class="mode-tab ${item.key === activePageKey ? 'active' : ''}" href="${item.href}">${item.label}</a>
+          ${DESKTOP_NAV_ITEMS.map((item) => `
+            <a class="mode-tab ${item.key === activePageKey ? 'active' : ''} ${item.desktopOnly ? 'desktop-only' : ''}" href="${item.href}">${item.label}</a>
           `).join('')}
         </div>
       </div>
@@ -129,12 +195,12 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
       <div class="auth-modal-card">
         <img src="evnhcmc-logo.png" alt="EVNHCMC" style="height:34px;margin-bottom:10px;" />
         <h3 style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px;">Yêu cầu đăng nhập Gmail Đội QLLĐ 2</h3>
-        <p id="authModalMsg" style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+        <p id="authModalMsg" style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px;">
           Để cập nhật hoặc phê duyệt thông tin, nhân viên bắt buộc đăng nhập bằng tài khoản Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.
         </p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="authModalLoginBtn">🔐 Đăng nhập bằng Google</button>
-          <button type="button" class="btn btn-outline" id="authModalCloseBtn">Đóng (Chỉ xem)</button>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-field-action" id="authModalLoginBtn">🔐 Đăng nhập bằng Google</button>
+          <button type="button" class="btn btn-outline btn-field-action" id="authModalCloseBtn">Đóng (Chỉ xem)</button>
         </div>
       </div>
     </div>
@@ -145,6 +211,25 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   document.body.insertAdjacentHTML('afterbegin', headerHtml);
   document.body.insertAdjacentHTML('beforeend', overlaysHtml);
 
+  // Mobile Slide-out Drawer Controller
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  function openDrawer() {
+    mobileDrawer.classList.add('open');
+    drawerBackdrop.classList.add('open');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    mobileDrawer.classList.remove('open');
+    drawerBackdrop.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+  }
+  document.getElementById('mobileMenuBtn').addEventListener('click', openDrawer);
+  document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // Toast & Lightbox
   const toastWrap = document.getElementById('toastWrap');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
@@ -175,36 +260,37 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-  // Unified Connection Indicator: ONLY "Kết nối: Bình thường" / "Kết nối: Mất kết nối"
+  // Unified Connection Indicator (Desktop pill + Mobile dot + Drawer pill)
   let fbOk = null;
   let gasOk = null;
   function updateUnifiedConnection() {
     const pill = document.getElementById('connStatusPill');
     const dot = document.getElementById('connDot');
     const txt = document.getElementById('connStatusText');
+    const mDot = document.getElementById('mobileConnDot');
+    const dPill = document.getElementById('drawerConnPill');
+    const dDot = document.getElementById('drawerConnDot');
+    const dTxt = document.getElementById('drawerConnText');
+
     if (fbOk === true && gasOk !== false) {
-      pill.className = 'pill conn-ok';
-      dot.className = 'dot ok';
-      txt.textContent = 'Kết nối: Bình thường';
+      pill.className = 'pill conn-ok'; dot.className = 'dot ok'; txt.textContent = 'Kết nối: Bình thường';
+      mDot.className = 'mobile-conn-dot ok'; mDot.title = 'Kết nối: Bình thường';
+      dPill.className = 'pill conn-ok'; dDot.className = 'dot ok'; dTxt.textContent = 'Kết nối: Bình thường';
     } else if (fbOk === false || gasOk === false) {
-      pill.className = 'pill conn-err';
-      dot.className = 'dot err';
-      txt.textContent = 'Kết nối: Mất kết nối';
+      pill.className = 'pill conn-err'; dot.className = 'dot err'; txt.textContent = 'Kết nối: Mất kết nối';
+      mDot.className = 'mobile-conn-dot err'; mDot.title = 'Kết nối: Mất kết nối';
+      dPill.className = 'pill conn-err'; dDot.className = 'dot err'; dTxt.textContent = 'Kết nối: Mất kết nối';
     } else {
-      pill.className = 'pill conn-warn';
-      dot.className = 'dot warn';
-      txt.textContent = 'Kết nối: Đang kiểm tra...';
+      pill.className = 'pill conn-warn'; dot.className = 'dot warn'; txt.textContent = 'Kết nối: Đang kiểm tra...';
+      mDot.className = 'mobile-conn-dot'; mDot.title = 'Kết nối: Đang kiểm tra...';
+      dPill.className = 'pill conn-warn'; dDot.className = 'dot warn'; dTxt.textContent = 'Kết nối: Đang kiểm tra...';
     }
   }
 
   let fbSeenConnected = false;
   onValue(ref(db, '.info/connected'), (snap) => {
-    if (snap.val() === true) {
-      fbSeenConnected = true;
-      fbOk = true;
-    } else if (fbSeenConnected) {
-      fbOk = false;
-    }
+    if (snap.val() === true) { fbSeenConnected = true; fbOk = true; }
+    else if (fbSeenConnected) { fbOk = false; }
     updateUnifiedConnection();
   });
 
@@ -222,6 +308,8 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   let authorizedProfile = null;
 
   const authBtn = document.getElementById('authBtn');
+  const mobileAvatarBtn = document.getElementById('mobileAvatarBtn');
+  const drawerAuthBtn = document.getElementById('drawerAuthBtn');
   const authGateModal = document.getElementById('authGateModal');
   const authModalMsg = document.getElementById('authModalMsg');
   document.getElementById('authModalCloseBtn').addEventListener('click', () => authGateModal.classList.remove('open'));
@@ -232,17 +320,26 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     try {
       await signInWithPopup(auth, googleProvider);
       authGateModal.classList.remove('open');
+      closeDrawer();
     } catch (err) {
       showToast(`Lỗi đăng nhập Google: ${escapeHtml(err.message)}`, 'error');
     }
   }
+
+  function handleAuthAction() {
+    if (currentUser && authorizedProfile) {
+      signOut(auth).then(() => { closeDrawer(); showToast('Đã đăng xuất tài khoản.', 'info'); });
+    } else {
+      triggerGoogleLogin();
+    }
+  }
+
   document.getElementById('authModalLoginBtn').addEventListener('click', triggerGoogleLogin);
-  document.getElementById('authBannerBtn').addEventListener('click', () => {
-    if (!currentUser || !authorizedProfile) triggerGoogleLogin();
-    else signOut(auth).then(() => showToast('Đã đăng xuất tài khoản.', 'info'));
-  });
-  authBtn.addEventListener('click', () => {
-    if (currentUser && authorizedProfile) signOut(auth).then(() => showToast('Đã đăng xuất tài khoản.', 'info'));
+  document.getElementById('authBannerBtn').addEventListener('click', handleAuthAction);
+  authBtn.addEventListener('click', handleAuthAction);
+  drawerAuthBtn.addEventListener('click', handleAuthAction);
+  mobileAvatarBtn.addEventListener('click', () => {
+    if (currentUser && authorizedProfile) openDrawer();
     else triggerGoogleLogin();
   });
 
@@ -251,12 +348,19 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     const banner = document.getElementById('authGateBanner');
     const bText = document.getElementById('authBannerText');
     const bBtn = document.getElementById('authBannerBtn');
+    const dInfo = document.getElementById('drawerUserInfo');
 
     if (!currentUser) {
       authorizedProfile = null;
       pill.classList.add('hidden');
       authBtn.className = 'pill pill-login';
       authBtn.textContent = '🔐 Đăng nhập Gmail LĐ2';
+      mobileAvatarBtn.className = 'mobile-avatar-btn guest';
+      mobileAvatarBtn.textContent = '🔐';
+      mobileAvatarBtn.title = 'Đăng nhập Gmail Đội QLLĐ 2';
+      dInfo.innerHTML = 'Chế độ chỉ xem — Chưa đăng nhập';
+      drawerAuthBtn.className = 'btn btn-primary btn-field-action';
+      drawerAuthBtn.textContent = '🔐 Đăng nhập Gmail LĐ2';
       banner.className = 'auth-banner guest';
       bText.innerHTML = `🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật thông tin hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.`;
       bBtn.textContent = '🔐 Đăng nhập Gmail Đội QLLĐ 2';
@@ -264,10 +368,17 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     } else {
       authorizedProfile = findEmployeeByEmail(ld2Roster, currentUser.email);
       if (authorizedProfile) {
+        const initials = getInitials(authorizedProfile.name);
         pill.className = 'auth-user-pill';
-        pill.innerHTML = `<span class="avatar-badge">${escapeHtml(getInitials(authorizedProfile.name))}</span><span>${escapeHtml(authorizedProfile.name)} • ${escapeHtml(authorizedProfile.chucVu)} (${escapeHtml(authorizedProfile.nhom)})</span>`;
+        pill.innerHTML = `<span class="avatar-badge">${escapeHtml(initials)}</span><span>${escapeHtml(authorizedProfile.name)} • ${escapeHtml(authorizedProfile.chucVu)} (${escapeHtml(authorizedProfile.nhom)})</span>`;
         authBtn.className = 'pill';
         authBtn.textContent = 'Đăng xuất';
+        mobileAvatarBtn.className = 'mobile-avatar-btn';
+        mobileAvatarBtn.textContent = initials;
+        mobileAvatarBtn.title = `${authorizedProfile.name} • ${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
+        dInfo.innerHTML = `<div>${escapeHtml(authorizedProfile.name)}</div><div style="font-size:12px;color:var(--text-muted);font-weight:500;">${escapeHtml(authorizedProfile.chucVu)} • ${escapeHtml(authorizedProfile.nhom)}</div>`;
+        drawerAuthBtn.className = 'btn btn-outline btn-field-action';
+        drawerAuthBtn.textContent = 'Đăng xuất tài khoản';
         banner.className = 'auth-banner ok';
         bText.innerHTML = `✅ <b>${escapeHtml(authorizedProfile.name)}</b> (MSNV: ${escapeHtml(authorizedProfile.msnv)}) — <b>${escapeHtml(authorizedProfile.chucVu)}</b> • <b>${escapeHtml(authorizedProfile.nhom)}</b> <span style="opacity:0.78;">(${escapeHtml(currentUser.email)})</span>`;
         bBtn.textContent = 'Đăng xuất';
@@ -277,6 +388,12 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
         pill.innerHTML = `<span class="avatar-badge">!</span><span>${escapeHtml(currentUser.email)} (Chưa đăng ký)</span>`;
         authBtn.className = 'pill pill-login';
         authBtn.textContent = '🔄 Đổi Gmail';
+        mobileAvatarBtn.className = 'mobile-avatar-btn denied';
+        mobileAvatarBtn.textContent = '!';
+        mobileAvatarBtn.title = `${currentUser.email} (Chưa đăng ký)`;
+        dInfo.innerHTML = `<span style="color:var(--evn-red);">⛔ ${escapeHtml(currentUser.email)} (Chưa đăng ký)</span>`;
+        drawerAuthBtn.className = 'btn btn-primary btn-field-action';
+        drawerAuthBtn.textContent = '🔄 Chọn Gmail khác';
         banner.className = 'auth-banner denied';
         bText.innerHTML = `⛔ <b>Tài khoản chưa được cấp quyền:</b> Email <b>${escapeHtml(currentUser.email)}</b> chưa có trong danh sách Gmail đăng ký của <b>Đội QLLĐ 2</b>. Bạn chỉ có quyền xem.`;
         bBtn.textContent = '🔄 Chọn Gmail khác';
@@ -323,6 +440,57 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     }
     return authorizedProfile;
   }
+
+  // Automatic Mobile 5-Card Feed Collapser (for #kReportsFeed, #spFeedList, #feedList, #cvList)
+  const expandedFeeds = new Set();
+  const MOBILE_FEED_LIMIT = 5;
+
+  function applyMobileFeedLimitToEl(feedEl) {
+    if (!feedEl) return;
+    const oldBtn = feedEl.querySelector(':scope > .mobile-more-btn');
+    if (oldBtn) oldBtn.remove();
+
+    const cards = Array.from(feedEl.querySelectorAll(':scope > .record-card'));
+    const isMobile = window.innerWidth <= 767;
+    const feedKey = feedEl.id || 'feed';
+
+    if (!isMobile || cards.length <= MOBILE_FEED_LIMIT) {
+      cards.forEach((c) => c.classList.remove('mobile-hidden-card'));
+      return;
+    }
+
+    const isExpanded = expandedFeeds.has(feedKey);
+    cards.forEach((c, idx) => {
+      c.classList.toggle('mobile-hidden-card', !isExpanded && idx >= MOBILE_FEED_LIMIT);
+    });
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline mobile-more-btn';
+    const remaining = cards.length - MOBILE_FEED_LIMIT;
+    btn.textContent = isExpanded
+      ? `🔼 Thu gọn (chỉ hiện ${MOBILE_FEED_LIMIT} phiếu gần nhất)`
+      : `🔽 Xem thêm (còn ${remaining} phiếu)`;
+    btn.addEventListener('click', () => {
+      if (expandedFeeds.has(feedKey)) expandedFeeds.delete(feedKey);
+      else expandedFeeds.add(feedKey);
+      applyMobileFeedLimitToEl(feedEl);
+    });
+    feedEl.appendChild(btn);
+  }
+
+  function refreshAllMobileFeeds() {
+    document.querySelectorAll('.feed-list').forEach(applyMobileFeedLimitToEl);
+  }
+
+  let feedObserverTimer = null;
+  const feedObserver = new MutationObserver(() => {
+    clearTimeout(feedObserverTimer);
+    feedObserverTimer = setTimeout(refreshAllMobileFeeds, 60);
+  });
+  feedObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', refreshAllMobileFeeds);
+  setTimeout(refreshAllMobileFeeds, 180);
 
   async function compressImageFile(file, opts = {}) {
     const dataUrl = await new Promise((resolve, reject) => {

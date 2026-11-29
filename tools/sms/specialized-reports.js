@@ -265,7 +265,7 @@ export function initSpecializedWorkspace(ctx) {
             <option value="">Tất cả kỳ</option>
             ${periods.map((p) => `<option value="${esc(p)}" ${p === defPeriod ? 'selected' : ''}>${esc(p)}</option>`).join('')}
           </select>
-          <button type="button" class="btn btn-success btn-sm" id="spBtnExportBatch">📦 Xuất Excel Trọn Kỳ (.xlsx)</button>
+          <button type="button" class="btn btn-success btn-sm desktop-only" id="spBtnExportBatch">📦 Xuất Excel Trọn Kỳ (.xlsx)</button>
         </div>
       </section>
 
@@ -312,7 +312,7 @@ export function initSpecializedWorkspace(ctx) {
                   <span style="font-size:12px;font-weight:800;color:#0c4a6e;">Chọn nhanh vị trí trụ của tuyến:</span>
                   <select id="spQuickPoleSel" style="flex:1;min-width:160px;padding:6px 8px;font-size:12.5px;"></select>
                 </div>
-                <div style="display:flex;gap:7px;flex-wrap:wrap;">${quickToolsHtml}</div>
+                <div class="sp-quick-actions" style="display:flex;gap:8px;flex-wrap:wrap;">${quickToolsHtml}</div>
               </div>
 
               <!-- DYNAMIC MEASUREMENT ROWS -->
@@ -322,7 +322,10 @@ export function initSpecializedWorkspace(ctx) {
               <div class="field">
                 <label><span>Hình ảnh minh chứng / Ảnh camera nhiệt</span><span id="spImgCnt" style="color:var(--primary);">0 ảnh</span></label>
                 <div class="dropzone" id="spDropzone">
-                  <div style="font-size:12px;font-weight:700;">📷 Chọn ảnh hiện trường hoặc ảnh chụp nhiệt FLIR</div>
+                  <div style="font-size:13px;font-weight:700;">📷 Chọn ảnh hiện trường hoặc ảnh chụp nhiệt FLIR</div>
+                  <div class="dropzone-actions">
+                    <button type="button" class="btn btn-outline btn-sm">📷 Chụp ảnh minh chứng</button>
+                  </div>
                   <input type="file" id="spFileInput" accept="image/*" multiple hidden />
                 </div>
                 <div class="preview-grid" id="spPrevGrid"></div>

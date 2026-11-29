@@ -9,8 +9,8 @@
 </head>
 <body>
   <main class="container">
-    <!-- KPI -->
-    <section class="kpi-grid">
+    <!-- KPI (Desktop summary) -->
+    <section class="kpi-grid desktop-only">
       <div class="kpi-card">
         <div>
           <div class="kpi-label">Tổng PCT / LCT</div>
@@ -53,7 +53,7 @@
         </div>
         <div class="team-chips" id="cvTeamChips"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="desktop-only" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" id="btnImportAppct">📥 Nạp file Excel từ App Công Trường</button>
         <input type="file" id="appctFileInput" accept=".xlsx,.xls,.csv" hidden />
         <button type="button" class="btn btn-outline btn-sm" id="btnToggleAddForm">+ Thêm nhanh PCT/LCT</button>

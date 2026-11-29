@@ -12,7 +12,7 @@
 </head>
 <body>
   <main class="container" id="viewKtdk">
-    <section class="kpi-grid">
+    <section class="kpi-grid desktop-only">
       <div class="kpi-card">
         <div>
           <div class="kpi-label">Tiến độ KTĐK tháng</div>
@@ -54,7 +54,7 @@
           <input type="month" id="kFilterMonth" style="width:148px;padding:5px 8px;font-size:12.5px;font-weight:700;" />
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="desktop-only" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-success btn-sm" id="btnExportMonthWorkbook">📦 Xuất Excel Trọn Bộ Tháng (.xlsx)</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnSyncKtdkSheet">🔄 Đồng bộ dữ liệu</button>
       </div>
@@ -119,9 +119,9 @@
               <label><span>Ảnh tổng quan tuyến (tùy chọn)</span><span id="kGenImgCount" style="color:var(--primary);">0 ảnh</span></label>
               <div class="dropzone" id="kGenDropzone">
                 <div style="font-size:12.5px;font-weight:700;">📷 Chọn hoặc chụp ảnh hiện trường</div>
-                <div style="margin-top:7px;display:flex;gap:8px;justify-content:center;">
-                  <button type="button" class="btn btn-outline btn-sm" id="kBtnGenPick">🖼️ Chọn ảnh</button>
-                  <button type="button" class="btn btn-outline btn-sm" id="kBtnGenCam">📸 Camera</button>
+                <div class="dropzone-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="kBtnGenPick">🖼️ Chọn ảnh từ máy</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="kBtnGenCam">📷 Chụp ảnh minh chứng</button>
                 </div>
                 <input type="file" id="kGenFileInput" accept="image/*" multiple hidden />
                 <input type="file" id="kGenCamInput" accept="image/*" capture="environment" hidden />
@@ -150,7 +150,7 @@
         </div>
         <div class="toolbar">
           <div class="search-wrap"><input type="search" id="kSearchReports" placeholder="🔍 Tìm mã phiếu, tên tuyến, trụ bất thường, người KT..." /></div>
-          <select id="kFilterApproval" style="width:auto;padding:6px 9px;font-size:12px;font-weight:600;">
+          <select id="kFilterApproval" class="desktop-only" style="width:auto;padding:6px 9px;font-size:12px;font-weight:600;">
             <option value="ALL">Mọi trạng thái duyệt</option>
             <option value="Chờ Tổ trưởng duyệt">Chờ Tổ trưởng duyệt</option>
             <option value="Chờ Lãnh đạo Đội duyệt">Chờ Lãnh đạo Đội duyệt</option>
