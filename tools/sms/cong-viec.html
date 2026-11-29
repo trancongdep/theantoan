@@ -15,7 +15,7 @@
         <div>
           <div class="kpi-label">Tổng công việc</div>
           <div class="kpi-val" id="cvTotal">0</div>
-          <div class="kpi-sub">PCT / LCT &amp; Giao trực tiếp</div>
+          <div class="kpi-sub">PCT/LCT • Chuyên đề • Giao nhanh</div>
         </div>
         <div class="kpi-icon" style="background:#e6f0fa;color:#004a99;">📅</div>
       </div>
@@ -59,7 +59,7 @@
           <button type="button" class="btn btn-primary btn-sm btn-field-action" id="btnSyncAppctLive">🔄 Đồng bộ AppCT ngay</button>
           <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnImportAppct">📥 Nạp Excel AppCT</button>
           <input type="file" id="appctFileInput" accept=".xlsx,.xls,.csv" hidden />
-          <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnToggleAddForm">+ Giao việc trực tiếp</button>
+          <button type="button" class="btn btn-outline btn-sm desktop-only" id="btnToggleAddForm">+ Giao việc mới</button>
           <a class="btn btn-outline btn-sm desktop-only" href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">↗ Mở App Công Trường</a>
         </div>
       </div>
@@ -76,24 +76,45 @@
     <!-- DIRECT ASSIGNMENT / MANUAL ADD PANEL (DESKTOP) -->
     <section class="card hidden desktop-only" id="manualAddCard" style="margin-bottom:16px;">
       <div class="card-header">
-        <div class="card-title">➕ Giao việc trực tiếp / Thêm PCT-LCT (Mặc định: Chưa tiếp nhận)</div>
+        <div class="card-title">➕ Giao việc mới (3 loại: PCT/LCT • Chuyên đề định kỳ • Giao việc nhanh)</div>
         <button type="button" class="btn btn-outline btn-sm" id="btnCloseAddForm">✕ Đóng</button>
       </div>
       <div class="card-body">
         <form id="manualTaskForm">
           <div class="form-grid-3">
             <div class="field">
-              <label>Nguồn / Loại việc <span class="req">*</span></label>
-              <select id="mtType">
-                <option value="DIRECT">Giao việc trực tiếp (DIRECT)</option>
-                <option value="LCT">Lệnh công tác (LCT)</option>
+              <label>Loại công việc <span class="req">*</span></label>
+              <select id="mtCategory">
+                <option value="GIAO_NHANH">3. Giao việc nhanh</option>
+                <option value="CHUYEN_DE">2. Chuyên đề định kỳ</option>
+                <option value="PCT_LCT">1. Công việc theo PCT/LCT</option>
+              </select>
+            </div>
+            <div class="field hidden" id="mtSubTopicWrap">
+              <label>Chuyên đề định kỳ <span class="req">*</span></label>
+              <select id="mtSubTopic">
+                <option value="Kiểm tra định kỳ ngày">Kiểm tra định kỳ ngày</option>
+                <option value="Kiểm tra đêm">Kiểm tra đêm</option>
+                <option value="Kiểm tra nhiệt độ">Kiểm tra nhiệt độ</option>
+                <option value="Kiểm tra pha - đất">Kiểm tra pha - đất</option>
+                <option value="Kiểm tra điện trở đất">Kiểm tra điện trở đất</option>
+                <option value="Tuần tra HLAT">Tuần tra HLAT</option>
+                <option value="Khảo sát HLAT">Khảo sát HLAT</option>
+              </select>
+            </div>
+            <div class="field hidden" id="mtPermitWrap">
+              <label>Hình thức phiếu</label>
+              <select id="mtPermitType">
                 <option value="PCT">Phiếu công tác (PCT)</option>
+                <option value="LCT">Lệnh công tác (LCT)</option>
               </select>
             </div>
             <div class="field">
-              <label>Mã công việc / Số PCT-LCT <span class="req">*</span></label>
-              <input type="text" id="mtCode" required placeholder="VD: GV-2911-01 hoặc 412/2026/LDCT-LD2-DD" />
+              <label>Mã công việc / Số PCT-LCT</label>
+              <input type="text" id="mtCode" placeholder="Để trống sẽ tự sinh mã (hoặc nhập số PCT/LCT)" />
             </div>
+          </div>
+          <div class="form-grid-3">
             <div class="field">
               <label>Nhóm nhận việc <span class="req">*</span></label>
               <select id="mtNhom">
@@ -105,8 +126,6 @@
                 <option value="Tổ Đường Dây">Tổ Đường Dây</option>
               </select>
             </div>
-          </div>
-          <div class="form-grid-3">
             <div class="field">
               <label>Thời gian bắt đầu <span class="req">*</span></label>
               <input type="text" id="mtStart" required placeholder="VD: 08:00 30-11-2026" />
@@ -115,14 +134,16 @@
               <label>Thời gian kết thúc</label>
               <input type="text" id="mtEnd" placeholder="VD: 16:30 30-11-2026" />
             </div>
+          </div>
+          <div class="form-grid">
             <div class="field">
               <label>Chỉ huy trực tiếp / Người phụ trách <span class="req">*</span></label>
               <input type="text" id="mtChtt" required placeholder="VD: Trần Quang Nhã - 005934" />
             </div>
-          </div>
-          <div class="field">
-            <label>Nội dung công việc giao <span class="req">*</span></label>
-            <textarea id="mtContent" required placeholder="Mô tả tuyến đường dây, khoảng trụ, nội dung công việc cần thực hiện..."></textarea>
+            <div class="field">
+              <label>Nội dung công việc giao <span class="req">*</span></label>
+              <input type="text" id="mtContent" required placeholder="Mô tả tuyến đường dây, khoảng trụ, nội dung công việc..." />
+            </div>
           </div>
           <button type="submit" class="btn btn-primary">💾 Giao việc ngay (Trạng thái: Chưa tiếp nhận)</button>
         </form>
@@ -132,19 +153,29 @@
     <!-- FILTER & TASK LIST -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">📋 Danh sách Công việc Hiện trường (PCT / LCT &amp; Giao trực tiếp)</div>
+        <div class="card-title">📋 Danh sách Công việc Hiện trường</div>
         <span class="badge b-blue" id="cvCountBadge">0 công việc</span>
       </div>
       <div class="toolbar">
         <div class="search-wrap">
-          <input type="search" id="cvSearch" placeholder="🔍 Tìm mã PCT/LCT, tuyến đường dây, Chỉ huy trực tiếp..." />
+          <input type="search" id="cvSearch" placeholder="🔍 Tìm mã việc, tuyến đường dây, chuyên đề, Chỉ huy trực tiếp..." />
         </div>
         <div class="filter-pills" id="cvTypeFilters">
-          <button type="button" class="filter-pill active" data-type="ALL">Tất cả loại</button>
-          <button type="button" class="filter-pill" data-type="PCT">PCT</button>
-          <button type="button" class="filter-pill" data-type="LCT">LCT</button>
-          <button type="button" class="filter-pill" data-type="DIRECT">Giao trực tiếp</button>
+          <button type="button" class="filter-pill active" data-cat="ALL">Tất cả</button>
+          <button type="button" class="filter-pill" data-cat="PCT_LCT">1. Công việc theo PCT/LCT</button>
+          <button type="button" class="filter-pill" data-cat="CHUYEN_DE">2. Chuyên đề định kỳ</button>
+          <button type="button" class="filter-pill" data-cat="GIAO_NHANH">3. Giao việc nhanh</button>
         </div>
+        <select id="cvSubTopicFilter" class="hidden" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:600;">
+          <option value="ALL">Tất cả 7 chuyên đề</option>
+          <option value="Kiểm tra định kỳ ngày">Kiểm tra định kỳ ngày</option>
+          <option value="Kiểm tra đêm">Kiểm tra đêm</option>
+          <option value="Kiểm tra nhiệt độ">Kiểm tra nhiệt độ</option>
+          <option value="Kiểm tra pha - đất">Kiểm tra pha - đất</option>
+          <option value="Kiểm tra điện trở đất">Kiểm tra điện trở đất</option>
+          <option value="Tuần tra HLAT">Tuần tra HLAT</option>
+          <option value="Khảo sát HLAT">Khảo sát HLAT</option>
+        </select>
       </div>
 
       <div class="feed-list" id="cvList" style="max-height:none;">
@@ -206,12 +237,29 @@
     const WORK_TASKS_PATH = 'field_intake/meta/work_tasks';
     const TEAMS_ORDER = ['Nhóm 1 - T.Trường', 'Nhóm 2 - Khoa', 'Nhóm 3 - Nhã', 'Nhóm 4 - Sơn', 'Tổ Đường Dây'];
     const CACHE_STORAGE_KEY = 'ld2_appct_tasks_cache_v2';
+    const PERIODIC_TOPIC_META = {
+      'Kiểm tra định kỳ ngày': { href: 'index.html',    btnLabel: '📋 Lập phiếu KTĐK Ngày' },
+      'Kiểm tra đêm':          { href: 'kt-dem.html',   btnLabel: '🌙 Lập phiếu KT Đêm' },
+      'Kiểm tra nhiệt độ':     { href: 'nhiet-do.html', btnLabel: '🌡️ Lập phiếu Nhiệt độ' },
+      'Kiểm tra pha - đất':    { href: 'pha-dat.html',  btnLabel: '📏 Lập phiếu Pha – Đất' },
+      'Kiểm tra điện trở đất': { href: 'dien-tro.html', btnLabel: '⚡ Lập phiếu Điện trở đất' },
+      'Tuần tra HLAT':         { href: 'ghi-nhan.html', btnLabel: '📝 Ghi nhận Tuần tra HLAT' },
+      'Khảo sát HLAT':         { href: 'ghi-nhan.html', btnLabel: '📝 Ghi nhận Khảo sát HLAT' }
+    };
+
+    function resolveWorkCategory(item) {
+      if (item.category === 'PCT_LCT' || item.category === 'CHUYEN_DE' || item.category === 'GIAO_NHANH') return item.category;
+      if (item.type === 'CHUYEN_DE' || item.subTopic) return 'CHUYEN_DE';
+      if (item.type === 'DIRECT' || item.type === 'GIAO_NHANH' || item.source === 'DIRECT') return 'GIAO_NHANH';
+      return 'PCT_LCT';
+    }
 
     let appctLiveTasks = [];
     let fbWorkTasksMap = {};
     let activeTeam = 'ALL';
     let activeWfStatus = 'ALL';
-    let activeType = 'ALL';
+    let activeCategory = 'ALL';
+    let activeSubTopic = 'ALL';
     let hasUserPickedTeam = false;
     let completingTask = null;
     let compPendingImages = [];
@@ -287,7 +335,9 @@
         byCode.set(ck, {
           ...fbItem,
           taskId: fbItem.taskId || key,
-          source: fbItem.source || (fbItem.type === 'DIRECT' ? 'DIRECT' : 'APPCT'),
+          category: resolveWorkCategory(fbItem),
+          subTopic: fbItem.subTopic || '',
+          source: fbItem.source || (fbItem.type === 'DIRECT' || fbItem.category === 'GIAO_NHANH' ? 'DIRECT' : 'APPCT'),
           nhom: inferTeamFromChtt(fbItem.chtt, fbItem.nhom),
           status: st
         });
@@ -306,6 +356,8 @@
         byCode.set(ck, {
           ...(existing || {}),
           taskId,
+          category: existing?.category || 'PCT_LCT',
+          subTopic: existing?.subTopic || '',
           source: 'APPCT',
           type: raw.type || existing?.type || 'PCT',
           code: raw.code,
@@ -375,13 +427,14 @@
         b.classList.toggle('active', b.dataset.wf === activeWfStatus);
       });
 
-      // Apply Status + Type + Search filters
+      // Apply Status + 3-Category (+ SubTopic) + Search filters
       const q = document.getElementById('cvSearch').value.trim().toLowerCase();
       const filtered = teamScoped.filter((t) => {
         if (activeWfStatus !== 'ALL' && t.status !== activeWfStatus) return false;
-        if (activeType !== 'ALL' && t.type !== activeType) return false;
+        if (activeCategory !== 'ALL' && t.category !== activeCategory) return false;
+        if (activeCategory === 'CHUYEN_DE' && activeSubTopic !== 'ALL' && t.subTopic !== activeSubTopic) return false;
         if (q) {
-          const hay = `${t.code} ${t.content} ${t.chtt} ${t.ncp || ''} ${t.nhom} ${t.appctStatus || ''} ${t.acceptedBy?.name || ''} ${t.completedBy?.name || ''}`.toLowerCase();
+          const hay = `${t.code} ${t.content} ${t.subTopic || ''} ${t.chtt} ${t.ncp || ''} ${t.nhom} ${t.appctStatus || ''} ${t.acceptedBy?.name || ''} ${t.completedBy?.name || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -391,20 +444,38 @@
       const listEl = document.getElementById('cvList');
       listEl.innerHTML = '';
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="empty-state">Không có công việc nào khớp nhóm và trạng thái đang chọn.</div>';
+        listEl.innerHTML = '<div class="empty-state">Không có công việc nào khớp nhóm, loại công việc và trạng thái đang chọn.</div>';
         return;
       }
 
       filtered.forEach((t) => {
-        const typeCls = t.type === 'PCT' ? 'b-red' : (t.type === 'DIRECT' ? 'b-amber' : 'b-blue');
-        const typeLabel = t.type === 'DIRECT' ? 'Giao trực tiếp' : t.type;
+        let typeCls = 'b-blue';
+        let typeLabel = t.type === 'PCT' ? 'PCT/LCT • PCT' : (t.type === 'LCT' ? 'PCT/LCT • LCT' : 'Công việc PCT/LCT');
+        if (t.category === 'PCT_LCT' && t.type === 'PCT') typeCls = 'b-red';
+        else if (t.category === 'CHUYEN_DE') {
+          typeCls = 'b-blue';
+          typeLabel = t.subTopic ? `Chuyên đề • ${t.subTopic}` : 'Chuyên đề định kỳ';
+        } else if (t.category === 'GIAO_NHANH') {
+          typeCls = 'b-amber';
+          typeLabel = 'Giao việc nhanh';
+        }
+
         const wfBadge = t.status === 'COMPLETED'
           ? { cls: 'b-green', label: '✓ Đã hoàn thành' }
           : (t.status === 'ACCEPTED'
             ? { cls: 'b-amber', label: '🟡 Đã tiếp nhận' }
             : { cls: 'b-red', label: '🔴 Chưa tiếp nhận' });
 
-        const ktdkUrl = `index.html?nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&taskId=${encodeURIComponent(t.taskId)}&note=${encodeURIComponent((t.content || '').slice(0, 140))}`;
+        const qs = `nhom=${encodeURIComponent(t.nhom)}&pct=${encodeURIComponent(t.code)}&taskId=${encodeURIComponent(t.taskId)}&note=${encodeURIComponent((t.content || '').slice(0, 140))}`;
+        let primaryFormUrl = `index.html?${qs}`;
+        let primaryFormLabel = '📋 Lập phiếu KTĐK';
+        if (t.category === 'CHUYEN_DE' && t.subTopic && PERIODIC_TOPIC_META[t.subTopic]) {
+          primaryFormUrl = `${PERIODIC_TOPIC_META[t.subTopic].href}?${qs}`;
+          primaryFormLabel = PERIODIC_TOPIC_META[t.subTopic].btnLabel;
+        } else if (t.category === 'GIAO_NHANH') {
+          primaryFormUrl = `ghi-nhan.html?${qs}`;
+          primaryFormLabel = '📝 Ghi nhận hiện trường';
+        }
 
         let lifecycleHtml = '';
         let actionBtnsHtml = '';
@@ -423,7 +494,7 @@
             </div>
           `;
           actionBtnsHtml = `
-            <a class="btn btn-primary btn-sm" href="${ktdkUrl}">📋 Lập phiếu KTĐK</a>
+            <a class="btn btn-primary btn-sm" href="${primaryFormUrl}">${escapeHtml(primaryFormLabel)}</a>
             <button type="button" class="btn btn-success btn-sm btn-open-complete">✅ Hoàn thành việc</button>
             ${t.appctUrl ? `<a class="btn btn-outline btn-sm desktop-only" href="${escapeHtml(t.appctUrl)}" target="_blank" rel="noopener">↗ Chi tiết AppCT</a>` : ''}
           `;
@@ -488,6 +559,8 @@
       const user = getCurrentUser();
       const payload = {
         taskId: task.taskId,
+        category: task.category || 'PCT_LCT',
+        subTopic: task.subTopic || '',
         source: task.source || 'APPCT',
         type: task.type || 'PCT',
         code: task.code,
@@ -604,6 +677,8 @@
 
         await update(ref(db, `${WORK_TASKS_PATH}/${completingTask.taskId}`), {
           taskId: completingTask.taskId,
+          category: completingTask.category || 'PCT_LCT',
+          subTopic: completingTask.subTopic || '',
           source: completingTask.source || 'APPCT',
           type: completingTask.type || 'PCT',
           code: completingTask.code,
@@ -743,26 +818,56 @@
         renderAll();
       });
     });
+    const subTopicFilterEl = document.getElementById('cvSubTopicFilter');
     document.querySelectorAll('#cvTypeFilters .filter-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#cvTypeFilters .filter-pill').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        activeType = btn.dataset.type;
+        activeCategory = btn.dataset.cat;
+        if (activeCategory === 'CHUYEN_DE') {
+          subTopicFilterEl.classList.remove('hidden');
+        } else {
+          subTopicFilterEl.classList.add('hidden');
+          activeSubTopic = 'ALL';
+          subTopicFilterEl.value = 'ALL';
+        }
         renderAll();
       });
     });
+    subTopicFilterEl.addEventListener('change', () => {
+      activeSubTopic = subTopicFilterEl.value;
+      renderAll();
+    });
 
-    // Direct Task Assignment / Manual Add (Desktop)
+    // Direct Task Assignment / 3-Category Form (Desktop)
     const manualCard = document.getElementById('manualAddCard');
+    const mtCategoryEl = document.getElementById('mtCategory');
+    const mtSubTopicWrap = document.getElementById('mtSubTopicWrap');
+    const mtPermitWrap = document.getElementById('mtPermitWrap');
+    function syncManualCatFields() {
+      const cat = mtCategoryEl.value;
+      mtSubTopicWrap.classList.toggle('hidden', cat !== 'CHUYEN_DE');
+      mtPermitWrap.classList.toggle('hidden', cat !== 'PCT_LCT');
+    }
+    mtCategoryEl.addEventListener('change', syncManualCatFields);
+    syncManualCatFields();
+
     document.getElementById('btnToggleAddForm').addEventListener('click', () => manualCard.classList.toggle('hidden'));
     document.getElementById('btnCloseAddForm').addEventListener('click', () => manualCard.classList.add('hidden'));
 
     document.getElementById('manualTaskForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const actor = requireAuthorizedUser('giao việc trực tiếp');
+      const actor = requireAuthorizedUser('giao việc mới');
       if (!actor) return;
-      const type = document.getElementById('mtType').value;
-      const code = document.getElementById('mtCode').value.trim();
+      const category = mtCategoryEl.value;
+      const subTopic = category === 'CHUYEN_DE' ? document.getElementById('mtSubTopic').value : '';
+      const type = category === 'PCT_LCT' ? document.getElementById('mtPermitType').value : category;
+      let code = document.getElementById('mtCode').value.trim();
+      if (!code) {
+        const d = new Date();
+        const tag = `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+        code = category === 'CHUYEN_DE' ? `CD-${tag}` : (category === 'GIAO_NHANH' ? `GVN-${tag}` : `PCT-${tag}`);
+      }
       const chtt = document.getElementById('mtChtt').value.trim();
       const nhom = inferTeamFromChtt(chtt, document.getElementById('mtNhom').value);
       const taskId = makeTaskId(code, type);
@@ -774,7 +879,9 @@
       const rec = {
         ...(existing || {}),
         taskId,
-        source: type === 'DIRECT' ? 'DIRECT' : 'APPCT',
+        category,
+        subTopic,
+        source: category === 'PCT_LCT' ? 'APPCT' : 'DIRECT',
         type,
         code,
         start: document.getElementById('mtStart').value.trim(),
@@ -788,8 +895,9 @@
       };
       try {
         await set(ref(db, `${WORK_TASKS_PATH}/${taskId}`), rec);
-        showToast(`✅ Đã giao việc <b>${escapeHtml(code)}</b> cho <b>${escapeHtml(nhom)}</b>!`, 'success');
+        showToast(`✅ Đã giao việc <b>${escapeHtml(code)}</b> (${escapeHtml(subTopic || (category === 'GIAO_NHANH' ? 'Giao việc nhanh' : 'PCT/LCT'))}) cho <b>${escapeHtml(nhom)}</b>!`, 'success');
         e.target.reset();
+        syncManualCatFields();
         manualCard.classList.add('hidden');
       } catch (err) {
         showToast(`Lỗi giao việc: ${escapeHtml(err.message)}`, 'error');
@@ -856,6 +964,8 @@
 
           await update(ref(db, `${WORK_TASKS_PATH}/${existing?.taskId || taskId}`), {
             taskId: existing?.taskId || taskId,
+            category: existing?.category || 'PCT_LCT',
+            subTopic: existing?.subTopic || '',
             source: 'APPCT',
             type: detectedType,
             code,
