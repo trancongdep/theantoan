@@ -10,14 +10,14 @@
   <main class="container">
     <section class="team-progress-bar no-print" style="margin-bottom:16px;">
       <div>
-        <div style="font-size:17px;font-weight:800;color:var(--evn-red);">📘 TÀI LIỆU HƯỚNG DẪN SỬ DỤNG HỆ THỐNG GIÁM SÁT HIỆN TRƯỜNG (SMS)</div>
-        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-          Áp dụng cho Cán bộ kỹ thuật, Tổ trưởng, Chỉ huy trực tiếp và Công nhân — Đội Quản lý Lưới điện 2 (EVNHCMC LĐCT)
+        <div style="font-size:17px;font-weight:800;color:var(--evn-red);">📖 TÀI LIỆU HƯỚNG DẪN SỬ DỤNG HỆ THỐNG GIÁM SÁT HIỆN TRƯỜNG (SMS)</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">
+          Phiên bản đồng bộ App Công Trường EVNHCMC &amp; Realtime Firebase — Áp dụng tại Đội QLLĐ 2 (Công ty Lưới điện Cao thế TP.HCM)
         </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input type="search" id="hdsdSearch" placeholder="🔍 Tìm nhanh nội dung hướng dẫn..." style="width:240px;padding:6px 10px;" />
-        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ In / Lưu PDF tài liệu</button>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:auto;" class="cv-sync-actions">
+        <input type="search" id="hdsdSearch" placeholder="🔍 Tìm nhanh nội dung hướng dẫn..." style="min-width:220px;flex:1;padding:7px 11px;" />
+        <button type="button" class="btn btn-primary btn-sm desktop-only" onclick="window.print()">🖨️ In / Lưu PDF tài liệu</button>
       </div>
     </section>
 
@@ -29,13 +29,13 @@
         </div>
         <div class="card-body" style="padding:10px;">
           <nav class="toc-list">
-            <a class="toc-link" href="#sec-1">1. Tổng quan &amp; Đăng nhập Gmail LĐ2</a>
-            <a class="toc-link" href="#sec-2">2. Công việc PCT / LCT theo Nhóm</a>
-            <a class="toc-link" href="#sec-3">3. Phiếu KTĐK Ngày (1 tháng/lần)</a>
+            <a class="toc-link" href="#sec-1">1. Giao diện Mobile / Laptop &amp; Đăng nhập</a>
+            <a class="toc-link" href="#sec-2">2. Tự động đồng bộ AppCT &amp; Tiếp nhận việc</a>
+            <a class="toc-link" href="#sec-3">3. Lập Phiếu KTĐK Ngày (1 tháng/lần)</a>
             <a class="toc-link" href="#sec-4">4. 4 Báo cáo Chuyên đề Định kỳ</a>
-            <a class="toc-link" href="#sec-5">5. Ghi nhận sự cố hiện trường nhanh</a>
-            <a class="toc-link" href="#sec-6">6. Phê duyệt &amp; Quản trị hệ thống</a>
-            <a class="toc-link" href="#sec-7">7. Xử lý sự cố thường gặp (FAQ)</a>
+            <a class="toc-link" href="#sec-5">5. Ghi nhận hiện trường nhanh</a>
+            <a class="toc-link" href="#sec-6">6. Phân quyền &amp; Quản trị (Laptop)</a>
+            <a class="toc-link" href="#sec-7">7. Câu hỏi thường gặp (FAQ)</a>
           </nav>
         </div>
       </aside>
@@ -45,29 +45,35 @@
         <!-- SECTION 1 -->
         <section class="card hdsd-sec" id="sec-1">
           <div class="card-body">
-            <h2>1. Tổng quan hệ thống &amp; Đăng nhập tài khoản Gmail Đội QLLĐ 2</h2>
+            <h2>1. Giao diện 2 chế độ (Mobile Hiện trường vs. Laptop Quản trị) &amp; Đăng nhập</h2>
             <p>
-              Hệ thống <b>Giám sát Hiện trường Đội QLLĐ 2 (SMS)</b> được đồng bộ nhận diện theo chuẩn <b>App Công Trường EVNHCMC</b>, tự động tối ưu 2 chế độ giao diện:
+              Hệ thống <b>Giám sát Hiện trường Đội QLLĐ 2 (SMS)</b> được đồng bộ nhận diện thương hiệu <b>EVNHCMC</b> (xanh dương đậm <code>#004A99</code>, đỏ EVN <code>#E30613</code>, vàng cảnh báo <code>#F59E0B</code>) và tự động tối ưu theo kích thước màn hình:
             </p>
             <ul>
-              <li><b>Trên điện thoại hiện trường (Mobile):</b> Thanh tiêu đề gọn cố định (`52px`) kèm nút menu trượt <b>☰</b> chỉ hiển thị 8 chức năng hiện trường, biểu mẫu 1 cột dọc, nút bấm cỡ lớn dễ thao tác ngoài trời, danh sách lịch sử mặc định hiện 5 phiếu gần nhất kèm nút <b>Xem thêm</b>.</li>
-              <li><b>Trên máy tính / Laptop:</b> Hiển thị đầy đủ logo EVNHCMC, bảng thống kê tiến độ, nút <b>Nạp Excel App Công Trường</b>, <b>Xuất Excel gộp trọn kỳ</b> và trang <b>⚙️ Quản trị</b>.</li>
+              <li><b>Trên Điện thoại hiện trường (Mobile &lt; 768px):</b>
+                <ul>
+                  <li>Thanh tiêu đề cố định gọn nhẹ (cao <code>52px</code>): bên trái là nút <b>☰</b> (<code>40×40px</code>) mở ngăn kéo trượt <b>8 chức năng hiện trường</b> và tên trang rút gọn; bên phải là <b>chấm tròn trạng thái kết nối</b> (Xanh = Bình thường / Đỏ = Mất kết nối) và <b>Avatar Gmail</b> (<code>32×32px</code>).</li>
+                  <li>Cỡ chữ tối thiểu <code>15px</code> dịu mắt ngoài trời; toàn bộ biểu mẫu xếp <b>1 cột dọc</b>; các nút thao tác chính (<b>✋ Tiếp nhận việc</b>, <b>🚀 Lưu Phiếu</b>, <b>📍 Lấy GPS</b>, <b>📷 Chụp ảnh minh chứng</b>) giãn toàn chiều rộng, cao tối thiểu <code>46px</code> chống bấm nhầm.</li>
+                  <li>Danh sách lịch sử phiếu bên dưới mặc định thu gọn chỉ hiện <b>5 phiếu mới nhất</b> kèm nút <b>🔽 Xem thêm</b> để tiết kiệm thao tác cuộn.</li>
+                  <li>Các công cụ quản trị nặng (menu <b>⚙️ Quản trị</b>, bảng KPI tổng hợp, nạp Excel, xuất Excel gộp trọn kỳ) được <b>ẩn gọn trên Mobile</b>.</li>
+                </ul>
+              </li>
+              <li><b>Trên Máy tính / Laptop (Desktop ≥ 768px):</b> Hiển thị đầy đủ logo <b>EVNHCMC</b>, thanh menu ngang toàn bộ 9 trang (gồm <b>⚙️ Quản trị</b>), 4 thẻ thống kê KPI, công cụ giao việc trực tiếp, bộ lọc duyệt nâng cao và xuất báo cáo Excel tổng hợp trọn kỳ.</li>
             </ul>
 
-            <h3>1.1. Quy định đăng nhập bắt buộc</h3>
+            <h3>1.1. Quy định đăng nhập bắt buộc bằng Gmail Đội QLLĐ 2</h3>
             <div class="step-box">
               <ol>
-                <li>Khi mở trang lần đầu, hệ thống ở <b>Chế độ chỉ xem</b> (xem được lịch sử phiếu, công việc PCT/LCT và xuất biểu mẫu).</li>
-                <li>Để <b>lập phiếu, ghi nhận hiện trường, phê duyệt hoặc quản trị</b>, nhấn nút <b>🔐 Đăng nhập Gmail LĐ2</b> ở góc phải phía trên.</li>
-                <li>Chọn đúng tài khoản <b>Gmail đã đăng ký</b> trong danh sách nhân sự Đội QLLĐ 2. Sau khi đăng nhập thành công, góc trên sẽ hiển thị avatar và nhãn: <b>Họ tên • Chức vụ (Nhóm)</b>.</li>
-                <li>Khi đăng nhập bằng Gmail đúng nhóm (VD: Nhóm 1, Nhóm 2, Nhóm 3, Nhóm 4), hệ thống tự động ưu tiên lọc sẵn các tuyến đường dây thuộc nhóm mình phụ trách.</li>
+                <li>Khi chưa đăng nhập, hệ thống ở <b>Chế độ chỉ xem</b> (vẫn xem được công việc PCT/LCT, lịch sử phiếu và xuất biểu mẫu).</li>
+                <li>Để <b>tiếp nhận / hoàn thành công việc, lập phiếu KTĐK, ghi nhận nhanh, phê duyệt hoặc quản trị</b>, nhấn nút <b>🔐 Đăng nhập Gmail LĐ2</b> (hoặc chạm biểu tượng <b>Avatar</b> góc phải trên Mobile).</li>
+                <li>Chọn đúng tài khoản <b>Gmail đã đăng ký</b> trong danh sách nhân sự Đội QLLĐ 2. Sau khi đăng nhập, hệ thống hiển thị <b>Họ tên • Chức vụ (Nhóm)</b> và <b>tự động lọc sẵn Nhóm &amp; tuyến đường dây</b> mà bạn phụ trách.</li>
               </ol>
             </div>
 
             <h3>1.2. Ý nghĩa trạng thái kết nối</h3>
             <ul>
-              <li><span class="badge b-green">Kết nối: Bình thường</span> — Đường truyền và máy chủ lưu trữ sẵn sàng, có thể lập và lưu phiếu ngay.</li>
-              <li><span class="badge b-red">Kết nối: Mất kết nối</span> — Điện thoại đang mất mạng 4G/Wi-Fi hoặc tạm gián đoạn kết nối. Không nhấn đóng trang khi đang nhập dở; chờ tín hiệu chuyển về màu xanh rồi nhấn lưu.</li>
+              <li><span class="badge b-green">Kết nối: Bình thường</span> (chấm tròn <b>Xanh</b> trên Mobile) — Hệ thống đồng bộ sẵn sàng, thao tác lưu và cập nhật tức thì.</li>
+              <li><span class="badge b-red">Kết nối: Mất kết nối</span> (chấm tròn <b>Đỏ</b> trên Mobile) — Điện thoại đang mất sóng 4G/Wi-Fi. Giữ nguyên trang, di chuyển ra vùng có sóng đến khi chuyển sang Xanh rồi bấm lưu lại.</li>
             </ul>
           </div>
         </section>
@@ -75,28 +81,49 @@
         <!-- SECTION 2 -->
         <section class="card hdsd-sec" id="sec-2">
           <div class="card-body">
-            <h2>2. Theo dõi Công việc PCT / LCT theo Nhóm (Đồng bộ App Công Trường)</h2>
+            <h2>2. Tự động đồng bộ trực tiếp AppCT → SMS / Firebase &amp; Quy trình 3 trạng thái</h2>
             <p>
-              Mục <a href="cong-viec.html"><b>📅 Công việc PCT/LCT</b></a> tập hợp các <b>Phiếu công tác (PCT)</b> và <b>Lệnh công tác (LCT)</b> của Đội QLLĐ 2 (mã <code>.../LDCT-LD2-DD</code>) và <b>tự động phân loại về đúng Nhóm 1 – Nhóm 4</b> dựa trên MSNV / Họ tên của <b>Chỉ huy trực tiếp</b>.
+              Trang <a href="cong-viec.html"><b>📅 Công việc PCT/LCT</b></a> kết nối trực tiếp với <b>App Công Trường EVNHCMC</b> kết hợp lưu trạng thái thời gian thực trên <b>Firebase</b> để mọi nhóm công tác theo dõi và xác nhận việc ngay tại hiện trường.
             </p>
 
-            <h3>2.1. Quy trình 3 trạng thái tiếp nhận &amp; hoàn thành công việc</h3>
-            <ol>
-              <li>Vào menu <b>📅 Công việc PCT/LCT</b>, chọn <b>Nhóm</b> của mình và dùng <b>thanh lọc nhanh 3 trạng thái</b> ngay bên dưới: <b>Tất cả</b> • <b>🔴 Chưa tiếp nhận</b> • <b>🟡 Đã tiếp nhận</b> • <b>🟢 Đã hoàn thành</b>.</li>
-              <li><b>Bước 1 — Tiếp nhận việc:</b> Với công việc mới ở trạng thái <b>🔴 Chưa tiếp nhận</b>, CHTT hoặc Công nhân nhấn nút <b>✋ Tiếp nhận việc</b> để ghi nhận tự động Họ tên + thời gian nhận việc.</li>
-              <li><b>Bước 2 — Thực hiện &amp; Báo cáo:</b> Khi đang ở <b>🟡 Đã tiếp nhận</b>, có thể bấm <b>📋 Lập phiếu KTĐK</b> (khi lưu phiếu KTĐK hệ thống tự động đánh dấu hoàn thành &amp; gắn mã phiếu liên kết) hoặc bấm <b>✅ Hoàn thành việc</b> để nhập kết quả ngắn + chụp ảnh minh chứng hiện trường.</li>
-              <li><b>Bước 3 — Tra cứu:</b> Việc ở <b>🟢 Đã hoàn thành</b> hiển thị đầy đủ lịch sử tiếp nhận/hoàn thành và nút <b>👁️ Xem ảnh / Báo cáo hoàn thành</b>. Khi đồng bộ lại từ AppCT, trạng thái đã tiếp nhận/hoàn thành luôn được <b>giữ nguyên</b>, không bị ghi đè.</li>
-            </ol>
+            <h3>2.1. Cơ chế tự động đồng bộ trực tiếp từ App Công Trường (không cần xuất file tay)</h3>
+            <div class="tip-box">
+              🔄 <b>Đồng bộ hoàn toàn tự động:</b> Hệ thống tự động lấy mới toàn bộ <b>Phiếu công tác (PCT)</b> và <b>Lệnh công tác (LCT)</b> của Đội QLLĐ 2 (Tổ Đường dây) từ App Công Trường theo chu kỳ <b>15 phút/lần</b>, tự động đối chiếu MSNV/Họ tên <b>Chỉ huy trực tiếp</b> để chia chính xác về <b>Nhóm 1 – Nhóm 4</b> và đổ thẳng lên cả Mobile lẫn Laptop.
+            </div>
+            <ul>
+              <li>Khi mở trang <b>📅 Công việc PCT/LCT</b>, huy hiệu xanh <span class="badge b-green">🟢 AppCT tự động • HH:mm dd/MM/yyyy</span> hiển thị thời điểm đồng bộ mới nhất.</li>
+              <li>Bấm nút <b>🔄 Đồng bộ AppCT ngay</b> (có sẵn trên cả Mobile &amp; Laptop) bất cứ lúc nào để tải mới ngay danh sách PCT/LCT vừa cập nhật.</li>
+              <li><b>Quy tắc bảo toàn trạng thái trên Firebase (không ghi đè):</b> Mọi thao tác <i>Tiếp nhận việc</i> và <i>Hoàn thành việc</i> của anh em được lưu riêng theo thời gian thực trên Firebase (<code>work_tasks</code>) gắn với <b>Số phiếu/lệnh</b>. Khi hệ thống tự đồng bộ lại từ AppCT (hoặc khi nạp file Excel dự phòng), những phiếu đang ở trạng thái <b>Đã tiếp nhận</b> hoặc <b>Đã hoàn thành</b> sẽ <b>giữ nguyên 100% trạng thái, tên người nhận, thời gian và ảnh báo cáo</b> — chỉ cập nhật thông tin thay đổi từ AppCT.</li>
+            </ul>
 
-            <h3>2.2. Cách đồng bộ danh sách PCT / LCT mới từ App Công Trường</h3>
+            <h3>2.2. Thanh lọc nhanh 3 trạng thái &amp; Vòng đời tiếp nhận công việc</h3>
+            <p>Ngay bên dưới hàng chọn <b>Nhóm</b> là <b>Thanh lọc nhanh 4 nút</b> (cuộn ngang 1 tay cao <code>38px</code> trên Mobile), tự động tính lại số đếm theo Nhóm đang chọn:</p>
+            <ul>
+              <li><b>Tất cả (x)</b> — Xem toàn bộ công việc của Nhóm đang chọn.</li>
+              <li><b>🔴 Chưa tiếp nhận (x)</b> — Trạng thái mặc định của mọi PCT/LCT mới đồng bộ từ AppCT hoặc việc mới giao trực tiếp.</li>
+              <li><b>🟡 Đã tiếp nhận (x)</b> — Công việc đã có CHTT / Công nhân xác nhận nhận việc và đang triển khai.</li>
+              <li><b>🟢 Đã hoàn thành (x)</b> — Công việc đã báo cáo kết quả kèm ảnh minh chứng hoặc đã lập xong Phiếu KTĐK liên kết.</li>
+            </ul>
+
             <div class="step-box">
+              <b>Thao tác trực tiếp trên từng Thẻ công việc:</b>
               <ol>
-                <li>Mở <b>App Công Trường</b> (<a href="https://appct.evnhcmc.vn/work-plan" target="_blank" rel="noopener">appct.evnhcmc.vn</a>) → vào mục <b>Phiếu công tác</b> hoặc <b>Lệnh công tác</b>.</li>
-                <li>Nhấn <b>Bộ lọc</b> → chọn khoảng <b>Thời gian ≤ 3 tháng</b> (quy định xuất file của AppCT) → nhấn nút <b>Export</b> để tải file <code>.xlsx</code>.</li>
-                <li>Quay lại trang <b>📅 Công việc PCT/LCT</b> trên hệ thống SMS → nhấn nút <b>📥 Nạp file Excel từ App Công Trường</b> và chọn file vừa tải.</li>
-                <li>Hệ thống tự lọc đúng các phiếu của Đội QLLĐ 2, tự ghép Nhóm 1–4 và đồng bộ ngay cho toàn bộ anh em trong Đội.</li>
+                <li><b>Khi ở 🔴 Chưa tiếp nhận:</b> Nhấn nút nổi bật <b>✋ Tiếp nhận việc</b> → hệ thống tự ghi nhận <i>Họ tên, chức vụ và giờ phút tiếp nhận</i> lên Firebase và chuyển thẻ sang <b>🟡 Đã tiếp nhận</b>.</li>
+                <li><b>Khi ở 🟡 Đã tiếp nhận:</b> Thẻ hiển thị dòng <i>"Đã tiếp nhận bởi [Họ tên] lúc [HH:mm dd/MM]"</i> cùng 2 nút:
+                  <ul>
+                    <li><b>📋 Lập phiếu KTĐK:</b> Chuyển thẳng sang trang KTĐK Ngày đã điền sẵn Nhóm, số PCT/LCT và liên kết mã việc. Ngay khi bạn lưu xong Phiếu KTĐK, công việc sẽ <b>tự động chuyển sang 🟢 Đã hoàn thành</b> và gắn sẵn mã phiếu KTĐK liên kết!</li>
+                    <li><b>✅ Hoàn thành việc:</b> Mở hộp thoại nhập kết quả ngắn gọn + chụp/chọn tối đa <b>4 ảnh minh chứng hiện trường</b> (tự nén &amp; đóng dấu thời gian) rồi xác nhận hoàn thành.</li>
+                  </ul>
+                </li>
+                <li><b>Khi ở 🟢 Đã hoàn thành:</b> Hiển thị nhãn xanh <b>✓ Đã hoàn thành</b>, thời điểm hoàn tất, mã phiếu liên kết (nếu có) và nút <b>👁️ Xem ảnh / Báo cáo hoàn thành</b> để kiểm tra lại toàn bộ nhật ký &amp; phóng to ảnh hiện trường.</li>
               </ol>
             </div>
+
+            <h3>2.3. Giao việc trực tiếp &amp; Nạp Excel dự phòng (trên Laptop)</h3>
+            <ul>
+              <li><b>+ Giao việc trực tiếp (DIRECT):</b> Lãnh đạo Đội / Tổ trưởng dùng trên Laptop để giao nhanh các đầu việc phát sinh ngoài PCT/LCT cho từng Nhóm; việc mới giao tự động vào hàng chờ <b>🔴 Chưa tiếp nhận</b> trên điện thoại của Nhóm đó ngay lập tức.</li>
+              <li><b>📥 Nạp Excel AppCT (dự phòng):</b> Trong trường hợp cần nhập bổ sung lịch sử từ file <code>Export</code> của App Công Trường (chọn lọc thời gian <b>≤ 3 tháng</b> trên AppCT), chỉ cần chọn file <code>.xlsx</code> — hệ thống tự lọc đúng Đội QLLĐ 2, tự chia Nhóm 1–4 và không ghi đè các phiếu đã tiếp nhận/hoàn thành trên Firebase.</li>
+            </ul>
           </div>
         </section>
 
@@ -104,18 +131,13 @@
         <section class="card hdsd-sec" id="sec-3">
           <div class="card-body">
             <h2>3. Lập Phiếu Kiểm Tra Định Kỳ Ngày (1 tháng/lần)</h2>
-            <p>Sử dụng trang <a href="index.html"><b>📋 KTĐK Ngày</b></a> để thực hiện kiểm tra định kỳ hàng tháng cho tất cả tuyến đường dây 110kV/220kV của Đội QLLĐ 2.</p>
+            <p>Sử dụng trang <a href="index.html"><b>📋 KTĐK Ngày</b></a> để kiểm tra định kỳ hàng tháng cho các tuyến đường dây 110kV/220kV của Đội QLLĐ 2.</p>
             <ol>
-              <li><b>Bước 1 — Chọn thông tin chung:</b> Chọn <i>Tháng KTĐK</i>, <i>Ngày kiểm tra</i>, <i>Nhóm kiểm tra</i> và chọn <b>Tuyến đường dây</b> từ danh sách thả xuống (tránh gõ tay sai tên tuyến).</li>
-              <li><b>Bước 2 — Kiểm tra các hạng mục I → V:</b> Mặc định các hạng mục ở trạng thái <b>✓ BT (Bình thường)</b> để tiết kiệm thao tác. Khi phát hiện tồn tại ở hạng mục nào, nhấn nút <b>⚠️ Bất thường</b> ngay dòng đó.</li>
-              <li><b>Bước 3 — Khai báo chi tiết bất thường:</b> Chọn nhanh <b>Vị trí trụ</b> (hoặc <b>Khoảng trụ Từ trụ – Đến trụ</b>) từ danh sách trụ chuẩn của tuyến, chọn mức độ, mô tả ngắn gọn và đề xuất hướng xử lý. Có thể bấm <i>+ Thêm vị trí bất thường</i> nếu 1 hạng mục có nhiều trụ bị lỗi.</li>
-              <li><b>Bước 4 — Chụp ảnh minh chứng &amp; GPS:</b> Nhấn vào ô tải ảnh để chụp trực tiếp từ camera điện thoại. Hệ thống tự nén ảnh gọn nhẹ và đóng dấu ngày giờ + tọa độ GPS.</li>
-              <li><b>Bước 5 — Lưu &amp; Xuất báo cáo chuẩn:</b> Nhấn <b>🚀 Lưu Phiếu KTĐK</b>. Sau khi lưu, phiếu xuất hiện ngay ở cột phải kèm 2 nút:
-                <ul>
-                  <li><b>📥 Xuất Excel Chuẩn (.xlsx):</b> Xuất đúng mẫu bảng biểu báo cáo KTĐK tháng của Đội QLLĐ 2.</li>
-                  <li><b>🖨️ In / PDF Chuẩn:</b> Mở khung xem trước bản in chuẩn ngay trong trang (không bị trình duyệt điện thoại chặn popup) để lưu PDF hoặc in ký tên.</li>
-                </ul>
-              </li>
+              <li><b>Bước 1 — Chọn tuyến:</b> Chọn <i>Kỳ tháng</i>, <i>Ngày kiểm tra</i>, <i>Nhóm kiểm tra</i> và chọn <b>Tuyến đường dây</b> từ danh sách thả xuống chuẩn (nếu mở từ nút <i>📋 Lập phiếu KTĐK</i> ở mục Công việc PCT/LCT, Nhóm và mã phiếu đã được điền sẵn).</li>
+              <li><b>Bước 2 — Đánh dấu hạng mục I → V:</b> Mặc định các hạng mục ở trạng thái <b>✓ BT (Bình thường)</b>. Khi có tồn tại ở hạng mục nào, chạm nút <b>⚠️ Bất thường</b> ngay dòng đó.</li>
+              <li><b>Bước 3 — Khai báo vị trí trụ bất thường:</b> Chọn nhanh <b>Vị trí trụ</b> (hoặc <b>Khoảng trụ Từ trụ – Đến trụ</b>) từ danh sách trụ chuẩn của tuyến, mô tả ngắn tình trạng và đề xuất xử lý. Có thể bấm <i>+ Thêm vị trí bất thường</i> nếu 1 hạng mục có nhiều trụ bị lỗi.</li>
+              <li><b>Bước 4 — Chụp ảnh minh chứng &amp; GPS:</b> Nhấn nút <b>📷 Chụp ảnh minh chứng</b> để chụp trực tiếp từ camera điện thoại. Ảnh tự động nén gọn và đóng dấu ngày giờ + tọa độ GPS + vị trí trụ.</li>
+              <li><b>Bước 5 — Lưu &amp; Xuất báo cáo chuẩn:</b> Nhấn <b>🚀 Lưu Phiếu Kiểm Tra Định Kỳ</b>. Nếu phiếu được mở từ một công việc PCT/LCT đã tiếp nhận, công việc đó sẽ <b>tự động chuyển sang Đã hoàn thành</b>. Sau khi lưu, có thể bấm <b>📥 Excel (.xlsx)</b> hoặc <b>🖨️ In / PDF Chuẩn</b> ngay trên thẻ phiếu.</li>
             </ol>
           </div>
         </section>
@@ -124,7 +146,7 @@
         <section class="card hdsd-sec" id="sec-4">
           <div class="card-body">
             <h2>4. Hướng dẫn 4 Báo cáo Chuyên đề Định kỳ</h2>
-            <p>Mỗi báo cáo chuyên đề được tách thành một trang riêng gọn nhẹ, có sẵn công cụ <b>nạp nhanh danh sách trụ / 6 điểm khóa néo</b> và <b>cảnh báo kỹ thuật tự động theo quy định</b>:</p>
+            <p>Mỗi nghiệp vụ chuyên đề được tách thành 1 trang riêng siêu nhẹ, có sẵn nút <b>nạp nhanh trụ / 6 điểm khóa néo</b> và <b>cảnh báo kỹ thuật tự động theo quy định</b>:</p>
 
             <div class="table-wrap" style="margin:10px 0 12px;">
               <table class="data-tbl">
@@ -138,16 +160,16 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><a href="kt-dem.html"><b>🌙 KT Đêm</b></a></td>
+                    <td><a href="kt-dem.html"><b>🌙 KTĐK Đêm</b></a></td>
                     <td>Biên bản KTĐK đêm (14 cột)</td>
                     <td>1 quý/lần (Q1–Q4)</td>
                     <td>Nạp nhanh 5 trụ đầu tuyến; theo dõi phóng điện vầng quang, tiếp xúc lèo, đèn báo không.</td>
                   </tr>
                   <tr>
-                    <td><a href="nhiet-do.html"><b>🌡️ Nhiệt Độ</b></a></td>
+                    <td><a href="nhiet-do.html"><b>🌡️ Đo Nhiệt độ</b></a></td>
                     <td>Mẫu 10 — Điều 28 QTVH</td>
                     <td>6 tháng/lần (L1, L2)</td>
-                    <td>Bấm 1 nút tạo nhanh <b>6 điểm khóa néo (1A..2C)</b>; tự tính <b>ΔT = T<sub>đo</sub> − T<sub>dây</sub></b>: cảnh báo vàng khi <b>≥ 5°C</b>, cảnh báo đỏ khẩn khi <b>≥ 15°C</b>.</td>
+                    <td>1 nút tạo nhanh <b>6 điểm khóa néo (1A..2C)</b>; tự tính <b>ΔT = T<sub>đo</sub> − T<sub>dây</sub></b>: cảnh báo vàng <b>≥ 5°C</b>, cảnh báo đỏ khẩn <b>≥ 15°C</b>.</td>
                   </tr>
                   <tr>
                     <td><a href="pha-dat.html"><b>📏 Pha – Đất</b></a></td>
@@ -156,17 +178,17 @@
                     <td>Nạp nhanh khoảng trụ; tự cảnh báo vàng <b>&lt; 8m</b> (vị trí điển hình) và cảnh báo đỏ vi phạm an toàn <b>&lt; 7m</b> (110kV) / <b>&lt; 8m</b> (220kV).</td>
                   </tr>
                   <tr>
-                    <td><a href="dien-tro.html"><b>⚡ Điện Trở</b></a></td>
+                    <td><a href="dien-tro.html"><b>⚡ Điện trở tiếp đất</b></a></td>
                     <td>Mẫu 11 — Điều 29 QTVH</td>
                     <td>1 năm/lần</td>
-                    <td>Nhập tối đa 4 tia (R1–R4), tự lấy R<sub>max</sub>; cảnh báo khi <b>&gt; 10Ω</b> (cần đo điện trở suất đất ρ) và cảnh báo khẩn nếu nằm đoạn <b>≤ 2km gần trạm</b>.</td>
+                    <td>Nhập tối đa 4 tia (R1–R4), tự lấy R<sub>max</sub>; cảnh báo khi <b>&gt; 10Ω</b> (cần đo điện trở suất đất ρ) và cảnh báo khẩn nếu thuộc đoạn <b>≤ 2km gần trạm</b>.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div class="tip-box">
-              💡 <b>Mẹo xuất gộp trọn kỳ:</b> Ở góc phải phía trên mỗi trang chuyên đề đều có nút <b>📦 Xuất Excel Trọn Kỳ (.xlsx)</b> giúp Cán bộ kỹ thuật xuất toàn bộ các tuyến trong quý/đợt/năm thành 1 file Excel tổng hợp duy nhất.
+              💡 <b>Xuất Excel gộp trọn kỳ (trên Laptop):</b> Khi mở trên máy tính/Laptop, góc phải mỗi trang chuyên đề có nút <b>📦 Xuất Excel Trọn Kỳ (.xlsx)</b> để xuất gộp toàn bộ tuyến trong quý/đợt/năm thành 1 file Excel tổng hợp.
             </div>
           </div>
         </section>
@@ -174,13 +196,13 @@
         <!-- SECTION 5 -->
         <section class="card hdsd-sec" id="sec-5">
           <div class="card-body">
-            <h2>5. Ghi nhận sự cố / thông tin hiện trường nhanh</h2>
-            <p>Dùng trang <a href="ghi-nhan.html"><b>📝 Ghi nhận nhanh</b></a> khi đi tuần tra đột xuất, phát hiện vi phạm hành lang an toàn lưới điện, cây xanh có nguy cơ ngã đổ, công trình thi công gần đường dây hoặc sự cố cần báo cáo khẩn về Đội.</p>
+            <h2>5. Ghi nhận hiện trường nhanh</h2>
+            <p>Dùng trang <a href="ghi-nhan.html"><b>📝 Ghi nhận nhanh</b></a> khi đi tuần tra đột xuất, phát hiện vi phạm hành lang, cây xanh nguy cơ ngã đổ, công trình thi công gần đường dây hoặc sự cố cần báo cáo gấp về Đội.</p>
             <ol>
-              <li>Chọn <b>Nhóm</b>, <b>Tuyến đường dây</b>, <b>Vị trí trụ</b> (hoặc nhập địa chỉ cụ thể).</li>
-              <li>Chọn <b>Mức độ ưu tiên</b> (<i>Thấp / Bình thường / Cao / Khẩn cấp</i>) và nhập ngắn gọn diễn biến hiện trường.</li>
-              <li>Bấm <b>📍 Lấy GPS</b> để đính kèm tọa độ chính xác, chụp 1–4 ảnh hiện trường rồi nhấn <b>🚀 Gửi thông tin hiện trường</b>.</li>
-              <li>Lãnh đạo Đội và Tổ trưởng nhận thông tin ngay lập tức ở cột bên phải và có thể cập nhật trạng thái xử lý (<i>Mới tiếp nhận → Đang xử lý → Đã hoàn thành</i>).</li>
+              <li>Chọn nhanh <b>Tuyến đường dây</b> &amp; <b>Vị trí trụ</b> (hoặc nhập địa chỉ cụ thể).</li>
+              <li>Chọn <b>Mức độ ưu tiên</b> (<i>Thấp / Bình thường / Cao / Khẩn cấp</i>) và nhập diễn biến ngắn gọn.</li>
+              <li>Nhấn nút <b>📍 Lấy GPS</b> để ghi tọa độ chính xác, nhấn <b>📷 Chụp ảnh minh chứng</b> rồi bấm <b>🚀 Gửi thông tin hiện trường</b>.</li>
+              <li>Thông tin hiển thị tức thì (realtime) về Lãnh đạo Đội và Tổ trưởng để cập nhật tiến độ xử lý (<i>Mới tiếp nhận → Đang xử lý → Đã hoàn thành</i>).</li>
             </ol>
           </div>
         </section>
@@ -188,8 +210,8 @@
         <!-- SECTION 6 -->
         <section class="card hdsd-sec" id="sec-6">
           <div class="card-body">
-            <h2>6. Phân quyền phê duyệt &amp; Trang Quản trị hệ thống</h2>
-            <p>Hệ thống áp dụng phân quyền 2 lớp (kiểm tra cả trên giao diện web và máy chủ lưu trữ) theo bảng sau:</p>
+            <h2>6. Phân quyền phê duyệt &amp; Trang Quản trị hệ thống (Laptop)</h2>
+            <p>Hệ thống áp dụng kiểm soát quyền 2 lớp (trên giao diện và trên máy chủ lưu trữ) theo vai trò nhân sự Đội QLLĐ 2:</p>
 
             <div class="table-wrap" style="margin:10px 0 12px;">
               <table class="data-tbl">
@@ -204,32 +226,32 @@
                   <tr>
                     <td><b>Lãnh đạo Đội</b></td>
                     <td><span class="badge b-red">LANH_DAO</span></td>
-                    <td>Toàn quyền: lập phiếu, phê duyệt hoàn tất, quản lý danh sách Gmail &amp; phân quyền 51 nhân sự, điều chỉnh cấu hình ngưỡng kỹ thuật trên <code>admin.html</code>.</td>
+                    <td>Toàn quyền: giao việc trực tiếp, phê duyệt hoàn tất KTĐK, quản lý Gmail &amp; phân quyền 51 nhân sự, điều chỉnh cấu hình ngưỡng kỹ thuật trên <code>admin.html</code>.</td>
                   </tr>
                   <tr>
                     <td><b>Tổ trưởng / CBKT</b></td>
                     <td><span class="badge b-amber">TO_TRUONG</span></td>
-                    <td>Lập phiếu, duyệt cấp Tổ trưởng, nạp file Excel PCT/LCT từ App Công Trường, quản lý nhân sự &amp; cấu hình trên <code>admin.html</code>.</td>
+                    <td>Giao việc trực tiếp, duyệt cấp Tổ trưởng, xuất báo cáo gộp trọn kỳ, quản lý nhân sự &amp; cấu hình trên <code>admin.html</code>.</td>
                   </tr>
                   <tr>
                     <td><b>Chỉ huy trực tiếp</b></td>
                     <td><span class="badge b-blue">CHTT</span></td>
-                    <td>Lập phiếu KTĐK, báo cáo chuyên đề, ghi nhận hiện trường nhanh, cập nhật tiến độ công việc PCT/LCT của nhóm.</td>
+                    <td>Tiếp nhận &amp; hoàn thành việc PCT/LCT của nhóm, lập phiếu KTĐK &amp; báo cáo chuyên đề, ghi nhận hiện trường nhanh.</td>
                   </tr>
                   <tr>
                     <td><b>Công nhân / Nhân viên</b></td>
                     <td><span class="badge b-cat">CONG_NHAN</span></td>
-                    <td>Xem công việc PCT/LCT, lập phiếu KTĐK &amp; báo cáo chuyên đề, gửi ghi nhận hiện trường kèm ảnh/GPS, xuất Excel/PDF.</td>
+                    <td>Tiếp nhận &amp; báo cáo hoàn thành việc, lập phiếu KTĐK &amp; báo cáo chuyên đề, gửi ghi nhận hiện trường kèm ảnh/GPS.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <h3>Thao tác trên trang <a href="admin.html">⚙️ Quản trị</a></h3>
+            <h3>Thao tác trên trang <a href="admin.html">⚙️ Quản trị</a> (mở trên Laptop / Máy tính)</h3>
             <ul>
-              <li><b>Cập nhật Gmail / Phân quyền nhân sự:</b> Tìm tên nhân viên → sửa cột Gmail, Chức vụ, Nhóm, Vai trò hoặc Trạng thái (<i>Hoạt động / Khóa</i>) → nhấn <b>💾 Lưu</b> ngay trên dòng đó.</li>
-              <li><b>Thêm nhân sự mới:</b> Nhấn <b>+ Thêm nhân sự</b> khi Đội tiếp nhận nhân sự mới để cấp quyền đăng nhập ngay lập tức.</li>
-              <li><b>Cấu hình ngưỡng cảnh báo:</b> Chỉnh sửa các ngưỡng ΔT nhiệt độ, khoảng cách Pha–Đất, giới hạn điện trở tiếp đất ở phần dưới và nhấn <b>💾 Lưu cấu hình</b>.</li>
+              <li><b>Cập nhật Gmail / Phân quyền nhân sự:</b> Tìm tên nhân viên → sửa Gmail, Chức vụ, Nhóm, Vai trò hoặc Trạng thái (<i>Hoạt động / Khóa</i>) → nhấn <b>💾 Lưu</b> ngay trên dòng đó.</li>
+              <li><b>Thêm nhân sự mới:</b> Nhấn <b>+ Thêm nhân sự</b> để cấp quyền đăng nhập ngay lập tức cho nhân viên mới.</li>
+              <li><b>Cấu hình ngưỡng cảnh báo:</b> Chỉnh ngưỡng ΔT nhiệt độ, khoảng cách Pha–Đất, điện trở tiếp đất và nhấn <b>💾 Lưu cấu hình</b>.</li>
             </ul>
           </div>
         </section>
@@ -239,16 +261,20 @@
           <div class="card-body">
             <h2>7. Câu hỏi &amp; Xử lý sự cố thường gặp (FAQ)</h2>
             <div class="warn-box">
-              <b>❓ Đăng nhập Google báo "Tài khoản chưa được cấp quyền"?</b><br/>
-              → Do bạn đang chọn nhầm tài khoản Gmail cá nhân khác chưa đăng ký. Hãy nhấn nút <b>🔄 Đổi Gmail</b> và chọn đúng email đã đăng ký với Đội QLLĐ 2, hoặc báo Tổ trưởng / CBKT cập nhật Gmail của bạn trong trang <b>⚙️ Quản trị</b>.
+              <b>❓ Tại sao trên điện thoại không thấy menu "⚙️ Quản trị", nút "Nạp Excel" hay "Xuất Excel trọn kỳ"?</b><br/>
+              → Đây là thiết kế chủ đích giúp giao diện điện thoại gọn nhẹ tối đa cho anh em thao tác ngoài hiện trường. Khi cần quản trị tài khoản, giao việc trực tiếp hoặc xuất báo cáo tổng hợp cả tháng/quý, vui lòng mở hệ thống trên <b>Laptop / Máy tính</b>.
             </div>
             <div class="warn-box">
-              <b>❓ Không nhấn lưu được khi đang ở khu vực sóng yếu?</b><br/>
-              → Kiểm tra trạng thái ở góc phải trên cùng. Nếu báo <b>Kết nối: Mất kết nối</b>, giữ nguyên tab trình duyệt (không tải lại trang), di chuyển ra chỗ có sóng 4G ổn định chờ chuyển sang <b>Kết nối: Bình thường</b> rồi bấm Lưu lại.
+              <b>❓ Khi hệ thống tự đồng bộ mới từ App Công Trường, các việc anh em đã bấm "Tiếp nhận" hoặc "Hoàn thành" có bị mất không?</b><br/>
+              → <b>Tuyệt đối không.</b> Mọi log tiếp nhận, người thực hiện, ghi chú và ảnh hoàn thành được lưu trên Firebase theo <i>Số phiếu/lệnh</i> và luôn được giữ nguyên khi đồng bộ lại dữ liệu từ AppCT.
+            </div>
+            <div class="warn-box">
+              <b>❓ Đăng nhập Google báo "Tài khoản chưa được cấp quyền"?</b><br/>
+              → Do điện thoại đang chọn nhầm Gmail cá nhân khác chưa đăng ký. Nhấn <b>🔄 Đổi Gmail</b> và chọn đúng tài khoản đã đăng ký với Đội QLLĐ 2, hoặc báo Tổ trưởng / CBKT cập nhật Gmail của bạn trên trang <b>⚙️ Quản trị</b>.
             </div>
             <div class="warn-box">
               <b>❓ Bấm "In / PDF Chuẩn" trên điện thoại không thấy cửa sổ bật ra?</b><br/>
-              → Hệ thống mở khung xem trước biểu mẫu <b>ngay trong trang hiện tại</b> (không dùng popup nên không bị trình duyệt chặn). Trong khung xem trước, bấm nút <b>🖨️ In / Lưu PDF</b> ở góc trên để lưu PDF vào điện thoại hoặc gửi Zalo/Email.
+              → Hệ thống mở khung xem trước biểu mẫu <b>ngay trong trang hiện tại</b> (không dùng popup nên không bị chặn). Trong khung xem trước, bấm nút <b>🖨️ In / Lưu PDF</b> ở góc trên để lưu PDF gửi Zalo/Email.
             </div>
             <div class="tip-box">
               📞 <b>Hỗ trợ kỹ thuật &amp; Cấp quyền tài khoản:</b> Liên hệ Ban Lãnh đạo Đội QLLĐ 2 hoặc Cán bộ kỹ thuật phụ trách quản trị hệ thống.
@@ -263,7 +289,6 @@
     import { initAppShell } from './app-shell.js';
     initAppShell('hdsd');
 
-    // Live search highlight/filter across HDSD sections
     const searchInput = document.getElementById('hdsdSearch');
     const sections = Array.from(document.querySelectorAll('.hdsd-sec'));
     searchInput.addEventListener('input', () => {
