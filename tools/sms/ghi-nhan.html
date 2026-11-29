@@ -251,6 +251,13 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = `GhiNhan_HienTruong_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     });
+
+    // Prefill from cong-viec.html (?nhom=...&pct=...)
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('pct')) {
+      qEl.tieuDe.value = `Ghi nhận hiện trường theo ${qp.get('pct')}`;
+      if (qp.get('nhom') && !qEl.donVi.value) qEl.donVi.value = qp.get('nhom');
+    }
   </script>
 </body>
 </html>

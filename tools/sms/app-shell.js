@@ -1,6 +1,7 @@
-// Shared App Shell for Đội QLLĐ 2 Portal (all lightweight HTML pages)
-// Provides: Unified Header, Nav Tabs, Simple Connection Pill ("Kết nối: Bình thường / Mất kết nối"),
-// Mandatory LĐ2 Gmail Auth + Role Badge, Lightbox, Toast, Image Compression & GPS helpers.
+// Shared App Shell for Đội QLLĐ 2 Portal (EVNHCMC App Công Trường Visual Sync)
+// Unified EVNHCMC Header + Logo, 9-page Nav Menu, Single Connection Status Pill
+// ("Kết nối: Bình thường / Mất kết nối"), Mandatory LĐ2 Gmail Auth + Avatar Badge,
+// Lightbox, Toast, Image Compression & GPS helpers.
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
@@ -12,9 +13,11 @@ export const APP_CONFIG = {
   API_SECRET_TOKEN: 'TNHT_2026_EVN_SECURE_KEY',
   SHEET_URL: 'https://docs.google.com/spreadsheets/d/1NGwvZzxBq_nM5z5WS7BlPkE62zbkV92M5LWd3vZ_taM/edit',
   DRIVE_URL: 'https://drive.google.com/drive/folders/1eX7JGORmY27JZF4sh2cF29yEYCQCALWP',
+  APPCT_URL: 'https://appct.evnhcmc.vn/work-plan',
   FB_QUICK_PATH: 'field_intake/records',
   FB_KTDK_PATH: 'field_intake/meta/ktdk_reports',
   FB_SETTINGS_PATH: 'field_intake/meta/app_settings',
+  FB_TASKS_PATH: 'field_intake/meta/appct_tasks',
   MAX_IMAGES: 10,
   MAX_IMG_DIM: 1600,
   JPEG_QUALITY: 0.82
@@ -37,13 +40,15 @@ export const auth = getAuth(fbApp);
 const googleProvider = new GoogleAuthProvider();
 
 const NAV_ITEMS = [
-  { key: 'ktdk',     href: 'index.html',    label: '📋 KTĐK Ngày (Tháng)' },
-  { key: 'ktd_dem',  href: 'kt-dem.html',   label: '🌙 KT Đêm (Quý)' },
-  { key: 'nhiet_do', href: 'nhiet-do.html', label: '🌡️ Nhiệt Độ (Mẫu 10)' },
-  { key: 'pha_dat',  href: 'pha-dat.html',  label: '📏 Pha – Đất (Mẫu 9)' },
-  { key: 'dien_tro', href: 'dien-tro.html', label: '⚡ Điện Trở (Mẫu 11)' },
-  { key: 'quick',    href: 'ghi-nhan.html', label: '📝 Ghi nhận nhanh' },
-  { key: 'admin',    href: 'admin.html',    label: '⚙️ Quản trị' }
+  { key: 'cong_viec', href: 'cong-viec.html', label: '📅 Công việc PCT/LCT' },
+  { key: 'ktdk',      href: 'index.html',     label: '📋 KTĐK Ngày' },
+  { key: 'ktd_dem',   href: 'kt-dem.html',    label: '🌙 KT Đêm' },
+  { key: 'nhiet_do',  href: 'nhiet-do.html',  label: '🌡️ Nhiệt Độ' },
+  { key: 'pha_dat',   href: 'pha-dat.html',   label: '📏 Pha – Đất' },
+  { key: 'dien_tro',  href: 'dien-tro.html',  label: '⚡ Điện Trở' },
+  { key: 'quick',     href: 'ghi-nhan.html',  label: '📝 Ghi nhận nhanh' },
+  { key: 'admin',     href: 'admin.html',     label: '⚙️ Quản trị' },
+  { key: 'hdsd',      href: 'hdsd.html',      label: '📘 HDSD' }
 ];
 
 export function escapeHtml(str) {
@@ -62,25 +67,32 @@ export function isAdminProfile(profile) {
   return profile.role === 'LANH_DAO' || profile.role === 'TO_TRUONG' || profile.email === 'deptc.gvatvsld@gmail.com';
 }
 
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'LĐ';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 export function initAppShell(activePageKey, onAuthUpdated = null) {
-  // Inject unified Header + Nav + Auth Banner + Modals + Lightbox + Toast
   const headerHtml = `
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="index.html">
-          <div class="brand-icon">LĐ2</div>
+          <img class="brand-logo" src="evnhcmc-logo.png" alt="EVNHCMC" />
+          <span class="brand-divider"></span>
           <div>
-            <div class="brand-title">Đội QLLĐ 2 — Kiểm Tra Định Kỳ &amp; Hiện Trường</div>
+            <div class="brand-title">ĐỘI QLLĐ 2 — GIÁM SÁT HIỆN TRƯỜNG</div>
             <div class="brand-sub">Công ty Lưới điện Cao thế TP.HCM</div>
           </div>
         </a>
         <div class="status-group">
-          <span class="pill" id="connStatusPill">
+          <span class="pill conn-warn" id="connStatusPill">
             <span class="dot warn" id="connDot"></span>
             <span id="connStatusText">Kết nối: Đang kiểm tra...</span>
           </span>
           <span id="authProfilePill" class="auth-user-pill hidden"></span>
-          <button class="pill" id="authBtn" type="button">🔐 Đăng nhập Gmail LĐ2</button>
+          <button class="pill pill-login" id="authBtn" type="button">🔐 Đăng nhập Gmail LĐ2</button>
         </div>
       </div>
     </header>
@@ -97,7 +109,7 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
 
     <div class="auth-banner-wrap">
       <div id="authGateBanner" class="auth-banner guest">
-        <span id="authBannerText">🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn cập nhật thông tin hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.</span>
+        <span id="authBannerText">🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật thông tin hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.</span>
         <button type="button" class="btn btn-primary btn-sm" id="authBannerBtn">🔐 Đăng nhập Gmail Đội QLLĐ 2</button>
       </div>
     </div>
@@ -115,8 +127,8 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
 
     <div class="auth-modal-bg" id="authGateModal">
       <div class="auth-modal-card">
-        <div style="font-size:36px;margin-bottom:8px;">🔐</div>
-        <h3 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px;">Yêu cầu đăng nhập Gmail Đội QLLĐ 2</h3>
+        <img src="evnhcmc-logo.png" alt="EVNHCMC" style="height:34px;margin-bottom:10px;" />
+        <h3 style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px;">Yêu cầu đăng nhập Gmail Đội QLLĐ 2</h3>
         <p id="authModalMsg" style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
           Để cập nhật hoặc phê duyệt thông tin, nhân viên bắt buộc đăng nhập bằng tài khoản Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.
         </p>
@@ -133,7 +145,6 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   document.body.insertAdjacentHTML('afterbegin', headerHtml);
   document.body.insertAdjacentHTML('beforeend', overlaysHtml);
 
-  // Toast & Lightbox
   const toastWrap = document.getElementById('toastWrap');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
@@ -168,15 +179,19 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   let fbOk = null;
   let gasOk = null;
   function updateUnifiedConnection() {
+    const pill = document.getElementById('connStatusPill');
     const dot = document.getElementById('connDot');
     const txt = document.getElementById('connStatusText');
     if (fbOk === true && gasOk !== false) {
+      pill.className = 'pill conn-ok';
       dot.className = 'dot ok';
       txt.textContent = 'Kết nối: Bình thường';
     } else if (fbOk === false || gasOk === false) {
+      pill.className = 'pill conn-err';
       dot.className = 'dot err';
       txt.textContent = 'Kết nối: Mất kết nối';
     } else {
+      pill.className = 'pill conn-warn';
       dot.className = 'dot warn';
       txt.textContent = 'Kết nối: Đang kiểm tra...';
     }
@@ -240,6 +255,7 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     if (!currentUser) {
       authorizedProfile = null;
       pill.classList.add('hidden');
+      authBtn.className = 'pill pill-login';
       authBtn.textContent = '🔐 Đăng nhập Gmail LĐ2';
       banner.className = 'auth-banner guest';
       bText.innerHTML = `🔒 <b>Chế độ chỉ xem:</b> Nhân viên muốn lập phiếu, cập nhật thông tin hoặc phê duyệt bắt buộc đăng nhập bằng Gmail đã đăng ký trong danh sách <b>Đội QLLĐ 2</b>.`;
@@ -249,15 +265,17 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
       authorizedProfile = findEmployeeByEmail(ld2Roster, currentUser.email);
       if (authorizedProfile) {
         pill.className = 'auth-user-pill';
-        pill.textContent = `👤 ${authorizedProfile.name} • ${authorizedProfile.chucVu} (${authorizedProfile.nhom})`;
-        authBtn.textContent = '🚪 Đăng xuất';
+        pill.innerHTML = `<span class="avatar-badge">${escapeHtml(getInitials(authorizedProfile.name))}</span><span>${escapeHtml(authorizedProfile.name)} • ${escapeHtml(authorizedProfile.chucVu)} (${escapeHtml(authorizedProfile.nhom)})</span>`;
+        authBtn.className = 'pill';
+        authBtn.textContent = 'Đăng xuất';
         banner.className = 'auth-banner ok';
         bText.innerHTML = `✅ <b>${escapeHtml(authorizedProfile.name)}</b> (MSNV: ${escapeHtml(authorizedProfile.msnv)}) — <b>${escapeHtml(authorizedProfile.chucVu)}</b> • <b>${escapeHtml(authorizedProfile.nhom)}</b> <span style="opacity:0.78;">(${escapeHtml(currentUser.email)})</span>`;
-        bBtn.textContent = '🚪 Đăng xuất';
+        bBtn.textContent = 'Đăng xuất';
         bBtn.className = 'btn btn-outline btn-sm';
       } else {
         pill.className = 'auth-user-pill denied';
-        pill.textContent = `⛔ ${currentUser.email} (Chưa đăng ký)`;
+        pill.innerHTML = `<span class="avatar-badge">!</span><span>${escapeHtml(currentUser.email)} (Chưa đăng ký)</span>`;
+        authBtn.className = 'pill pill-login';
         authBtn.textContent = '🔄 Đổi Gmail';
         banner.className = 'auth-banner denied';
         bText.innerHTML = `⛔ <b>Tài khoản chưa được cấp quyền:</b> Email <b>${escapeHtml(currentUser.email)}</b> chưa có trong danh sách Gmail đăng ký của <b>Đội QLLĐ 2</b>. Bạn chỉ có quyền xem.`;
@@ -280,7 +298,6 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
     }
   });
 
-  // Live refresh roster from Sheet DM_NhanSu_LD2
   fetch(`${APP_CONFIG.GAS_WEBAPP_URL}?action=roster`)
     .then((r) => r.json())
     .then((d) => {

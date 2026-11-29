@@ -665,6 +665,20 @@
       } catch (err) { showToast(`Lỗi đồng bộ: ${escapeHtml(err.message)}`, 'error'); }
       finally { b.disabled = false; b.textContent = '🔄 Đồng bộ dữ liệu'; }
     });
+
+    // Prefill from cong-viec.html (?nhom=...&pct=...&note=...)
+    const params = new URLSearchParams(window.location.search);
+    const qNhom = params.get('nhom');
+    const qPct = params.get('pct');
+    const qNote = params.get('note');
+    if (qNhom && KTDK_TEAMS.includes(qNhom)) {
+      kEl.nhom.value = qNhom;
+      populateRouteDropdown();
+    }
+    if (qPct) {
+      kEl.nhanXet.value = `- Thực hiện theo ${qPct}${qNote ? ': ' + qNote : ''}.\n- Đường dây vận hành an toàn, ổn định.`;
+      showToast(`Đã điền sẵn thông tin theo <b>${escapeHtml(qPct)}</b>`, 'info', 4000);
+    }
   </script>
 </body>
 </html>
