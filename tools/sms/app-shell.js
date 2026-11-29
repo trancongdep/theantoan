@@ -6,7 +6,7 @@
 //   + Full User Profile + Full 9-item Horizontal Menu (including ⚙️ Quản trị).
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { DEFAULT_LD2_ROSTER, findEmployeeByEmail, formatEmployeeLabel } from './ld2-auth.js';
 
@@ -20,6 +20,8 @@ export const APP_CONFIG = {
   FB_KTDK_PATH: 'field_intake/meta/ktdk_reports',
   FB_SETTINGS_PATH: 'field_intake/meta/app_settings',
   FB_TASKS_PATH: 'field_intake/meta/appct_tasks',
+  FB_LOGIN_LOGS_PATH: 'field_intake/meta/login_logs',
+  FB_LAST_LOGIN_PATH: 'field_intake/meta/user_last_login',
   MAX_IMAGES: 10,
   MAX_IMG_DIM: 1600,
   JPEG_QUALITY: 0.82
@@ -373,20 +375,112 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   document.getElementById('authModalCloseBtn').addEventListener('click', () => authGateModal.classList.remove('open'));
   authGateModal.addEventListener('click', (e) => { if (e.target === authGateModal) authGateModal.classList.remove('open'); });
 
+  // Login / Logout / Denied Audit Logger (session-deduplicated across page navigations)
+  const SESSION_LOG_KEY = 'ld2_auth_session_logged_v1';
+  let isInteractiveLogin = false;
+
+  function detectClientInfo() {
+    const ua = navigator.userAgent || '';
+    const isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth <= 767;
+    const os = /iPhone|iPad|iPod/i.test(ua) ? 'iOS'
+      : (/Android/i.test(ua) ? 'Android'
+        : (/Windows/i.test(ua) ? 'Windows'
+          : (/Mac/i.test(ua) ? 'macOS' : 'Khác')));
+    const br = /Edg\//i.test(ua) ? 'Edge'
+      : (/Chrome\//i.test(ua) ? 'Chrome'
+        : (/Safari\//i.test(ua) ? 'Safari'
+          : (/Firefox\//i.test(ua) ? 'Firefox' : 'Trình duyệt')));
+    return {
+      deviceType: isMob ? 'Mobile' : 'Desktop',
+      deviceLabel: `${isMob ? '📱 Mobile' : '💻 Desktop'} (${os} • ${br})`,
+      screen: `${window.innerWidth}×${window.innerHeight}`,
+      page: (window.location.pathname.split('/').pop() || 'index.html')
+    };
+  }
+
+  function nowVnDateTimeSec() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  async function recordAuthEvent(eventType, user, profile) {
+    if (!user) return;
+    const cli = detectClientInfo();
+    const logId = `AUTH_${Date.now()}_${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const entry = {
+      logId,
+      timestamp: nowVnDateTimeSec(),
+      tsMs: Date.now(),
+      eventType, // 'LOGIN_OK' | 'LOGIN_DENIED' | 'LOGOUT'
+      uid: user.uid || '',
+      email: user.email || '',
+      msnv: profile?.msnv || '',
+      hoTen: profile?.name || user.displayName || '(Chưa đăng ký)',
+      chucVu: profile?.chucVu || '',
+      nhom: profile?.nhom || '',
+      role: profile?.role || '',
+      page: cli.page,
+      deviceType: cli.deviceType,
+      deviceLabel: cli.deviceLabel,
+      screen: cli.screen
+    };
+
+    try {
+      await set(ref(db, `${APP_CONFIG.FB_LOGIN_LOGS_PATH}/${logId}`), entry);
+      if (eventType === 'LOGIN_OK' && user.email) {
+        const emailKey = user.email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        await set(ref(db, `${APP_CONFIG.FB_LAST_LOGIN_PATH}/${emailKey}`), {
+          email: user.email.toLowerCase(),
+          msnv: entry.msnv,
+          hoTen: entry.hoTen,
+          timestamp: entry.timestamp,
+          tsMs: entry.tsMs,
+          deviceLabel: entry.deviceLabel,
+          page: entry.page
+        });
+      }
+    } catch (e) {
+      console.warn('Login log Firebase write failed:', e);
+    }
+
+    // Mirror authorized events to Google Sheet tab NhatKy_DangNhap
+    if (profile && (eventType === 'LOGIN_OK' || eventType === 'LOGOUT')) {
+      fetch(APP_CONFIG.GAS_WEBAPP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'logAuthEvent',
+          apiToken: APP_CONFIG.API_SECRET_TOKEN,
+          actorEmail: profile.email || user.email,
+          log: entry
+        })
+      }).catch(() => {});
+    }
+  }
+
   async function triggerGoogleLogin() {
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     try {
+      isInteractiveLogin = true;
       await signInWithPopup(auth, googleProvider);
       authGateModal.classList.remove('open');
       closeDrawer();
     } catch (err) {
+      isInteractiveLogin = false;
       showToast(`Lỗi đăng nhập Google: ${escapeHtml(err.message)}`, 'error');
     }
   }
 
-  function handleAuthAction() {
+  async function handleAuthAction() {
     if (currentUser && authorizedProfile) {
-      signOut(auth).then(() => { closeDrawer(); showToast('Đã đăng xuất tài khoản.', 'info'); });
+      const u = currentUser;
+      const p = authorizedProfile;
+      try { sessionStorage.removeItem(SESSION_LOG_KEY); } catch (e) {}
+      await recordAuthEvent('LOGOUT', u, p);
+      await signOut(auth);
+      closeDrawer();
+      showToast('Đã đăng xuất tài khoản.', 'info');
     } else {
       triggerGoogleLogin();
     }
@@ -466,10 +560,23 @@ export function initAppShell(activePageKey, onAuthUpdated = null) {
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     refreshAuthUI();
-    if (user && authorizedProfile) {
-      showToast(`Xin chào <b>${escapeHtml(formatEmployeeLabel(authorizedProfile))}</b>!`, 'success', 3200);
-    } else if (user && !authorizedProfile) {
-      showToast(`⛔ Email ${escapeHtml(user.email)} chưa có trong danh sách Đội QLLĐ 2!`, 'error', 6000);
+    if (user) {
+      const eventType = authorizedProfile ? 'LOGIN_OK' : 'LOGIN_DENIED';
+      const sessionSig = `${user.uid}|${eventType}`;
+      let prevSig = '';
+      try { prevSig = sessionStorage.getItem(SESSION_LOG_KEY) || ''; } catch (e) {}
+      if (isInteractiveLogin || prevSig !== sessionSig) {
+        isInteractiveLogin = false;
+        try { sessionStorage.setItem(SESSION_LOG_KEY, sessionSig); } catch (e) {}
+        recordAuthEvent(eventType, user, authorizedProfile);
+      }
+      if (authorizedProfile) {
+        showToast(`Xin chào <b>${escapeHtml(formatEmployeeLabel(authorizedProfile))}</b>!`, 'success', 3200);
+      } else {
+        showToast(`⛔ Email ${escapeHtml(user.email)} chưa có trong danh sách Đội QLLĐ 2!`, 'error', 6000);
+      }
+    } else {
+      isInteractiveLogin = false;
     }
   });
 
