@@ -437,6 +437,7 @@
           if (data && Array.isArray(data.features)) {
             gisGeoJsonCache = data;
             renderGisLayers(data, '');
+            if (typeof renderMapAndSidebar === 'function') renderMapAndSidebar();
             return;
           }
         } catch (_) { /* thử đường dẫn kế tiếp */ }
@@ -490,8 +491,230 @@
     loadGisGeoJson();
 
     // =========================================================================
-    // 3. CÁC LỚP KTĐK, TRẠM, CÔNG TÁC & NHÀ THẦU HIỆN HỮU (GIỮ NGUYÊN)
+    // 3. CÁC LỚP KTĐK, TRẠM, CÔNG TÁC & NHÀ THẦU HIỆN HỮU (GIỮ NGUYÊN)    // =========================================================================
+    // 3. BÁM ĐƯỜNG DÂY & TRỤ THỰC TẾ TỪ GIS CHO CÔNG TÁC & NHÀ THẦU
     // =========================================================================
+    function normStr(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function getGisLineFeatures() {
+      if (!gisGeoJsonCache || !Array.isArray(gisGeoJsonCache.features)) return [];
+      return gisGeoJsonCache.features.filter((ft) => {
+        const lid = Number(ft.properties?.layer_id);
+        const gt = ft.geometry?.type;
+        return (lid === 3 || lid === 4) && (gt === 'LineString' || gt === 'MultiLineString');
+      });
+    }
+
+    function getGisPoleFeatures() {
+      if (!gisGeoJsonCache || !Array.isArray(gisGeoJsonCache.features)) return [];
+      return gisGeoJsonCache.features.filter((ft) => {
+        const lid = Number(ft.properties?.layer_id);
+        const gt = ft.geometry?.type;
+        return (lid === 1 || lid === 2) && gt === 'Point';
+      });
+    }
+
+    // Chuyển tọa độ GeoJSON [lng, lat] -> Leaflet [lat, lng]
+    function geomToLatLngPaths(geometry) {
+      if (!geometry) return [];
+      if (geometry.type === 'LineString') {
+        const pts = (geometry.coordinates || [])
+          .filter((c) => Array.isArray(c) && c.length >= 2)
+          .map((c) => [Number(c[1]), Number(c[0])]);
+        return pts.length >= 2 ? [pts] : [];
+      }
+      if (geometry.type === 'MultiLineString') {
+        return (geometry.coordinates || [])
+          .map((line) => (line || []).filter((c) => Array.isArray(c) && c.length >= 2).map((c) => [Number(c[1]), Number(c[0])]))
+          .filter((pts) => pts.length >= 2);
+      }
+      return [];
+    }
+
+    function dist2(a, b) {
+      const dx = a[0] - b[0];
+      const dy = a[1] - b[1];
+      return dx * dx + dy * dy;
+    }
+
+    function nearestVertexIndex(pts, targetLatLng) {
+      let bestIdx = 0;
+      let bestD = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const d = dist2(pts[i], targetLatLng);
+        if (d < bestD) {
+          bestD = d;
+          bestIdx = i;
+        }
+      }
+      return { index: bestIdx, dist: bestD };
+    }
+
+    // Tìm các trụ khớp với khoảng trụ trong nội dung công tác / nhà thầu (VD: "Trụ 64 → 72" hoặc "T3 - T9A")
+    function extractPoleRangeFromText(text) {
+      const raw = String(text || '');
+      const matches = Array.from(raw.matchAll(/(?:tru|t|so\s*tru)?\s*([0-9]{1,4}[a-z0-9]*)\s*(?:->|→|-|–|to|den)\s*(?:tru|t|so\s*tru)?\s*([0-9]{1,4}[a-z0-9]*)/gi));
+      if (!matches.length) return null;
+      return { from: matches[0][1].trim().toLowerCase(), to: matches[0][2].trim().toLowerCase() };
+    }
+
+    function findPolesByTokens(tokens, lineTokens) {
+      const poles = getGisPoleFeatures();
+      if (!poles.length) return [];
+      const matched = [];
+      for (const ft of poles) {
+        const p = ft.properties || {};
+        const c = ft.geometry?.coordinates;
+        if (!Array.isArray(c) || c.length < 2) continue;
+        const soTru = String(p.SOTRU || '').trim().toLowerCase();
+        const maPmis = String(p.MA_PMIS || '').trim().toLowerCase();
+        const maTuyen = normStr(p.MATUYENDAY || '');
+        if (!soTru) continue;
+
+        if (tokens.includes(soTru)) {
+          // Ưu tiên trụ thuộc tuyến khớp nếu có lineTokens
+          const routeScore = lineTokens.some((lt) => lt && (maTuyen.includes(lt) || maPmis.includes(lt))) ? 2 : 1;
+          matched.push({ latlng: [Number(c[1]), Number(c[0])], soTru, maPmis, routeScore });
+        }
+      }
+      matched.sort((a, b) => b.routeScore - a.routeScore);
+      return matched;
+    }
+
+    // Cắt đoạn dây thực tế theo khoảng trụ đầu - cuối nếu tìm thấy cả 2 trụ
+    function slicePathBetweenPoles(pts, poleA, poleB) {
+      if (!pts || pts.length < 2 || !poleA || !poleB) return pts;
+      const idxA = nearestVertexIndex(pts, poleA.latlng).index;
+      const idxB = nearestVertexIndex(pts, poleB.latlng).index;
+      const start = Math.min(idxA, idxB);
+      const end = Math.max(idxA, idxB);
+      if (end - start >= 1) {
+        const sub = pts.slice(start, end + 1);
+        return sub.length >= 2 ? sub : pts;
+      }
+      return pts;
+    }
+
+    // Khớp nội dung công tác hoặc tuyến nhà thầu với đường dây thực tế của Layer 3 / Layer 4
+    function resolveRealGridPaths(descriptionText, fallbackRouteId) {
+      const lines = getGisLineFeatures();
+      const normDesc = normStr(descriptionText);
+
+      // Trích từ khóa tên tuyến từ fallbackRouteId (nếu có) hoặc mô tả
+      const routeObj = KTDK_ROUTES.find((r) => r.id === fallbackRouteId);
+      const candidatePhrases = [];
+      if (routeObj?.lineMain) candidatePhrases.push(normStr(routeObj.lineMain));
+      if (normDesc) candidatePhrases.push(normDesc);
+
+      // Tách cụm từ có nghĩa (bỏ từ nối ngắn)
+      const keywords = new Set();
+      candidatePhrases.forEach((phrase) => {
+        phrase
+          .replace(/\b(dd|duong day|110kv|220kv|ldct|van hanh|co lap|pe3000|dz)\b/g, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 3)
+          .forEach((w) => keywords.add(w));
+      });
+
+      const scoredFeatures = [];
+      for (const ft of lines) {
+        const p = ft.properties || {};
+        const tenDay = normStr(p.TENDDAY || '');
+        const maDd = normStr(p.MADD || '');
+        const maPmis = normStr(p.MA_PMIS || '');
+        const maVh = normStr(p.MAVH || '');
+        const hay = `${tenDay} ${maDd} ${maPmis} ${maVh}`;
+
+        let score = 0;
+        // Khớp tên tuyến đầy đủ
+        if (routeObj?.lineMain) {
+          const mainParts = normStr(routeObj.lineMain)
+            .replace(/\b(dd|duong day|110kv|220kv)\b/g, '')
+            .split(/\s+-\s+|\s+/)
+            .filter((x) => x.length >= 3);
+          const hitMain = mainParts.filter((mp) => hay.includes(mp)).length;
+          if (hitMain >= 2) score += hitMain * 10;
+        }
+        keywords.forEach((kw) => {
+          if (hay.includes(kw)) score += 3;
+        });
+
+        if (score >= 6) {
+          const paths = geomToLatLngPaths(ft.geometry);
+          if (paths.length) {
+            scoredFeatures.push({ score, props: p, paths });
+          }
+        }
+      }
+
+      scoredFeatures.sort((a, b) => b.score - a.score);
+
+      if (scoredFeatures.length) {
+        const topScore = scoredFeatures[0].score;
+        const bestGroup = scoredFeatures.filter((x) => x.score >= Math.max(6, topScore * 0.65));
+        let allPaths = [];
+        bestGroup.forEach((g) => { allPaths = allPaths.concat(g.paths); });
+
+        // Thử cắt đúng khoảng trụ nếu mô tả có ghi "từ trụ X đến trụ Y"
+        const range = extractPoleRangeFromText(descriptionText);
+        if (range && allPaths.length) {
+          const lineTokens = Array.from(keywords);
+          const polesA = findPolesByTokens([range.from], lineTokens);
+          const polesB = findPolesByTokens([range.to], lineTokens);
+          if (polesA.length && polesB.length) {
+            // Chọn path gần nhất với 2 trụ
+            let bestPath = allPaths[0];
+            let bestSpan = Infinity;
+            allPaths.forEach((pts) => {
+              const dA = nearestVertexIndex(pts, polesA[0].latlng).dist;
+              const dB = nearestVertexIndex(pts, polesB[0].latlng).dist;
+              if (dA + dB < bestSpan) {
+                bestSpan = dA + dB;
+                bestPath = pts;
+              }
+            });
+            return {
+              paths: [slicePathBetweenPoles(bestPath, polesA[0], polesB[0])],
+              source: 'GIS_POLE_SLICE',
+              label: bestGroup[0].props.TENDDAY || bestGroup[0].props.MADD || 'Đường dây GIS'
+            };
+          }
+        }
+
+        return {
+          paths: allPaths,
+          source: 'GIS_LINE',
+          label: bestGroup[0].props.TENDDAY || bestGroup[0].props.MADD || 'Đường dây GIS'
+        };
+      }
+
+      // Dự phòng về ROUTE_GEOMETRIES nếu chưa khớp được tên trên GIS
+      if (fallbackRouteId && ROUTE_GEOMETRIES[fallbackRouteId]?.path?.length >= 2) {
+        return {
+          paths: [ROUTE_GEOMETRIES[fallbackRouteId].path],
+          source: 'FALLBACK_GEO',
+          label: KTDK_ROUTES.find((r) => r.id === fallbackRouteId)?.lineMain || fallbackRouteId
+        };
+      }
+
+      return null;
+    }
+
+    function getPathMidpoint(paths) {
+      if (!paths || !paths.length) return [10.95, 106.59];
+      const mainPath = paths[0];
+      const midIdx = Math.floor(mainPath.length / 2);
+      return mainPath[midIdx] || mainPath[0];
+    }
+
+    // Trạm biến áp tham chiếu từ grid-geo.js
     Object.values(SUBSTATIONS).forEach((s) => {
       L.circleMarker([s.lat, s.lng], {
         radius: s.volt.includes('220') ? 6.5 : 5,
@@ -553,98 +776,105 @@
 
       const teamFilter = document.getElementById('mapTeamFilter').value;
       const onlyActive = document.getElementById('chkOnlyActive').checked;
+      const hasGisData = Boolean(gisGeoJsonCache && Array.isArray(gisGeoJsonCache.features) && gisGeoJsonCache.features.length);
 
       const activeWorks = getActiveItems().filter((w) => teamFilter === 'ALL' || w.nhom === teamFilter);
-      const activeRouteMap = new Map();
-      activeWorks.forEach((w) => {
-        (w.routeIds || []).forEach((rid) => {
-          if (!activeRouteMap.has(rid)) activeRouteMap.set(rid, []);
-          activeRouteMap.get(rid).push(w);
-        });
-      });
-
       const activeContractors = contractorSites.filter((c) => {
         if (c.status === 'Đã nghiệm thu bàn giao') return false;
         return teamFilter === 'ALL' || c.nhom === teamFilter;
       });
-      const contractorRouteMap = new Map();
-      activeContractors.forEach((c) => {
-        const rid = c.routeId || matchTaskToRouteIds(`${c.tenCongTrinh} ${c.tuyenDuongDay}`)[0];
-        if (rid) {
-          if (!contractorRouteMap.has(rid)) contractorRouteMap.set(rid, []);
-          contractorRouteMap.get(rid).push(c);
-        }
+
+      const resolvedWorkList = activeWorks.map((w) => {
+        const fallbackRid = (w.routeIds || [])[0] || null;
+        const resolved = resolveRealGridPaths(w.content, fallbackRid);
+        return { ...w, resolvedPaths: resolved?.paths || [], resolvedSource: resolved?.source || 'NONE', resolvedLabel: resolved?.label || '' };
       });
 
-      document.getElementById('mapActiveCount').textContent = `${activeRouteMap.size} đoạn đang công tác`;
-      document.getElementById('mapContractorCount').textContent = `${activeContractors.length} công trường nhà thầu`;
+      const resolvedContractorList = activeContractors.map((c) => {
+        const fallbackRid = c.routeId || matchTaskToRouteIds(`${c.tenCongTrinh} ${c.tuyenDuongDay}`)[0] || null;
+        const resolved = resolveRealGridPaths(`${c.tuyenDuongDay || ''} ${c.tenCongTrinh || ''} ${c.khoangTru || ''}`, fallbackRid);
+        return { ...c, resolvedPaths: resolved?.paths || [], resolvedLabel: resolved?.label || c.tuyenDuongDay || '' };
+      });
 
-      KTDK_ROUTES.forEach((rt) => {
-        if (teamFilter !== 'ALL' && rt.team !== teamFilter) return;
-        const geo = ROUTE_GEOMETRIES[rt.id];
-        if (!geo) return;
+      document.getElementById('mapActiveCount').textContent = `${resolvedWorkList.length} đoạn đang công tác`;
+      document.getElementById('mapContractorCount').textContent = `${resolvedContractorList.length} công trường nhà thầu`;
 
-        const worksHere = activeRouteMap.get(rt.id) || [];
-        const contractorsHere = contractorRouteMap.get(rt.id) || [];
-        const hasWork = worksHere.length > 0;
-        const hasContractor = contractorsHere.length > 0;
-        if (onlyActive && !hasWork && !hasContractor) return;
+      // Chỉ vẽ lớp dây thô ROUTE_GEOMETRIES khi chưa có luoidien_caothe.geojson hoặc bật chkOnlyActive
+      if (!hasGisData || onlyActive) {
+        KTDK_ROUTES.forEach((rt) => {
+          if (teamFilter !== 'ALL' && rt.team !== teamFilter) return;
+          const geo = ROUTE_GEOMETRIES[rt.id];
+          if (!geo) return;
+          if (onlyActive) return; // Đoạn đang công tác sẽ vẽ bám sát GIS bên dưới
 
-        const is220 = (rt.voltage || '').includes('220');
-        const baseColor = is220 ? '#8b5cf6' : '#38bdf8';
-
-        const poly = L.polyline(geo.path, {
-          color: hasWork ? '#e30613' : (hasContractor ? '#f59e0b' : baseColor),
-          weight: hasWork ? 6 : (hasContractor ? 5 : (is220 ? 3.5 : 2.8)),
-          opacity: hasWork || hasContractor ? 0.98 : 0.78,
-          dashArray: hasWork ? '10, 6' : null
-        });
-
-        const popupParts = [
-          `<div style="min-width:220px;font-family:Inter,sans-serif;">`,
-          `<div style="font-weight:800;color:#004a99;font-size:13.5px;">[${escapeHtml(rt.sheet)}] ${escapeHtml(rt.lineMain)}</div>`,
-          `<div style="font-size:12px;color:#475569;margin:3px 0;">Cấp ĐA: <b>${escapeHtml(rt.voltage)}</b> • ${escapeHtml(rt.team)}</div>`
-        ];
-        if (hasWork) {
-          popupParts.push(`<div style="margin-top:6px;padding:6px 8px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;font-size:12px;">
-            <b style="color:#e30613;">🚧 ĐANG CÓ CÔNG TÁC (${worksHere.length}):</b><br/>
-            ${worksHere.map((w) => `• <b>${escapeHtml(w.code)}</b>: ${escapeHtml((w.content || '').slice(0, 90))}...`).join('<br/>')}
-          </div>`);
-        }
-        if (hasContractor) {
-          popupParts.push(`<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:12px;">
-            <b style="color:#b45309;">🏗️ NHÀ THẦU THI CÔNG (${contractorsHere.length}):</b><br/>
-            ${contractorsHere.map((c) => `• <b>${escapeHtml(c.tenNhaThau)}</b> — ${escapeHtml(c.khoangTru || '')} (${escapeHtml(c.status)})`).join('<br/>')}
-          </div>`);
-        }
-        popupParts.push(`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="cong-viec.html" style="padding:4px 8px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📅 Xem PCT/LCT</a>
-          <a href="index.html?nhom=${encodeURIComponent(rt.team)}" style="padding:4px 8px;background:#f1f5f9;color:#0f172a;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📋 Lập KTĐK</a>
-        </div></div>`);
-        poly.bindPopup(popupParts.join(''));
-        poly.addTo(routeLayer);
-
-        if (hasWork) {
+          const is220 = (rt.voltage || '').includes('220');
           L.polyline(geo.path, {
+            color: is220 ? '#8b5cf6' : '#38bdf8',
+            weight: is220 ? 3.2 : 2.5,
+            opacity: 0.65
+          })
+            .bindPopup(`<b>[${escapeHtml(rt.sheet)}] ${escapeHtml(rt.lineMain)}</b><br/>Cấp ĐA: <b>${escapeHtml(rt.voltage)}</b> • ${escapeHtml(rt.team)}`)
+            .addTo(routeLayer);
+        });
+      }
+
+      // Vẽ highlight bám sát đường dây thực tế GIS cho từng phiếu công tác đang diễn ra
+      resolvedWorkList.forEach((w) => {
+        if (!w.resolvedPaths.length) return;
+        const popupHtml = `
+          <div style="min-width:230px;font-family:Inter,sans-serif;">
+            <div style="font-weight:800;color:#e30613;font-size:13px;">🚧 ${escapeHtml(w.code)} — ĐANG CÔNG TÁC</div>
+            <div style="font-size:12px;color:#334155;margin:3px 0;">Tuyến GIS: <b>${escapeHtml(w.resolvedLabel || '—')}</b></div>
+            <div style="font-size:12px;color:#0f172a;margin-top:4px;">${escapeHtml(w.content || '')}</div>
+            <div style="font-size:11.5px;color:#475569;margin-top:4px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="cong-viec.html" style="padding:4px 8px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📅 Xem PCT/LCT</a>
+              <a href="index.html?nhom=${encodeURIComponent(w.nhom || '')}" style="padding:4px 8px;background:#f1f5f9;color:#0f172a;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">📋 Lập KTĐK</a>
+            </div>
+          </div>`;
+
+        w.resolvedPaths.forEach((pts) => {
+          L.polyline(pts, {
             color: '#ff4d4f',
             weight: 14,
             opacity: 0.34,
             interactive: false
           }).addTo(activeGlowLayer);
-          geo.path.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
 
-          const midPt = getRouteMidpoint(rt.id);
-          const icon = L.divIcon({ className: '', html: '<div class="pulse-work-marker">🚧</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-          L.marker(midPt, { icon }).bindPopup(popupParts.join('')).addTo(markerLayer);
-        }
+          L.polyline(pts, {
+            color: '#e30613',
+            weight: 6,
+            opacity: 0.98,
+            dashArray: '10, 6'
+          })
+            .bindPopup(popupHtml)
+            .addTo(routeLayer);
+
+          pts.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
+        });
+
+        const midPt = getPathMidpoint(w.resolvedPaths);
+        const icon = L.divIcon({ className: '', html: '<div class="pulse-work-marker">🚧</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+        L.marker(midPt, { icon }).bindPopup(popupHtml).addTo(markerLayer);
       });
 
-      activeContractors.forEach((c) => {
+      // Vẽ highlight bám sát đường dây GIS + marker nhà thầu thi công
+      resolvedContractorList.forEach((c) => {
+        c.resolvedPaths.forEach((pts) => {
+          L.polyline(pts, {
+            color: '#f59e0b',
+            weight: 5.5,
+            opacity: 0.95
+          }).addTo(routeLayer);
+          pts.forEach((ptCoord) => activeHighlightBounds.push(ptCoord));
+        });
+
         let coords = null;
         if (c.gps && c.gps.includes(',')) {
           const [la, ln] = c.gps.split(',').map((x) => parseFloat(x.trim()));
           if (!isNaN(la) && !isNaN(ln)) coords = [la, ln];
         }
+        if (!coords && c.resolvedPaths.length) coords = getPathMidpoint(c.resolvedPaths);
         if (!coords && c.routeId) coords = getRouteMidpoint(c.routeId);
         if (!coords) coords = [10.955, 106.590];
         activeHighlightBounds.push(coords);
@@ -654,21 +884,22 @@
           .bindPopup(`<div style="min-width:220px;font-family:Inter,sans-serif;">
             <div style="font-weight:800;color:#b45309;">🏗️ ${escapeHtml(c.tenNhaThau)}</div>
             <div style="font-size:12.5px;font-weight:700;margin:3px 0;">${escapeHtml(c.tenCongTrinh)}</div>
-            <div style="font-size:12px;color:#475569;">Tuyến: <b>${escapeHtml(c.tuyenDuongDay)}</b> • Trụ: <b>${escapeHtml(c.khoangTru || '—')}</b></div>
+            <div style="font-size:12px;color:#475569;">Tuyến: <b>${escapeHtml(c.resolvedLabel || c.tuyenDuongDay)}</b> • Trụ: <b>${escapeHtml(c.khoangTru || '—')}</b></div>
             <div style="font-size:12px;margin-top:3px;">GS ATĐ: <b>${escapeHtml(c.giamSatAtd || '—')}</b> • Trạng thái: <b>${escapeHtml(c.status)}</b></div>
             <div style="margin-top:7px;"><a href="nha-thau.html" style="padding:4px 9px;background:#004a99;color:#fff;border-radius:5px;text-decoration:none;font-size:11.5px;font-weight:700;">🏗️ Mở hồ sơ Nhà thầu</a></div>
           </div>`)
           .addTo(markerLayer);
       });
 
+      // Render danh sách bên trái
       const side = document.getElementById('mapSidebarList');
       side.innerHTML = '';
-      if (!activeWorks.length && !activeContractors.length) {
+      if (!resolvedWorkList.length && !resolvedContractorList.length) {
         side.innerHTML = '<div class="empty-state">Hiện không có đoạn công tác hoặc công trường nhà thầu nào đang mở trong nhóm lọc.</div>';
         return;
       }
 
-      activeWorks.forEach((w) => {
+      resolvedWorkList.forEach((w) => {
         const div = document.createElement('div');
         div.className = 'active-work-item';
         div.innerHTML = `
@@ -677,9 +908,17 @@
             <span class="badge b-red">🚧 Đang công tác</span>
           </div>
           <div style="font-size:13px;font-weight:700;color:var(--navy);">${escapeHtml((w.content || '').slice(0, 110))}</div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
+          <div style="font-size:11px;color:#004a99;margin-top:2px;">⚡ ${escapeHtml(w.resolvedLabel || 'Đang dò tuyến GIS')}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">🕒 ${escapeHtml(w.start || '')} • 👷 ${escapeHtml(w.chtt || '')}</div>
         `;
         div.addEventListener('click', () => {
+          if (w.resolvedPaths.length) {
+            const bounds = L.latLngBounds(w.resolvedPaths.flat());
+            if (bounds.isValid()) {
+              map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
+              return;
+            }
+          }
           const rid = (w.routeIds || [])[0];
           const target = rid ? getRouteMidpoint(rid) : [10.95, 106.59];
           map.flyTo(target, 14, { duration: 0.7 });
@@ -687,7 +926,7 @@
         side.appendChild(div);
       });
 
-      activeContractors.forEach((c) => {
+      resolvedContractorList.forEach((c) => {
         const div = document.createElement('div');
         div.className = 'active-work-item contractor';
         div.innerHTML = `
@@ -700,6 +939,13 @@
           <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">GS ATĐ: ${escapeHtml(c.giamSatAtd || '—')} • <b>${escapeHtml(c.status)}</b></div>
         `;
         div.addEventListener('click', () => {
+          if (c.resolvedPaths.length) {
+            const bounds = L.latLngBounds(c.resolvedPaths.flat());
+            if (bounds.isValid()) {
+              map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
+              return;
+            }
+          }
           let target = c.routeId ? getRouteMidpoint(c.routeId) : [10.95, 106.59];
           if (c.gps && c.gps.includes(',')) {
             const [la, ln] = c.gps.split(',').map((x) => parseFloat(x.trim()));
@@ -802,6 +1048,7 @@
           if (gj && Array.isArray(gj.features) && gj.features.some((ft) => ft.properties && ft.properties.layer_id !== undefined)) {
             gisGeoJsonCache = gj;
             renderGisLayers(gj, '');
+            renderMapAndSidebar();
             showToast(`✅ Đã nạp ${gj.features.length} đối tượng đa lớp GIS!`, 'success');
           } else {
             const layer = L.geoJSON(gj, { style: { color: '#facc15', weight: 3.5 } }).addTo(customGeoLayer);
