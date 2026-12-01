@@ -19,7 +19,7 @@
           <span id="connDot" class="inline-block w-3 h-3 rounded-full bg-amber-400"></span>
           <h1 class="text-xl font-bold text-slate-900">Giám sát CBM Đường Dây — Đội QLLĐ2</h1>
         </div>
-        <p id="subHeader" class="text-sm text-slate-500 mt-0.5">Đang kết nối Firebase (nhánh quét trực tiếp cbmWork.jsf)...</p>
+        <p id="subHeader" class="text-sm text-slate-500 mt-0.5">Đang kết nối Firebase (nguồn quét trực tiếp cbmWork.jsf)...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnAuto" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
@@ -34,7 +34,7 @@
     <!-- Banner thông báo -->
     <div id="alertBanner" class="hidden rounded-xl border p-3.5 text-sm"></div>
 
-    <!-- Tiến trình chạy trực tiếp -->
+    <!-- Tiến trình chạy Python -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="font-semibold text-slate-800">
@@ -47,7 +47,7 @@
       </div>
     </section>
 
-    <!-- 4 KPI tổng quan cbmWork -->
+    <!-- 4 KPI tổng quan -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500 uppercase">Tổng mục CBM</div>
@@ -71,7 +71,7 @@
       </div>
     </section>
 
-    <!-- Thống kê 4 Nhóm -->
+    <!-- Lọc nhanh theo 4 Nhóm -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base font-semibold text-slate-900">Thống kê 4 Nhóm quản lý (Bấm vào nhóm để lọc nhanh)</h2>
@@ -82,7 +82,7 @@
       <div id="cbmWorkGroupCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- Tabs chi tiết -->
+    <!-- Tabs chính -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="border-b border-slate-200 px-4 flex flex-wrap gap-6 bg-slate-50/70">
         <button type="button" data-tab="cbmwork" class="tab-btn tab-active py-3 text-sm">Vị trí Quá hạn &amp; Chưa có dữ liệu</button>
@@ -90,10 +90,10 @@
         <button type="button" data-tab="logs" class="tab-btn py-3 text-sm text-slate-600 hover:text-slate-900">Nhật ký quét trực tiếp</button>
       </div>
 
-      <!-- Tab Giám sát vị trí -->
+      <!-- Tab 1: Giám sát vị trí -->
       <div id="tab-cbmwork" class="p-4 space-y-3">
         <div class="flex flex-wrap gap-2.5">
-          <input id="cbmSearch" type="text" placeholder="Tìm đường dây, vị trí, thiết bị, hạng mục..." class="flex-1 min-w-[200px] px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="cbmSearch" type="text" placeholder="Tìm đường dây, vị trí, mã thiết bị, thiết bị, hạng mục..." class="flex-1 min-w-[220px] px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <select id="cbmGroupFilter" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
             <option value="">Tất cả Nhóm</option>
           </select>
@@ -116,21 +116,19 @@
           <span id="cbmFilterCount">Hiển thị 0 / 0 mục</span>
           <span id="cbmWorkMeta">Nguồn: Quét trực tiếp cbmWork.jsf</span>
         </div>
-        <div class="overflow-x-auto max-h-[500px]">
+        <div class="overflow-x-auto max-h-[520px]">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-500 bg-slate-50 sticky top-0">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 sticky top-0 z-10">
               <tr>
                 <th class="px-3 py-2">Nhóm</th>
                 <th class="px-3 py-2">Đường dây</th>
                 <th class="px-3 py-2">Vị trí</th>
-                <th class="px-3 py-2">Mã thiết bị</th>
-                <th class="px-3 py-2">Thiết bị</th>
-                <th class="px-3 py-2">Hạng mục CBM</th>
-                <th class="px-3 py-2">Ngày hiện tại</th>
-                <th class="px-3 py-2">Điểm CHI</th>
+                <th class="px-3 py-2">Mã TB, công trình</th>
+                <th class="px-3 py-2">Thiết bị &amp; Hạng mục</th>
+                <th class="px-3 py-2">Hiện tại / CHI</th>
                 <th class="px-3 py-2">Ngày tiếp theo</th>
                 <th class="px-3 py-2">Trạng thái</th>
-                <th class="px-3 py-2">Cập nhật PMIS</th>
+                <th class="px-3 py-2">Thao tác</th>
               </tr>
             </thead>
             <tbody id="cbmWorkBody" class="divide-y divide-slate-100"></tbody>
@@ -138,7 +136,7 @@
         </div>
       </div>
 
-      <!-- Tab Tổng hợp Đường dây -->
+      <!-- Tab 2: Tổng hợp theo Đường dây -->
       <div id="tab-lines" class="p-4 hidden space-y-3">
         <div class="flex flex-wrap gap-2.5">
           <input id="lineSearch" type="text" placeholder="Tìm tên đường dây, mã tuyến, công nhân..." class="flex-1 min-w-[220px] px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -146,16 +144,16 @@
             <option value="">Tất cả Nhóm</option>
           </select>
         </div>
-        <p class="text-xs text-slate-500">Mẹo: Bấm vào một đường dây bất kỳ để xem chi tiết các vị trí quá hạn &amp; chưa có dữ liệu của đường dây đó.</p>
-        <div class="overflow-x-auto max-h-[500px]">
+        <p class="text-xs text-slate-500">Mẹo: Bấm vào một đường dây bất kỳ để mở danh sách vị trí quá hạn &amp; chưa có dữ liệu của đường dây đó.</p>
+        <div class="overflow-x-auto max-h-[520px]">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-500 bg-slate-50 sticky top-0">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 sticky top-0 z-10">
               <tr>
                 <th class="px-3 py-2">Nhóm</th>
                 <th class="px-3 py-2">Mã tuyến</th>
                 <th class="px-3 py-2">Đường dây PMIS</th>
                 <th class="px-3 py-2 text-right">Số vị trí</th>
-                <th class="px-3 py-2 text-right">Tổng mục CBM</th>
+                <th class="px-3 py-2 text-right">Tổng mục</th>
                 <th class="px-3 py-2 text-right text-rose-700">Quá hạn</th>
                 <th class="px-3 py-2 text-right text-slate-700">Chưa có DL</th>
                 <th class="px-3 py-2 text-right text-amber-700">Sắp đến hạn</th>
@@ -167,11 +165,29 @@
         </div>
       </div>
 
-      <!-- Tab Logs -->
+      <!-- Tab 3: Nhật ký -->
       <div id="tab-logs" class="p-4 hidden">
-        <div id="logsBox" class="bg-slate-900 text-slate-100 font-mono text-xs rounded-lg p-3 max-h-[460px] overflow-y-auto space-y-1"></div>
+        <div id="logsBox" class="bg-slate-900 text-slate-100 font-mono text-xs rounded-lg p-3 max-h-[480px] overflow-y-auto space-y-1"></div>
       </div>
     </section>
+  </div>
+
+  <!-- Modal xem chi tiết VTTB & thông số sâu -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Chi tiết VTTB &amp; Thông số PMIS</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-500 mt-0.5">--</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-2">&times;</button>
+      </div>
+      <div id="modalBody" class="space-y-2 text-sm"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btnModalCopy" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200">Copy Mã TB</button>
+        <a id="btnModalPmis" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700">Mở trên PMIS</a>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -186,10 +202,26 @@
       cbmWorkLive: null,
       cbmFiltered: [],
       activeTab: "cbmwork",
+      modalCode: "",
     };
 
     function esc(v) {
       return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyText(val) {
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showBanner(`Đã copy: ${val}`, false);
     }
 
     function showBanner(msg, isError) {
@@ -297,6 +329,38 @@
       });
     }
 
+    function openDetailModal(it) {
+      const code = it.ma_tb_ct || it.aid || "";
+      const wid = it.wid || "";
+      state.modalCode = code;
+      document.getElementById("modalSubtitle").textContent = `${it.ten_duong_day || ""} • ${it.vi_tri || ""}`;
+      document.getElementById("btnModalPmis").href = wid
+        ? `https://pmis.hcmpc.com.vn/PMIS_Web/eam/work/dlgWorderDt.jsf?Method=PlEdit&WorderID=${encodeURIComponent(wid)}`
+        : `https://pmis.hcmpc.com.vn/PMIS_Web/eam/cbm/cbmWork.jsf`;
+
+      const rows = [
+        ["Nhóm / Công nhân", `${it.nhom || "--"} (${it.cong_nhan || "--"})`],
+        ["Mã TB, công trình", code || "--"],
+        ["Nhãn pnPath", it.pn_btn || "--"],
+        ["Thiết bị", `${it.thiet_bi || "--"} (${it.loai_tb || "--"})`],
+        ["Hạng mục CBM", `${it.hang_muc || "--"} [${it.cap_do || "--"}]`],
+        ["Ngày hiện tại / CHI", `${it.ngay_hien_tai || "--"} | CHI: ${it.diem_chi || "--"}`],
+        ["Ngày tiếp theo", `${it.ngay_tiep_theo || "--"} (${it.trang_thai || "--"})`],
+        ["Mã phiếu WorderID", wid || "Chưa có phiếu sẵn"],
+        ["Hãng / Nước SX", [it.hang_sx, it.nuoc_sx].filter(Boolean).join(" — ") || "--"],
+        ["Ngày lắp đặt / Vận hành", [it.ngay_lap_dat, it.ngay_van_hanh].filter(Boolean).join(" → ") || "--"],
+        ["Nhóm CBM", it.nhom_cbm || "--"],
+        ["Khoảng cách đến trụ", it.khoang_cach_tru || "--"],
+      ];
+      document.getElementById("modalBody").innerHTML = rows.map(([k, v]) => `
+        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-50 last:border-0">
+          <div class="text-slate-500 font-medium">${esc(k)}</div>
+          <div class="col-span-2 text-slate-900 font-mono text-xs sm:text-sm break-all">${esc(v)}</div>
+        </div>
+      `).join("");
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
     function renderCbmWork() {
       const data = state.cbmWorkLive;
       const metaEl = document.getElementById("cbmWorkMeta");
@@ -307,7 +371,7 @@
         metaEl.textContent = "Chưa có dữ liệu quét trực tiếp cbmWork.jsf.";
         countEl.textContent = "Hiển thị 0 / 0 mục";
         state.cbmFiltered = [];
-        tbody.innerHTML = `<tr><td colspan="11" class="px-3 py-8 text-center text-slate-400">Chưa có dữ liệu quét trực tiếp. Hãy chạy nút "Quét trực tiếp cbmWork" trên file Python v15.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-3 py-8 text-center text-slate-400">Chưa có dữ liệu quét trực tiếp. Hãy chạy nút "Quét trực tiếp cbmWork" trên file Python v18.</td></tr>`;
         return;
       }
 
@@ -335,7 +399,7 @@
           return false;
         }
         if (q) {
-          const hay = `${it.nhom} ${it.ten_duong_day} ${it.vi_tri} ${it.aid || ""} ${it.wid || ""} ${it.thiet_bi} ${it.hang_muc} ${it.ngay_hien_tai} ${it.ngay_tiep_theo}`.toLowerCase();
+          const hay = `${it.nhom} ${it.ten_duong_day} ${it.vi_tri} ${it.ma_tb_ct || ""} ${it.aid || ""} ${it.pn_btn || ""} ${it.wid || ""} ${it.thiet_bi} ${it.hang_muc} ${it.hang_sx || ""} ${it.ngay_hien_tai} ${it.ngay_tiep_theo}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -345,12 +409,12 @@
       countEl.textContent = `Hiển thị ${filtered.length} / ${items.length} mục CBM`;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="px-3 py-8 text-center text-slate-400">Không có vị trí nào khớp bộ lọc hiện tại.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-3 py-8 text-center text-slate-400">Không có vị trí nào khớp bộ lọc hiện tại.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.slice(0, 600).map(it => {
-        const aid = it.aid || "";
+      tbody.innerHTML = filtered.slice(0, 600).map((it, idx) => {
+        const code = it.ma_tb_ct || it.aid || "";
         const wid = it.wid || "";
         const pmisUrl = wid
           ? `https://pmis.hcmpc.com.vn/PMIS_Web/eam/work/dlgWorderDt.jsf?Method=PlEdit&WorderID=${encodeURIComponent(wid)}`
@@ -361,36 +425,38 @@
           <td class="px-3 py-2 text-slate-700">${esc(it.ten_duong_day)}</td>
           <td class="px-3 py-2 font-medium text-slate-900">${esc(it.vi_tri)}</td>
           <td class="px-3 py-2 whitespace-nowrap">
-            ${aid ? `<button type="button" data-copy-aid="${esc(aid)}" class="copy-aid-btn font-mono text-xs px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-100 text-slate-800 border border-slate-200" title="Bấm để copy mã thiết bị">${esc(aid)}</button>` : `<span class="text-slate-400">--</span>`}
+            <div class="flex flex-col gap-1 items-start">
+              ${code ? `<button type="button" data-copy-code="${esc(code)}" class="copy-code-btn font-mono text-xs px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-100 text-slate-800 border border-slate-200" title="Bấm để copy Mã TB, công trình">${esc(code)}</button>` : `<span class="text-slate-400">--</span>`}
+              ${it.pn_btn ? `<button type="button" data-copy-code="${esc(it.pn_btn)}" class="copy-code-btn font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200" title="Bấm để copy nhãn pnPath">${esc(it.pn_btn)}</button>` : ``}
+            </div>
           </td>
-          <td class="px-3 py-2 text-slate-700">${esc(it.thiet_bi)}</td>
-          <td class="px-3 py-2 text-slate-700">${esc(it.hang_muc)}</td>
-          <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${esc(it.ngay_hien_tai || "--")}</td>
-          <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${esc(it.diem_chi || "--")}</td>
+          <td class="px-3 py-2 text-slate-700">
+            <div class="font-medium text-slate-900">${esc(it.thiet_bi)}</div>
+            <div class="text-xs text-slate-500">${esc(it.hang_muc)}</div>
+          </td>
+          <td class="px-3 py-2 whitespace-nowrap text-xs">
+            <div class="font-semibold text-slate-800">${esc(it.ngay_hien_tai || "--")}</div>
+            <div class="text-slate-500">CHI: ${esc(it.diem_chi || "--")}</div>
+          </td>
           <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${esc(it.ngay_tiep_theo || "--")}</td>
           <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${cbmStatusBadge(it.trang_thai)}">${esc(it.trang_thai)}</span></td>
           <td class="px-3 py-2 whitespace-nowrap">
-            <a href="${pmisUrl}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">${wid ? `Mở phiếu (${esc(wid)})` : "Mở cbmWork"}</a>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-detail-idx="${idx}" class="detail-btn px-2 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Chi tiết</button>
+              <a href="${pmisUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">${wid ? esc(wid) : "PMIS"}</a>
+            </div>
           </td>
         </tr>
       `;
       }).join("");
 
-      tbody.querySelectorAll(".copy-aid-btn").forEach(btn => {
+      tbody.querySelectorAll(".copy-code-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copyCode || ""));
+      });
+      tbody.querySelectorAll(".detail-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const val = btn.dataset.copyAid || "";
-          if (!val) return;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(val).catch(() => {});
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = val;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-          }
-          showBanner(`Đã copy Mã thiết bị: ${val}`, false);
+          const item = state.cbmFiltered[Number(btn.dataset.detailIdx)];
+          if (item) openDetailModal(item);
         });
       });
     }
@@ -417,7 +483,7 @@
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="px-3 py-8 text-center text-slate-400">Chưa có dữ liệu đường dây từ lần quét cbmWork.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-3 py-8 text-center text-slate-400">Chưa có dữ liệu đường dây từ lần quét cbmWork.</td></tr>`;
         return;
       }
 
@@ -510,16 +576,33 @@
         document.getElementById(id).addEventListener("change", renderLines);
       });
 
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        document.getElementById("detailModal").classList.add("hidden");
+      });
+      document.getElementById("detailModal").addEventListener("click", (e) => {
+        if (e.target.id === "detailModal") document.getElementById("detailModal").classList.add("hidden");
+      });
+      document.getElementById("btnModalCopy").addEventListener("click", () => copyText(state.modalCode));
+
       document.getElementById("btnExportCbmCsv").addEventListener("click", () => {
         const rows = state.cbmFiltered || [];
         if (!rows.length) {
           showBanner("Không có dòng nào đang lọc để xuất CSV.", true);
           return;
         }
-        const headers = ["Nhóm", "Đường dây", "Vị trí", "Mã thiết bị", "Mã phiếu WO", "Thiết bị", "Hạng mục CBM", "Ngày hiện tại", "Điểm CHI", "Ngày tiếp theo", "Trạng thái", "Công nhân"];
+        const headers = [
+          "Nhóm", "Đường dây", "Vị trí", "Mã TB, công trình", "Mã phiếu WO",
+          "Thiết bị", "Hạng mục CBM", "Ngày hiện tại", "Điểm CHI",
+          "Ngày tiếp theo", "Trạng thái", "Hãng SX", "Nước SX",
+          "Ngày vận hành", "Khoảng cách trụ", "Công nhân"
+        ];
         const csvLines = [headers.join(",")].concat(
-          rows.map(r => [r.nhom, r.ten_duong_day, r.vi_tri, r.aid || "", r.wid || "", r.thiet_bi, r.hang_muc, r.ngay_hien_tai, r.diem_chi, r.ngay_tiep_theo, r.trang_thai, r.cong_nhan]
-            .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+          rows.map(r => [
+            r.nhom, r.ten_duong_day, r.vi_tri, r.ma_tb_ct || r.aid || "", r.wid || "",
+            r.thiet_bi, r.hang_muc, r.ngay_hien_tai, r.diem_chi,
+            r.ngay_tiep_theo, r.trang_thai, r.hang_sx || "", r.nuoc_sx || "",
+            r.ngay_van_hanh || "", r.khoang_cach_tru || "", r.cong_nhan
+          ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
         );
         const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
