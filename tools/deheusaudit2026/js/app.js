@@ -141,8 +141,26 @@
     renderCurrent();
   }
 
+  function syncNavControls() {
+    const total = filtered.length;
+    const pos = total ? currentIndex + 1 : 0;
+    ['jumpIndexTop', 'jumpIndexBottom'].forEach(id => {
+      if (el(id)) {
+        el(id).value = pos;
+        el(id).max = total || 1;
+      }
+    });
+    ['totalFilteredTop', 'totalFilteredBottom'].forEach(id => {
+      if (el(id)) el(id).textContent = total;
+    });
+    const atStart = currentIndex <= 0;
+    const atEnd = !total || currentIndex >= total - 1;
+    ['btnPrev', 'btnPrevBottom'].forEach(id => { if (el(id)) el(id).disabled = atStart; });
+    ['btnNext', 'btnNextBottom'].forEach(id => { if (el(id)) el(id).disabled = atEnd; });
+  }
+
   async function renderCurrent() {
-    el('recordCounter').textContent = filtered.length ? `${currentIndex + 1} / ${filtered.length}` : '0 / 0';
+    syncNavControls();
     el('lockBanner').classList.add('hidden');
 
     if (!filtered.length) {
@@ -310,8 +328,25 @@
     ['filterCoSo', 'filterXepLoai', 'filterTrangThai'].forEach(id => el(id).onchange = applyFilters);
     el('filterPhanKhu').oninput = applyFilters;
 
-    el('btnPrev').onclick = () => { if (currentIndex > 0) { currentIndex--; renderCurrent(); } };
-    el('btnNext').onclick = () => { if (currentIndex < filtered.length - 1) { currentIndex++; renderCurrent(); } };
+    const goPrev = () => { if (currentIndex > 0) { currentIndex--; renderCurrent(); } };
+    const goNext = () => { if (currentIndex < filtered.length - 1) { currentIndex++; renderCurrent(); } };
+    const jumpTo = val => {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n >= 1 && n <= filtered.length) {
+        currentIndex = n - 1;
+        renderCurrent();
+      } else {
+        syncNavControls();
+      }
+    };
+    ['btnPrev', 'btnPrevBottom'].forEach(id => { if (el(id)) el(id).onclick = goPrev; });
+    ['btnNext', 'btnNextBottom'].forEach(id => { if (el(id)) el(id).onclick = goNext; });
+    ['jumpIndexTop', 'jumpIndexBottom'].forEach(id => {
+      if (el(id)) {
+        el(id).onchange = e => jumpTo(e.target.value);
+        el(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); jumpTo(e.target.value); } };
+      }
+    });
 
     el('btnZoomIn').onclick = () => { zoom = Math.min(5, zoom + 0.25); applyImageTransform(); };
     el('btnZoomOut').onclick = () => { zoom = Math.max(0.5, zoom - 0.25); applyImageTransform(); };

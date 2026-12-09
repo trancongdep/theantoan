@@ -63,9 +63,9 @@
     </select>
     <button type="button" id="btnFilterAIWarn" class="btn btn-warn-filter" title="Chỉ xem các ảnh AI nghi ngờ mờ / trùng / PPE">⚠️ Có cảnh báo AI (<span id="aiWarnCount">0</span>)</button>
     <div class="nav-counter">
-      <button id="btnPrev" class="btn btn-sm">◀ Trước</button>
-      <span id="recordCounter">0 / 0</span>
-      <button id="btnNext" class="btn btn-sm">Sau ▶</button>
+      <button id="btnPrev" class="btn btn-nav">⬅ Trước đó</button>
+      <span class="jump-wrap">Ảnh <input type="number" id="jumpIndexTop" class="jump-input" min="1" value="1" /> / <span id="totalFilteredTop">0</span></span>
+      <button id="btnNext" class="btn btn-nav">Xem tiếp ➡</button>
     </div>
     <span id="lockBanner" class="lock-banner hidden"></span>
   </section>
@@ -249,6 +249,11 @@
           <button type="button" id="btnHideDocx" class="btn btn-danger-lg">🚫 Ẩn ảnh khỏi báo cáo (.docx)</button>
         </div>
         <div class="form-footer">
+          <div class="nav-counter-bottom">
+            <button type="button" id="btnPrevBottom" class="btn btn-nav">⬅ Trước đó</button>
+            <span class="jump-wrap">Ảnh <input type="number" id="jumpIndexBottom" class="jump-input" min="1" value="1" /> / <span id="totalFilteredBottom">0</span></span>
+            <button type="button" id="btnNextBottom" class="btn btn-nav">Xem tiếp ➡</button>
+          </div>
           <span id="saveStatus" class="save-status"></span>
         </div>
       </form>
