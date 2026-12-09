@@ -208,3 +208,73 @@ body {
   border-top: 1px solid var(--border);
 }
 .save-status { font-size: 12px; font-weight: 600; color: var(--success); }
+
+/* === CHẾ ĐỘ DUYỆT NHANH & THANH TIẾN ĐỘ === */
+.progress-bar-wrap {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 18px;
+}
+.progress-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+.shortcut-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.shortcut-hint kbd {
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-family: monospace;
+}
+.progress-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0e7a4b, #16a34a);
+  transition: width 0.25s ease;
+}
+.quick-actions-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 768px) {
+  .quick-actions-bar { grid-template-columns: 1fr; }
+}
+.btn-confirm-lg {
+  background: #15803d;
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  justify-content: center;
+}
+.btn-warning-lg {
+  background: #d97706;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 13px;
+  justify-content: center;
+}
+.btn-danger-lg {
+  background: #dc2626;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 13px;
+  justify-content: center;
+}

@@ -1,5 +1,6 @@
 /**
  * app.js — Điều khiển giao diện Thẩm định Ảnh An toàn Điện De Heus 2026
+ * Chế độ Duyệt nhanh & Xác nhận (1-click Confirm, Save & Next, Hide from .docx, Phím tắt)
  */
 (function () {
   let allRecords = [];
@@ -14,11 +15,11 @@
   let isDragging = false;
   let dragStart = { x: 0, y: 0 };
 
-  // Leaflet map
   let map = null;
   let marker = null;
 
   const el = id => document.getElementById(id);
+  const LOCAL_KEY = 'deheus_2026_audit_edits_v1';
 
   function initMap() {
     map = L.map('miniMap').setView([12.6667, 108.05], 13);
@@ -40,8 +41,7 @@
   }
 
   function applyImageTransform() {
-    const img = el('auditImage');
-    img.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotate(${rotation}deg)`;
+    el('auditImage').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotate(${rotation}deg)`;
   }
 
   function resetView() {
@@ -50,6 +50,24 @@
     panX = 0;
     panY = 0;
     applyImageTransform();
+  }
+
+  function updateProgressBar() {
+    const isConfirmed = r => r.Trang_Thai_Duyet === 'Đã xác nhận' || r.Trang_Thai_Duyet === 'Đã duyệt';
+    const total = allRecords.length;
+    const done = allRecords.filter(isConfirmed).length;
+
+    const dl = allRecords.filter(r => r.Co_So === 'De Heus Dak Lak');
+    const dlDone = dl.filter(isConfirmed).length;
+
+    const dn = allRecords.filter(r => r.Co_So === 'De Heus Dong Nai');
+    const dnDone = dn.filter(isConfirmed).length;
+
+    el('progTotal').innerHTML = `Tổng: <strong>${done} / ${total}</strong> đã xác nhận`;
+    el('progDakLak').innerHTML = `Đắk Lắk: <strong>${dlDone} / ${dl.length}</strong>`;
+    el('progDongNai').innerHTML = `Đồng Nai: <strong>${dnDone} / ${dn.length}</strong>`;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    el('progressFill').style.width = `${pct}%`;
   }
 
   function renderDictChips(groupKey) {
@@ -115,6 +133,7 @@
     });
 
     currentIndex = 0;
+    updateProgressBar();
     renderCurrent();
   }
 
@@ -148,7 +167,7 @@
     el('fXepLoai').value = rec.Xep_Loai || 'P1';
     el('fHienThiDocx').checked = rec.Hien_Thi_Trong_Docx !== 'KHONG';
     el('fViPhamPPE').checked = rec.Xep_Loai === 'Loại bỏ PPE';
-    el('fTrangThai').value = rec.Trang_Thai_Duyet || 'Chờ thẩm định';
+    el('fTrangThai').value = rec.Trang_Thai_Duyet || 'AI đã đánh giá - Chờ xác nhận';
     el('fChuThich').value = rec.Chu_Thich_Anh_Docx || '';
     el('fDiemSang').value = rec.Diem_Sang_An_Toan || '';
     el('fGhiNhan').value = rec.Ghi_Nhan_Mat_An_Toan || '';
@@ -162,43 +181,122 @@
     updateMap(rec.Toa_Do_GPS);
     checkDeprecated();
 
-    // Khóa phiên làm việc trên Firebase RTDB
     await window.FirebaseService.acquireLock(rec.Ma_Ghi_Nhan || rec.Drive_File_ID, ownerEmail => {
       el('lockBanner').textContent = `🔒 Đang được hiệu chỉnh bởi: ${ownerEmail}`;
       el('lockBanner').classList.remove('hidden');
     });
   }
 
-  async function loadRecords() {
-    el('saveStatus').textContent = 'Đang tải dữ liệu từ Google Sheet...';
+  function collectFormRecord(rec, overrides = {}) {
+    return {
+      ...rec,
+      Nhom_Ghep_Anh: el('fNhomGhepAnh').value.trim(),
+      Toa_Do_GPS: el('fToaDoGPS').value.trim(),
+      Phan_Khu_Vi_Tri: el('fPhanKhu').value.trim(),
+      Phan_Quyen_Trach_Nhiem: el('fPhanQuyen').value,
+      Xep_Loai: el('fXepLoai').value,
+      Hien_Thi_Trong_Docx: el('fHienThiDocx').checked ? 'CO' : 'KHONG',
+      Trang_Thai_Duyet: el('fTrangThai').value,
+      Chu_Thich_Anh_Docx: el('fChuThich').value.trim(),
+      Diem_Sang_An_Toan: el('fDiemSang').value.trim(),
+      Ghi_Nhan_Mat_An_Toan: el('fGhiNhan').value.trim(),
+      Trich_Dan_VBPL: el('fVBPL').value.trim(),
+      Trich_Dan_QCVN: el('fQCVN').value.trim(),
+      Trich_Dan_TCVN_Quoc_Te: el('fTCVN').value.trim(),
+      Trich_Dan_Tieu_Chuan_De_Heus: el('fDeHeus').value.trim(),
+      Che_Tai_VPHC_Hinh_Su: el('fCheTai').value.trim(),
+      Bien_Phap_Khac_Phuc: el('fBienPhap').value.trim(),
+      ...overrides
+    };
+  }
+
+  function persistLocalEdit(updated) {
     try {
-      const res = await window.ApiClient.listRecords('');
-      if (res.ok) {
-        allRecords = res.records || [];
-        el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi.`;
+      const store = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+      store[updated.Drive_File_ID || updated.Ma_Ghi_Nhan] = updated;
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function mergeLocalEdits(records) {
+    try {
+      const store = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+      return records.map(r => store[r.Drive_File_ID || r.Ma_Ghi_Nhan] || r);
+    } catch (_) {
+      return records;
+    }
+  }
+
+  async function saveCurrent(overrides = {}, moveNext = true) {
+    if (!filtered.length) return;
+    const rec = filtered[currentIndex];
+    const updated = collectFormRecord(rec, overrides);
+    Object.assign(rec, updated);
+    persistLocalEdit(updated);
+    updateProgressBar();
+
+    const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
+    window.FirebaseService.logAudit(rec.Ma_Ghi_Nhan, `${updated.Trang_Thai_Duyet} | ${updated.Xep_Loai} | Docx=${updated.Hien_Thi_Trong_Docx}`);
+
+    if (window.ApiClient.isConfigured()) {
+      el('saveStatus').textContent = 'Đang đồng bộ lên Google Sheet...';
+      try {
+        const res = await window.ApiClient.updateRecord(email, updated);
+        el('saveStatus').textContent = res.ok
+          ? `✅ Đã lưu Google Sheet (${res.Cap_Nhat_Luc})`
+          : `⚠️ Lỗi Sheet: ${res.error}`;
+      } catch (err) {
+        el('saveStatus').textContent = `⚠️ Đã lưu cục bộ (Lỗi API: ${err.message})`;
+      }
+    } else {
+      el('saveStatus').textContent = `✅ Đã lưu trạng thái "${updated.Trang_Thai_Duyet}" cho ${updated.Ma_Ghi_Nhan}`;
+    }
+
+    if (moveNext && currentIndex < filtered.length - 1) {
+      currentIndex++;
+      renderCurrent();
+    } else {
+      renderCurrent();
+    }
+  }
+
+  async function loadRecords() {
+    el('saveStatus').textContent = 'Đang tải dữ liệu thẩm định De Heus 2026...';
+    try {
+      if (window.ApiClient.isConfigured()) {
+        const res = await window.ApiClient.listRecords('');
+        if (res.ok && res.records && res.records.length) {
+          allRecords = res.records;
+          el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi trực tiếp từ Google Sheet.`;
+          applyFilters();
+          return;
+        }
+      }
+      // Fallback sang dữ liệu đã đánh giá hàng loạt (data/audit_records.json)
+      const resp = await fetch('data/audit_records.json');
+      if (resp.ok) {
+        const payload = await resp.json();
+        allRecords = mergeLocalEdits(payload.records || []);
+        el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi đánh giá tự động (${payload.generatedAt}).`;
         applyFilters();
       } else {
-        el('saveStatus').textContent = 'Lỗi: ' + (res.error || 'Không tải được');
+        el('saveStatus').textContent = 'Chưa tìm thấy dữ liệu đánh giá.';
       }
     } catch (e) {
-      el('saveStatus').textContent = e.message;
+      el('saveStatus').textContent = 'Lỗi tải dữ liệu: ' + e.message;
     }
   }
 
   function bindEvents() {
-    // Auth
     el('btnLogin').onclick = () => window.FirebaseService.signInWithGoogle();
     el('btnLogout').onclick = () => window.FirebaseService.signOut();
 
-    // Filters
     ['filterCoSo', 'filterXepLoai', 'filterTrangThai'].forEach(id => el(id).onchange = applyFilters);
     el('filterPhanKhu').oninput = applyFilters;
 
-    // Navigation
     el('btnPrev').onclick = () => { if (currentIndex > 0) { currentIndex--; renderCurrent(); } };
     el('btnNext').onclick = () => { if (currentIndex < filtered.length - 1) { currentIndex++; renderCurrent(); } };
 
-    // Viewer controls
     el('btnZoomIn').onclick = () => { zoom = Math.min(5, zoom + 0.25); applyImageTransform(); };
     el('btnZoomOut').onclick = () => { zoom = Math.max(0.5, zoom - 0.25); applyImageTransform(); };
     el('btnRotateLeft').onclick = () => { rotation -= 90; applyImageTransform(); };
@@ -215,7 +313,6 @@
       applyImageTransform();
     };
 
-    // PPE Auto-toggle: nếu đánh dấu vi phạm PPE -> tự tắt Hien_Thi_Trong_Docx nhưng giữ nguyên số liệu
     el('fViPhamPPE').onchange = e => {
       if (e.target.checked) {
         el('fHienThiDocx').checked = false;
@@ -223,7 +320,6 @@
       }
     };
 
-    // Legal dict tabs
     document.querySelectorAll('.dict-tab').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.dict-tab').forEach(b => b.classList.remove('active'));
@@ -232,53 +328,39 @@
       };
     });
 
-    // Live deprecated citation check
     ['fDiemSang', 'fGhiNhan', 'fVBPL', 'fQCVN', 'fTCVN', 'fDeHeus', 'fCheTai', 'fBienPhap']
       .forEach(id => el(id).oninput = checkDeprecated);
 
-    // Save record
-    el('auditForm').onsubmit = async e => {
-      e.preventDefault();
-      if (!filtered.length) return;
-      const rec = filtered[currentIndex];
-      const updated = {
-        ...rec,
-        Nhom_Ghep_Anh: el('fNhomGhepAnh').value.trim(),
-        Toa_Do_GPS: el('fToaDoGPS').value.trim(),
-        Phan_Khu_Vi_Tri: el('fPhanKhu').value.trim(),
-        Phan_Quyen_Trach_Nhiem: el('fPhanQuyen').value,
-        Xep_Loai: el('fXepLoai').value,
-        Hien_Thi_Trong_Docx: el('fHienThiDocx').checked ? 'CO' : 'KHONG',
-        Trang_Thai_Duyet: el('fTrangThai').value,
-        Chu_Thich_Anh_Docx: el('fChuThich').value.trim(),
-        Diem_Sang_An_Toan: el('fDiemSang').value.trim(),
-        Ghi_Nhan_Mat_An_Toan: el('fGhiNhan').value.trim(),
-        Trich_Dan_VBPL: el('fVBPL').value.trim(),
-        Trich_Dan_QCVN: el('fQCVN').value.trim(),
-        Trich_Dan_TCVN_Quoc_Te: el('fTCVN').value.trim(),
-        Trich_Dan_Tieu_Chuan_De_Heus: el('fDeHeus').value.trim(),
-        Che_Tai_VPHC_Hinh_Su: el('fCheTai').value.trim(),
-        Bien_Phap_Khac_Phuc: el('fBienPhap').value.trim()
-      };
-
-      el('saveStatus').textContent = 'Đang lưu vào Google Sheet...';
-      try {
-        const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
-        const res = await window.ApiClient.updateRecord(email, updated);
-        if (res.ok) {
-          Object.assign(rec, updated);
-          el('saveStatus').textContent = `Đã lưu lúc ${res.Cap_Nhat_Luc}`;
-          window.FirebaseService.logAudit(rec.Ma_Ghi_Nhan, `Cập nhật ${rec.Xep_Loai} / ${rec.Trang_Thai_Duyet}`);
-        } else {
-          el('saveStatus').textContent = 'Lỗi lưu: ' + res.error;
-        }
-      } catch (err) {
-        el('saveStatus').textContent = 'Lỗi: ' + err.message;
-      }
+    // 3 nút Duyệt nhanh 1-click
+    el('btnQuickConfirm').onclick = () => saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận' }, true);
+    el('auditForm').onsubmit = e => { e.preventDefault(); saveCurrent({}, true); };
+    el('btnHideDocx').onclick = () => {
+      el('fHienThiDocx').checked = false;
+      saveCurrent({ Hien_Thi_Trong_Docx: 'KHONG', Trang_Thai_Duyet: 'Đã xác nhận' }, true);
     };
 
-    // Sync Drive
+    // Phím tắt bàn phím: Ctrl+Enter (Xác nhận & Chuyển tiếp), ArrowLeft / ArrowRight (Chuyển ảnh)
+    window.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận' }, true);
+        return;
+      }
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        currentIndex--;
+        renderCurrent();
+      } else if (e.key === 'ArrowRight' && currentIndex < filtered.length - 1) {
+        currentIndex++;
+        renderCurrent();
+      }
+    });
+
     el('btnSyncDrive').onclick = async () => {
+      if (!window.ApiClient.isConfigured()) {
+        return alert('Cần hoàn tất deploy Apps Script (GAS_WEBAPP_URL) để quét lại Drive trực tiếp từ trình duyệt.');
+      }
       el('saveStatus').textContent = 'Đang quét thư mục Drive De Heus 2026...';
       try {
         const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
@@ -294,7 +376,6 @@
       }
     };
 
-    // Mode 1: Browser .docx
     el('btnExportBrowser').onclick = async () => {
       if (!filtered.length) return alert('Chưa có dữ liệu để xuất.');
       el('saveStatus').textContent = 'Đang dựng file .docx tại trình duyệt...';
@@ -308,8 +389,10 @@
       }
     };
 
-    // Mode 2: Drive Google Doc + .docx
     el('btnExportDrive').onclick = async () => {
+      if (!window.ApiClient.isConfigured()) {
+        return alert('Cần cấu hình GAS_WEBAPP_URL để xuất .docx lưu trực tiếp vào Drive.');
+      }
       el('saveStatus').textContent = 'Đang tạo Google Doc & xuất .docx lưu vào Drive...';
       try {
         const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
@@ -329,13 +412,13 @@
     initMap();
     renderDictChips('vbpl');
     bindEvents();
+    loadRecords();
 
     window.FirebaseService.init(user => {
       if (user) {
         el('btnLogin').classList.add('hidden');
         el('userInfo').classList.remove('hidden');
         el('userEmail').textContent = user.email;
-        if (window.ApiClient.isConfigured()) loadRecords();
       } else {
         el('btnLogin').classList.remove('hidden');
         el('userInfo').classList.add('hidden');

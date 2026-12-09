@@ -56,8 +56,9 @@
     </select>
     <select id="filterTrangThai">
       <option value="">Tất cả Trạng thái</option>
+      <option value="AI đã đánh giá - Chờ xác nhận">AI đã đánh giá - Chờ xác nhận</option>
+      <option value="Đã xác nhận">Đã xác nhận</option>
       <option value="Chờ thẩm định">Chờ thẩm định</option>
-      <option value="Đã duyệt">Đã duyệt</option>
       <option value="Cần bổ sung">Cần bổ sung</option>
     </select>
     <div class="nav-counter">
@@ -66,6 +67,19 @@
       <button id="btnNext" class="btn btn-sm">Sau ▶</button>
     </div>
     <span id="lockBanner" class="lock-banner hidden"></span>
+  </section>
+
+  <!-- THANH TIẾN ĐỘ THẨM ĐỊNH THEO TỪNG CƠ SỞ -->
+  <section class="progress-bar-wrap">
+    <div class="progress-stats">
+      <span id="progTotal">Tổng: <strong>0 / 0</strong> đã xác nhận</span>
+      <span id="progDakLak">Đắk Lắk: <strong>0 / 0</strong></span>
+      <span id="progDongNai">Đồng Nai: <strong>0 / 0</strong></span>
+      <span class="shortcut-hint">Phím tắt: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> Xác nhận &amp; Tiếp • <kbd>←</kbd>/<kbd>→</kbd> Chuyển ảnh</span>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill" style="width:0%"></div>
+    </div>
   </section>
 
   <main class="workspace">
@@ -150,8 +164,9 @@
           <div>
             <label for="fTrangThai">Trạng thái duyệt</label>
             <select id="fTrangThai">
+              <option value="AI đã đánh giá - Chờ xác nhận">AI đã đánh giá - Chờ xác nhận</option>
+              <option value="Đã xác nhận">Đã xác nhận</option>
               <option value="Chờ thẩm định">Chờ thẩm định</option>
-              <option value="Đã duyệt">Đã duyệt</option>
               <option value="Cần bổ sung">Cần bổ sung</option>
             </select>
           </div>
@@ -216,9 +231,13 @@
           </div>
         </div>
 
+        <div class="quick-actions-bar">
+          <button type="button" id="btnQuickConfirm" class="btn btn-confirm-lg">✅ Xác nhận Đạt chuẩn &amp; Chuyển ảnh tiếp theo (Ctrl+Enter)</button>
+          <button type="submit" id="btnSaveNext" class="btn btn-warning-lg">💾 Lưu hiệu chỉnh &amp; Chuyển tiếp</button>
+          <button type="button" id="btnHideDocx" class="btn btn-danger-lg">🚫 Ẩn ảnh khỏi báo cáo (.docx)</button>
+        </div>
         <div class="form-footer">
           <span id="saveStatus" class="save-status"></span>
-          <button type="submit" id="btnSave" class="btn btn-primary">💾 Lưu vào Google Sheet</button>
         </div>
       </form>
     </section>
