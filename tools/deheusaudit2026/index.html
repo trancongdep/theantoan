@@ -98,6 +98,14 @@
 
       <div id="imageStage" class="image-stage">
         <img id="auditImage" alt="Ảnh hiện trường De Heus 2026" />
+        <div id="imageSpinner" class="image-spinner hidden">
+          <div class="spinner-ring"></div>
+          <span>Đang tải ảnh từ Drive...</span>
+        </div>
+        <div id="imageErrorBox" class="image-error-box hidden">
+          <span id="imageErrorText">Không tải được ảnh</span>
+          <button type="button" id="btnRetryImage" class="btn btn-sm">🔄 Thử tải lại ảnh</button>
+        </div>
         <div id="imagePlaceholder" class="placeholder">Chọn hoặc tải dữ liệu để bắt đầu thẩm định ảnh</div>
       </div>
 
@@ -259,6 +267,12 @@
       </form>
     </section>
   </main>
+
+  <footer id="diagnosticBar" class="diagnostic-bar">
+    Kết nối GAS: <strong id="diagGas">Đang kiểm tra...</strong> |
+    Tổng bản ghi nạp được: <strong id="diagTotal">0</strong> |
+    Ảnh hiện tại: <strong id="diagCurrent">—</strong>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/legal-dict.js"></script>

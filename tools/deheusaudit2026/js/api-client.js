@@ -37,7 +37,8 @@ window.ApiClient = (function () {
   return {
     isConfigured,
     listRecords: (coSo = '') => get({ action: 'listRecords', coSo }),
-    getImageBase64: (fileId) => get({ action: 'getImageBase64', fileId }),
+    getImage: (fileId) => get({ action: 'getImage', fileId }),
+    getImageBase64: (fileId) => get({ action: 'getImage', fileId }),
     syncDrive: (userEmail, options = {}) => post({ action: 'syncDrive', userEmail, options }),
     updateRecord: (userEmail, record) => post({ action: 'updateRecord', userEmail, record }),
     exportDocxDrive: (userEmail, options = {}) => post({ action: 'exportDocxDrive', userEmail, options })

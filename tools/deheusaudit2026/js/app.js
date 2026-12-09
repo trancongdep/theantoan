@@ -21,6 +21,76 @@
 
   const el = id => document.getElementById(id);
   const LOCAL_KEY = 'deheus_2026_audit_edits_v1';
+  const imageCache = new Map();
+  let gasStatusText = 'Đang kiểm tra...';
+
+  function normalizeText(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function matchesFacility(recordCoSo, filterVal) {
+    if (!filterVal) return true;
+    const r = normalizeText(recordCoSo);
+    const f = normalizeText(filterVal);
+    if (f.includes('dak lak')) return r.includes('dak lak');
+    if (f.includes('dong nai')) return r.includes('dong nai');
+    return r.includes(f);
+  }
+
+  function updateDiagnosticBar(rec) {
+    if (el('diagGas')) el('diagGas').textContent = gasStatusText;
+    if (el('diagTotal')) el('diagTotal').textContent = `${allRecords.length} (đang lọc: ${filtered.length})`;
+    if (el('diagCurrent')) {
+      el('diagCurrent').textContent = rec ? `${rec.Ten_Anh} (${rec.Drive_File_ID})` : '—';
+    }
+  }
+
+  async function resolveImageSrc(rec) {
+    if (!rec) return '';
+    if (rec.Local_Preview_Path) return rec.Local_Preview_Path;
+    const fid = rec.Drive_File_ID;
+    if (!fid) return '';
+    if (imageCache.has(fid)) return imageCache.get(fid);
+
+    // Tầng 1: GAS Image Proxy (ưu tiên, chống CORS/403)
+    if (window.ApiClient.isConfigured()) {
+      try {
+        const res = await window.ApiClient.getImage(fid);
+        if (res && (res.ok || res.status === 'ok') && res.dataUrl) {
+          if (imageCache.size > 80) imageCache.delete(imageCache.keys().next().value);
+          imageCache.set(fid, res.dataUrl);
+          return res.dataUrl;
+        }
+      } catch (e) {
+        console.warn('GAS Image Proxy fallback cho', fid, e);
+      }
+    }
+    // Tầng 3: Fallback Googleusercontent CDN
+    return `https://lh3.googleusercontent.com/d/${fid}=s1200`;
+  }
+
+  function preloadNeighbors(idx) {
+    [idx + 1, idx + 2, idx - 1].forEach(i => {
+      if (i >= 0 && i < filtered.length) {
+        const r = filtered[i];
+        if (r && !r.Local_Preview_Path && r.Drive_File_ID && !imageCache.has(r.Drive_File_ID)) {
+          resolveImageSrc(r).then(src => {
+            if (src && !src.startsWith('data:')) {
+              const pre = new Image();
+              pre.src = src;
+            }
+          }).catch(() => {});
+        }
+      }
+    });
+  }
 
   function initMap() {
     map = L.map('miniMap').setView([12.6667, 108.05], 13);
@@ -125,7 +195,7 @@
     const trangThai = el('filterTrangThai').value;
 
     filtered = allRecords.filter(r => {
-      if (coSo && r.Co_So !== coSo) return false;
+      if (coSo && !matchesFacility(r.Co_So, coSo)) return false;
       if (xepLoai && r.Xep_Loai !== xepLoai) return false;
       if (trangThai && r.Trang_Thai_Duyet !== trangThai) return false;
       if (onlyAIWarn && !(r.Goi_Y_Canh_Bao_AI || '').trim()) return false;
@@ -180,7 +250,39 @@
 
     const img = el('auditImage');
     el('imagePlaceholder').classList.add('hidden');
-    img.src = rec.Local_Preview_Path ? rec.Local_Preview_Path : `https://lh3.googleusercontent.com/d/${rec.Drive_File_ID}=s1200`;
+    el('imageErrorBox').classList.add('hidden');
+    el('imageSpinner').classList.remove('hidden');
+    updateDiagnosticBar(rec);
+
+    const expectedId = rec.Drive_File_ID;
+    const loadImg = async (forceFallback = false) => {
+      el('imageErrorBox').classList.add('hidden');
+      el('imageSpinner').classList.remove('hidden');
+      const src = forceFallback
+        ? `https://lh3.googleusercontent.com/d/${expectedId}=s1200`
+        : await resolveImageSrc(rec);
+      if (!filtered[currentIndex] || filtered[currentIndex].Drive_File_ID !== expectedId) return;
+      img.onload = () => {
+        el('imageSpinner').classList.add('hidden');
+        el('imageErrorBox').classList.add('hidden');
+        preloadNeighbors(currentIndex);
+      };
+      img.onerror = () => {
+        if (!forceFallback && src.startsWith('data:')) {
+          loadImg(true);
+          return;
+        }
+        el('imageSpinner').classList.add('hidden');
+        el('imageErrorText').textContent = `Không tải được ảnh ${rec.Ten_Anh} (${expectedId})`;
+        el('imageErrorBox').classList.remove('hidden');
+      };
+      img.src = src;
+    };
+    el('btnRetryImage').onclick = () => {
+      imageCache.delete(expectedId);
+      loadImg(false);
+    };
+    loadImg(false);
 
     // Hiển thị Gợi ý cảnh báo AI ngay dưới ảnh nếu có
     const warn = (rec.Goi_Y_Canh_Bao_AI || '').trim();
@@ -298,10 +400,14 @@
         const res = await window.ApiClient.listRecords('');
         if (res.ok && res.records && res.records.length) {
           allRecords = res.records;
+          gasStatusText = 'OK (Live Google Sheet)';
           el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi trực tiếp từ Google Sheet.`;
           applyFilters();
           return;
         }
+        gasStatusText = 'Lỗi API (Fallback JSON)';
+      } else {
+        gasStatusText = 'Chế độ tĩnh JSON (Chưa gắn GAS URL)';
       }
       // Fallback sang dữ liệu đã đánh giá hàng loạt (data/audit_records.json)
       const resp = await fetch('data/audit_records.json');
