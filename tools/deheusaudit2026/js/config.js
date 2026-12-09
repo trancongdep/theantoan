@@ -3,7 +3,7 @@
  * Project Firebase: theantoan-fea9e (CHỈ dùng Auth & Realtime Database — KHÔNG dùng Firestore)
  */
 window.APP_CONFIG = {
-  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYED_ID/exec',
+  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbxTwTo_5bwM5UGUHy3UTO_9x4L6XbK--cTtCLn67DTzMN69uJR5T_0Q8bV1MJLwlA7N/exec',
   ROOT_DRIVE_FOLDER_ID: '1jdXq-pIkqRYNoc201SCvG7nnIBrciqnX',
   ADMIN_EMAIL: 'deptc.gvatvsld@gmail.com',
   RTDB_NAMESPACE: 'deheus_audit_2026',
