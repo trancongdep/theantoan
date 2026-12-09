@@ -162,7 +162,7 @@
 
     const img = el('auditImage');
     el('imagePlaceholder').classList.add('hidden');
-    img.src = `https://lh3.googleusercontent.com/d/${rec.Drive_File_ID}=s1200`;
+    img.src = rec.Local_Preview_Path ? rec.Local_Preview_Path : `https://lh3.googleusercontent.com/d/${rec.Drive_File_ID}=s1200`;
 
     // Hiển thị Gợi ý cảnh báo AI ngay dưới ảnh nếu có
     const warn = (rec.Goi_Y_Canh_Bao_AI || '').trim();
