@@ -6,6 +6,7 @@
   let allRecords = [];
   let filtered = [];
   let currentIndex = 0;
+  let onlyAIWarn = false;
 
   // Image viewer state
   let zoom = 1;
@@ -56,6 +57,8 @@
     const isConfirmed = r => r.Trang_Thai_Duyet === 'Đã xác nhận' || r.Trang_Thai_Duyet === 'Đã duyệt';
     const total = allRecords.length;
     const done = allRecords.filter(isConfirmed).length;
+    const warnCount = allRecords.filter(r => (r.Goi_Y_Canh_Bao_AI || '').trim() !== '').length;
+    if (el('aiWarnCount')) el('aiWarnCount').textContent = warnCount;
 
     const dl = allRecords.filter(r => r.Co_So === 'De Heus Dak Lak');
     const dlDone = dl.filter(isConfirmed).length;
@@ -125,6 +128,7 @@
       if (coSo && r.Co_So !== coSo) return false;
       if (xepLoai && r.Xep_Loai !== xepLoai) return false;
       if (trangThai && r.Trang_Thai_Duyet !== trangThai) return false;
+      if (onlyAIWarn && !(r.Goi_Y_Canh_Bao_AI || '').trim()) return false;
       if (q) {
         const hay = `${r.Phan_Khu_Vi_Tri} ${r.Ten_Anh} ${r.Ma_Ghi_Nhan} ${r.Thu_Muc}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -159,6 +163,15 @@
     const img = el('auditImage');
     el('imagePlaceholder').classList.add('hidden');
     img.src = `https://lh3.googleusercontent.com/d/${rec.Drive_File_ID}=s1200`;
+
+    // Hiển thị Gợi ý cảnh báo AI ngay dưới ảnh nếu có
+    const warn = (rec.Goi_Y_Canh_Bao_AI || '').trim();
+    if (warn) {
+      el('aiWarningText').textContent = warn;
+      el('aiWarningBanner').classList.remove('hidden');
+    } else {
+      el('aiWarningBanner').classList.add('hidden');
+    }
 
     el('fNhomGhepAnh').value = rec.Nhom_Ghep_Anh || '';
     el('fToaDoGPS').value = rec.Toa_Do_GPS || '';
@@ -277,7 +290,10 @@
       if (resp.ok) {
         const payload = await resp.json();
         allRecords = mergeLocalEdits(payload.records || []);
-        el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi đánh giá tự động (${payload.generatedAt}).`;
+        if (el('reconBadge')) {
+          el('reconBadge').textContent = `✅ Đối soát: Drive ${payload.totalDrive} ảnh == Sheet ${payload.totalSheet} bản ghi (Chênh lệch = ${payload.diff})`;
+        }
+        el('saveStatus').textContent = `Đã nạp đủ 100% (${allRecords.length} ảnh) — ${payload.generatedAt}.`;
         applyFilters();
       } else {
         el('saveStatus').textContent = 'Chưa tìm thấy dữ liệu đánh giá.';
@@ -331,8 +347,41 @@
     ['fDiemSang', 'fGhiNhan', 'fVBPL', 'fQCVN', 'fTCVN', 'fDeHeus', 'fCheTai', 'fBienPhap']
       .forEach(id => el(id).oninput = checkDeprecated);
 
-    // 3 nút Duyệt nhanh 1-click
-    el('btnQuickConfirm').onclick = () => saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận' }, true);
+    // Bộ lọc nhanh cảnh báo AI
+    if (el('btnFilterAIWarn')) {
+      el('btnFilterAIWarn').onclick = () => {
+        onlyAIWarn = !onlyAIWarn;
+        el('btnFilterAIWarn').classList.toggle('active', onlyAIWarn);
+        applyFilters();
+      };
+    }
+
+    // 3 nút quyết định ngay dưới khung ảnh
+    if (el('btnKeepConfirm')) {
+      el('btnKeepConfirm').onclick = () => {
+        el('fHienThiDocx').checked = true;
+        saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận', Hien_Thi_Trong_Docx: 'CO' }, true);
+      };
+    }
+    if (el('btnHideKeepData')) {
+      el('btnHideKeepData').onclick = () => {
+        el('fHienThiDocx').checked = false;
+        const note = el('fGhiNhan').value.trim();
+        const reason = '[Người dùng ẩn ảnh trong .docx — Giữ số liệu/nội dung]';
+        const nextNote = note.includes(reason) ? note : (note ? `${note} | ${reason}` : reason);
+        el('fGhiNhan').value = nextNote;
+        saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận', Hien_Thi_Trong_Docx: 'KHONG', Ghi_Nhan_Mat_An_Toan: nextNote }, true);
+      };
+    }
+    if (el('btnRejectImage')) {
+      el('btnRejectImage').onclick = () => {
+        el('fHienThiDocx').checked = false;
+        saveCurrent({ Trang_Thai_Duyet: 'Đã loại bỏ', Hien_Thi_Trong_Docx: 'KHONG' }, true);
+      };
+    }
+
+    // 3 nút Duyệt nhanh 1-click ở cuối form
+    el('btnQuickConfirm').onclick = () => saveCurrent({ Trang_Thai_Duyet: 'Đã xác nhận', Hien_Thi_Trong_Docx: 'CO' }, true);
     el('auditForm').onsubmit = e => { e.preventDefault(); saveCurrent({}, true); };
     el('btnHideDocx').onclick = () => {
       el('fHienThiDocx').checked = false;

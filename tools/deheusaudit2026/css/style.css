@@ -278,3 +278,40 @@ body {
   font-size: 13px;
   justify-content: center;
 }
+
+/* === ĐỐI SOÁT 100% & CẢNH BÁO AI === */
+.recon-badge {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.btn-warn-filter {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+.btn-warn-filter.active {
+  background: #d97706;
+  color: #fff;
+}
+.ai-warning-banner {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #d97706;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+.decision-bar-under-image {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+@media (max-width: 768px) {
+  .decision-bar-under-image { grid-template-columns: 1fr; }
+}

@@ -58,9 +58,10 @@
       <option value="">Tất cả Trạng thái</option>
       <option value="AI đã đánh giá - Chờ xác nhận">AI đã đánh giá - Chờ xác nhận</option>
       <option value="Đã xác nhận">Đã xác nhận</option>
-      <option value="Chờ thẩm định">Chờ thẩm định</option>
+      <option value="Đã loại bỏ">Đã loại bỏ</option>
       <option value="Cần bổ sung">Cần bổ sung</option>
     </select>
+    <button type="button" id="btnFilterAIWarn" class="btn btn-warn-filter" title="Chỉ xem các ảnh AI nghi ngờ mờ / trùng / PPE">⚠️ Có cảnh báo AI (<span id="aiWarnCount">0</span>)</button>
     <div class="nav-counter">
       <button id="btnPrev" class="btn btn-sm">◀ Trước</button>
       <span id="recordCounter">0 / 0</span>
@@ -72,10 +73,11 @@
   <!-- THANH TIẾN ĐỘ THẨM ĐỊNH THEO TỪNG CƠ SỞ -->
   <section class="progress-bar-wrap">
     <div class="progress-stats">
+      <span id="reconBadge" class="recon-badge">✅ Đối soát Drive/Sheet: ...</span>
       <span id="progTotal">Tổng: <strong>0 / 0</strong> đã xác nhận</span>
       <span id="progDakLak">Đắk Lắk: <strong>0 / 0</strong></span>
       <span id="progDongNai">Đồng Nai: <strong>0 / 0</strong></span>
-      <span class="shortcut-hint">Phím tắt: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> Xác nhận &amp; Tiếp • <kbd>←</kbd>/<kbd>→</kbd> Chuyển ảnh</span>
+      <span class="shortcut-hint">Phím tắt: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> Giữ &amp; Xác nhận • <kbd>←</kbd>/<kbd>→</kbd> Chuyển ảnh</span>
     </div>
     <div class="progress-track">
       <div id="progressFill" class="progress-fill" style="width:0%"></div>
@@ -97,6 +99,16 @@
       <div id="imageStage" class="image-stage">
         <img id="auditImage" alt="Ảnh hiện trường De Heus 2026" />
         <div id="imagePlaceholder" class="placeholder">Chọn hoặc tải dữ liệu để bắt đầu thẩm định ảnh</div>
+      </div>
+
+      <div id="aiWarningBanner" class="ai-warning-banner hidden">
+        <strong>⚠️ Gợi ý cảnh báo AI:</strong> <span id="aiWarningText"></span>
+      </div>
+
+      <div class="decision-bar-under-image">
+        <button type="button" id="btnKeepConfirm" class="btn btn-confirm-lg">✅ Giữ &amp; Xác nhận đưa vào Báo cáo (Ctrl+Enter)</button>
+        <button type="button" id="btnHideKeepData" class="btn btn-warning-lg">🙈 Ẩn ảnh trong .docx (Chỉ giữ số liệu/nội dung)</button>
+        <button type="button" id="btnRejectImage" class="btn btn-danger-lg">🗑️ Loại bỏ hoàn toàn khỏi Báo cáo</button>
       </div>
 
       <div class="meta-strip">
@@ -166,7 +178,7 @@
             <select id="fTrangThai">
               <option value="AI đã đánh giá - Chờ xác nhận">AI đã đánh giá - Chờ xác nhận</option>
               <option value="Đã xác nhận">Đã xác nhận</option>
-              <option value="Chờ thẩm định">Chờ thẩm định</option>
+              <option value="Đã loại bỏ">Đã loại bỏ</option>
               <option value="Cần bổ sung">Cần bổ sung</option>
             </select>
           </div>
