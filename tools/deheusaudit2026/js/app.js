@@ -24,6 +24,17 @@
   const imageCache = new Map();
   let gasStatusText = 'Đang kiểm tra...';
 
+  function setBusy(active, message = 'Đang xử lý...') {
+    const ov = el('busyOverlay');
+    if (!ov) return;
+    if (active) {
+      if (el('busyText')) el('busyText').textContent = message;
+      ov.classList.remove('hidden');
+    } else {
+      ov.classList.add('hidden');
+    }
+  }
+
   function normalizeText(str) {
     return String(str || '')
       .normalize('NFD')
@@ -365,43 +376,47 @@
     }
   }
 
-  async function saveCurrent(overrides = {}, moveNext = true) {
+  async function saveCurrent(overrides = {}, moveNext = true, busyLabel = 'Đang lưu dữ liệu lên Google Sheet...') {
     if (!filtered.length) return;
-    const rec = filtered[currentIndex];
-    const updated = collectFormRecord(rec, overrides);
-    Object.assign(rec, updated);
-    persistLocalEdit(updated);
-    updateProgressBar();
+    setBusy(true, busyLabel);
+    try {
+      const rec = filtered[currentIndex];
+      const updated = collectFormRecord(rec, overrides);
+      Object.assign(rec, updated);
+      persistLocalEdit(updated);
+      updateProgressBar();
 
-    const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
-    window.FirebaseService.logAudit(rec.Ma_Ghi_Nhan, `${updated.Trang_Thai_Duyet} | ${updated.Xep_Loai} | Docx=${updated.Hien_Thi_Trong_Docx}`);
+      const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
+      window.FirebaseService.logAudit(rec.Ma_Ghi_Nhan, `${updated.Trang_Thai_Duyet} | ${updated.Xep_Loai} | Docx=${updated.Hien_Thi_Trong_Docx}`);
 
-    if (window.ApiClient.isConfigured()) {
-      el('saveStatus').textContent = 'Đang đồng bộ lên Google Sheet...';
-      try {
-        const res = await window.ApiClient.updateRecord(email, updated);
-        el('saveStatus').textContent = res.ok
-          ? `✅ Đã lưu Google Sheet (${res.Cap_Nhat_Luc})`
-          : `⚠️ Lỗi Sheet: ${res.error}`;
-      } catch (err) {
-        el('saveStatus').textContent = `⚠️ Đã lưu cục bộ (Lỗi API: ${err.message})`;
+      if (window.ApiClient.isConfigured()) {
+        el('saveStatus').textContent = 'Đang đồng bộ lên Google Sheet...';
+        try {
+          const res = await window.ApiClient.updateRecord(email, updated);
+          el('saveStatus').textContent = res.ok
+            ? `✅ Đã lưu Google Sheet (${res.Cap_Nhat_Luc})`
+            : `⚠️ Lỗi Sheet: ${res.error}`;
+        } catch (err) {
+          el('saveStatus').textContent = `⚠️ Đã lưu cục bộ (Lỗi API: ${err.message})`;
+        }
+      } else {
+        el('saveStatus').textContent = `✅ Đã lưu trạng thái "${updated.Trang_Thai_Duyet}" cho ${updated.Ma_Ghi_Nhan}`;
       }
-    } else {
-      el('saveStatus').textContent = `✅ Đã lưu trạng thái "${updated.Trang_Thai_Duyet}" cho ${updated.Ma_Ghi_Nhan}`;
-    }
 
-    if (moveNext) {
-      // Nếu vừa bấm "Đã loại bỏ" mà bộ lọc không phải "Đã loại bỏ" -> loại ngay khỏi danh sách đang xem
-      const activeStatusFilter = el('filterTrangThai').value;
-      if (updated.Trang_Thai_Duyet === 'Đã loại bỏ' && activeStatusFilter !== 'Đã loại bỏ') {
-        filtered.splice(currentIndex, 1);
-        if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1);
-        renderCurrent();
-        return;
+      if (moveNext) {
+        const activeStatusFilter = el('filterTrangThai').value;
+        if (updated.Trang_Thai_Duyet === 'Đã loại bỏ' && activeStatusFilter !== 'Đã loại bỏ') {
+          filtered.splice(currentIndex, 1);
+          if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1);
+          renderCurrent();
+          return;
+        }
+        if (currentIndex < filtered.length - 1) currentIndex++;
       }
-      if (currentIndex < filtered.length - 1) currentIndex++;
+      renderCurrent();
+    } finally {
+      setBusy(false);
     }
-    renderCurrent();
   }
 
   async function loadRecords() {
@@ -562,6 +577,7 @@
       if (!window.ApiClient.isConfigured()) {
         return alert('Cần hoàn tất deploy Apps Script (GAS_WEBAPP_URL) để quét lại Drive trực tiếp từ trình duyệt.');
       }
+      setBusy(true, 'Đang đồng bộ thư mục Drive De Heus 2026...');
       el('saveStatus').textContent = 'Đang quét thư mục Drive De Heus 2026...';
       try {
         const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
@@ -574,19 +590,25 @@
         }
       } catch (err) {
         el('saveStatus').textContent = 'Lỗi: ' + err.message;
+      } finally {
+        setBusy(false);
       }
     };
 
     el('btnExportBrowser').onclick = async () => {
       if (!filtered.length) return alert('Chưa có dữ liệu để xuất.');
+      setBusy(true, 'Đang dựng file báo cáo .docx tại trình duyệt...');
       el('saveStatus').textContent = 'Đang dựng file .docx tại trình duyệt...';
       try {
         await window.DocxBuilder.exportBrowserDocx(filtered, el('filterCoSo').value, msg => {
+          setBusy(true, msg);
           el('saveStatus').textContent = msg;
         });
         el('saveStatus').textContent = 'Đã xuất xong file .docx!';
       } catch (err) {
         el('saveStatus').textContent = 'Lỗi xuất .docx: ' + err.message;
+      } finally {
+        setBusy(false);
       }
     };
 
@@ -594,6 +616,7 @@
       if (!window.ApiClient.isConfigured()) {
         return alert('Cần cấu hình GAS_WEBAPP_URL để xuất .docx lưu trực tiếp vào Drive.');
       }
+      setBusy(true, 'Đang tạo Google Doc & xuất .docx lưu vào Drive...');
       el('saveStatus').textContent = 'Đang tạo Google Doc & xuất .docx lưu vào Drive...';
       try {
         const email = window.FirebaseService.getUserEmail() || window.APP_CONFIG.ADMIN_EMAIL;
@@ -605,6 +628,8 @@
         }
       } catch (err) {
         el('saveStatus').textContent = 'Lỗi: ' + err.message;
+      } finally {
+        setBusy(false);
       }
     };
   }

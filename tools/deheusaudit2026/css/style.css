@@ -381,3 +381,38 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .diagnostic-bar strong { color: #38bdf8; }
+
+/* === GLOBAL BUSY OVERLAY (XOAY TRÒN KHI ĐANG XỬ LÝ) === */
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.busy-card {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 20px 28px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 240px;
+}
+.busy-ring {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #1d4ed8;
+}
+.busy-text {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
