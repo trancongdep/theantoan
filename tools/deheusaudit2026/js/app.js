@@ -197,7 +197,12 @@
     filtered = allRecords.filter(r => {
       if (coSo && !matchesFacility(r.Co_So, coSo)) return false;
       if (xepLoai && r.Xep_Loai !== xepLoai) return false;
-      if (trangThai && r.Trang_Thai_Duyet !== trangThai) return false;
+      // Mặc định ẨN HOÀN TOÀN các ảnh "Đã loại bỏ" khi mở/refresh ứng dụng (chỉ hiện nếu người dùng chủ động chọn lọc "Đã loại bỏ")
+      if (trangThai) {
+        if (r.Trang_Thai_Duyet !== trangThai) return false;
+      } else if (r.Trang_Thai_Duyet === 'Đã loại bỏ') {
+        return false;
+      }
       if (onlyAIWarn && !(r.Goi_Y_Canh_Bao_AI || '').trim()) return false;
       if (q) {
         const hay = `${r.Phan_Khu_Vi_Tri} ${r.Ten_Anh} ${r.Ma_Ghi_Nhan} ${r.Thu_Muc}`.toLowerCase();
@@ -385,12 +390,18 @@
       el('saveStatus').textContent = `✅ Đã lưu trạng thái "${updated.Trang_Thai_Duyet}" cho ${updated.Ma_Ghi_Nhan}`;
     }
 
-    if (moveNext && currentIndex < filtered.length - 1) {
-      currentIndex++;
-      renderCurrent();
-    } else {
-      renderCurrent();
+    if (moveNext) {
+      // Nếu vừa bấm "Đã loại bỏ" mà bộ lọc không phải "Đã loại bỏ" -> loại ngay khỏi danh sách đang xem
+      const activeStatusFilter = el('filterTrangThai').value;
+      if (updated.Trang_Thai_Duyet === 'Đã loại bỏ' && activeStatusFilter !== 'Đã loại bỏ') {
+        filtered.splice(currentIndex, 1);
+        if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1);
+        renderCurrent();
+        return;
+      }
+      if (currentIndex < filtered.length - 1) currentIndex++;
     }
+    renderCurrent();
   }
 
   async function loadRecords() {
@@ -399,7 +410,7 @@
       if (window.ApiClient.isConfigured()) {
         const res = await window.ApiClient.listRecords('');
         if (res.ok && res.records && res.records.length) {
-          allRecords = res.records;
+          allRecords = mergeLocalEdits(res.records);
           gasStatusText = 'OK (Live Google Sheet)';
           el('saveStatus').textContent = `Đã nạp ${allRecords.length} bản ghi trực tiếp từ Google Sheet.`;
           applyFilters();
