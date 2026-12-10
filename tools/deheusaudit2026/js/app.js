@@ -265,25 +265,30 @@
     el('linkOpenDrive').href = rec.Link_Xem_Anh || `https://drive.google.com/file/d/${rec.Drive_File_ID}/view`;
 
     const img = el('auditImage');
+    const expectedId = rec.Drive_File_ID;
+    // Xóa ngay ảnh cũ để không bao giờ hiển thị nhầm ảnh cũ kèm nội dung mới khi đang tải
+    img.src = '';
+    img.dataset.fileId = expectedId;
     el('imagePlaceholder').classList.add('hidden');
     el('imageErrorBox').classList.add('hidden');
     el('imageSpinner').classList.remove('hidden');
     updateDiagnosticBar(rec);
 
-    const expectedId = rec.Drive_File_ID;
     const loadImg = async (forceFallback = false) => {
       el('imageErrorBox').classList.add('hidden');
       el('imageSpinner').classList.remove('hidden');
       const src = forceFallback
         ? `https://lh3.googleusercontent.com/d/${expectedId}=s1200`
         : await resolveImageSrc(rec);
-      if (!filtered[currentIndex] || filtered[currentIndex].Drive_File_ID !== expectedId) return;
+      if (!filtered[currentIndex] || filtered[currentIndex].Drive_File_ID !== expectedId || img.dataset.fileId !== expectedId) return;
       img.onload = () => {
+        if (img.dataset.fileId !== expectedId) return;
         el('imageSpinner').classList.add('hidden');
         el('imageErrorBox').classList.add('hidden');
         preloadNeighbors(currentIndex);
       };
       img.onerror = () => {
+        if (img.dataset.fileId !== expectedId) return;
         if (!forceFallback && src.startsWith('data:')) {
           loadImg(true);
           return;
