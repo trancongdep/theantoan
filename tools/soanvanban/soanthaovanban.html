@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soạn Thảo & Xuất DOCX Văn Bản Hành Chính Kỹ Thuật - ĐQLLĐ2</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            evn: { blue: '#0054A6', navy: '#003366', orange: '#F37021' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .a4-paper {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13pt;
+      line-height: 1.35;
+      color: #000;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+    .a4-indent { text-indent: 1cm; }
+    .preview-tree-table th, .preview-tree-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: middle;
+      font-size: 11.5pt;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP BAR -->
+  <header class="bg-gradient-to-r from-evn-navy via-evn-blue to-blue-700 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-evn-orange text-lg">
+        <i class="fa-solid fa-file-word"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm md:text-base leading-tight">SOẠN THẢO NHANH VĂN BẢN ĐỘI QLLĐ2</h1>
+        <p class="text-[11px] text-blue-100">Chuẩn thể thức NĐ 30/2020/NĐ-CP • Xuất trực tiếp file .DOCX trên trình duyệt</p>
+      </div>
+    </div>
+
+    <!-- DOC TYPE SWITCHER -->
+    <div class="flex items-center bg-black/25 p-1 rounded-xl border border-white/15 text-xs">
+      <button id="modeTabPatc" class="mode-tab-btn px-3 py-1.5 rounded-lg bg-white text-evn-navy font-bold shadow-sm transition flex items-center gap-1.5">
+        <i class="fa-solid fa-clipboard-check text-evn-orange"></i>
+        <span>1. Chấp thuận PATC/BPAT</span>
+      </button>
+      <button id="modeTabTree" class="mode-tab-btn px-3 py-1.5 rounded-lg text-blue-100 hover:text-white font-semibold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-tree text-emerald-300"></i>
+        <span>2. Công văn Cây xanh HLATLĐCA</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btnLoadSampleMenu" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium border border-white/20 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i>
+        <span>Nạp mẫu có sẵn</span>
+      </button>
+      <button id="btnSaveProfile" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium border border-white/20 flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-bookmark text-emerald-300"></i>
+        <span class="hidden sm:inline">Lưu nháp</span>
+      </button>
+      <button id="btnExportDocx" class="px-4 py-1.5 rounded-lg bg-evn-orange hover:bg-orange-600 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-download"></i>
+        <span>Xuất file .DOCX</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SAMPLE PRESET DROPDOWN (PATC) -->
+  <div id="samplePresetBar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center gap-2 text-xs z-10">
+    <span class="font-semibold text-amber-900"><i class="fa-solid fa-bolt text-amber-600 mr-1"></i>Chọn hồ sơ mẫu PATC/BPAT:</span>
+    <button class="preset-btn px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 text-slate-800 font-medium transition" data-preset="pc1">1. PC1 - Tạ chống rung CB-BT</button>
+    <button class="preset-btn px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 text-slate-800 font-medium transition" data-preset="xld5">2. XLĐ5 - Cáp ngầm 174 GIS Gò Vấp</button>
+    <button class="preset-btn px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 text-slate-800 font-medium transition" data-preset="trangia">3. Trần Gia - Cải tạo TĐ-PHĐ-GĐ (Gia hạn)</button>
+    <button id="btnClosePresetBar" class="ml-auto text-amber-700 hover:text-amber-950 font-semibold"><i class="fa-solid fa-xmark"></i> Đóng</button>
+  </div>
+
+  <!-- SAMPLE PRESET DROPDOWN (TREE) -->
+  <div id="treePresetBar" class="hidden bg-emerald-50 border-b border-emerald-200 px-4 py-2 flex flex-wrap items-center gap-2 text-xs z-10">
+    <span class="font-semibold text-emerald-900"><i class="fa-solid fa-tree text-emerald-600 mr-1"></i>Chọn mẫu Công văn Cây xanh:</span>
+    <button class="tree-preset-btn px-2.5 py-1 rounded bg-white border border-emerald-300 hover:bg-emerald-100 text-slate-800 font-medium transition" data-preset="ttqlgt_table">1. Gửi TTQLGT (Bảng nhiều phường - 8233)</button>
+    <button class="tree-preset-btn px-2.5 py-1 rounded bg-white border border-emerald-300 hover:bg-emerald-100 text-slate-800 font-medium transition" data-preset="ttqlgt_outage">2. Gửi TTQLGT theo lịch cắt điện (TĐ-CL-BQ - 9209)</button>
+    <button class="tree-preset-btn px-2.5 py-1 rounded bg-white border border-emerald-300 hover:bg-emerald-100 text-slate-800 font-medium transition" data-preset="kcn_vinhloc">3. Gửi KCN / Doanh nghiệp (KCN Vĩnh Lộc - 6192)</button>
+    <button class="tree-preset-btn px-2.5 py-1 rounded bg-white border border-emerald-300 hover:bg-emerald-100 text-slate-800 font-medium transition" data-preset="pouyuen">4. Gửi Doanh nghiệp (PouYuen - 8460)</button>
+    <button id="btnCloseTreePresetBar" class="ml-auto text-emerald-700 hover:text-emerald-950 font-semibold"><i class="fa-solid fa-xmark"></i> Đóng</button>
+  </div>
+
+  <!-- MAIN SPLIT WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT PANEL: INPUT FORMS -->
+    <section class="w-full lg:w-[47%] xl:w-[45%] bg-white border-r border-slate-200 overflow-y-auto p-4 space-y-4">
+
+      <!-- Saved Drafts Bar -->
+      <div id="savedDraftsSection" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-slate-700"><i class="fa-solid fa-clock-rotate-left text-evn-blue mr-1"></i>Hồ sơ đã lưu (dùng lại nhanh):</span>
+        </div>
+        <div id="savedDraftsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- FORM 1: PATC & BPAT ACCEPTANCE LETTER                 -->
+      <!-- ===================================================== -->
+      <div id="patcFormContainer" class="space-y-4">
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-stamp text-evn-blue"></i> 1. Thông tin hành chính & Ký duyệt
+            </h2>
+            <button id="btnClearForm" class="text-[11px] text-slate-500 hover:text-red-600 underline">Làm mới form</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Số văn bản (để trống nếu dự thảo):</label>
+              <input id="inpDocNumber" type="text" placeholder="VD: 9271/LĐCT-LĐ2 hoặc để trống" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Ngày văn bản:</label>
+              <input id="inpDocDate" type="text" placeholder="VD: ngày 11 tháng 12 năm 2026" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Chức danh ký:</label>
+              <select id="inpSignerTitle" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+                <option value="TUQ.GIÁM ĐỐC|KT ĐỘI TRƯỞNG|ĐỘI PHÓ|Trần Công Đẹp">TUQ. GIÁM ĐỐC / KT ĐỘI TRƯỞNG / ĐỘI PHÓ - Trần Công Đẹp</option>
+                <option value="TUQ.GIÁM ĐỐC|ĐỘI TRƯỞNG||Đội trưởng ĐQLLĐ2">TUQ. GIÁM ĐỐC / ĐỘI TRƯỞNG</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Ký hiệu lưu (người soạn):</label>
+              <input id="inpDrafterCode" type="text" value="VT, ĐQLLĐ2. TNL (02)." class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-building text-evn-blue"></i> 2. Đơn vị thực hiện & Dự án (Đồng bộ toàn văn bản)
+          </h2>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Kính gửi 1 (Chủ đầu tư / QLDA):</label>
+                <input id="inpClient" type="text" value="Ban Quản lý Dự án Lưới điện Tp.HCM" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Kính gửi 2 (Đơn vị thi công):</label>
+                <input id="inpContractor" type="text" placeholder="VD: Công ty Cổ phần Tập đoàn PC1" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tên Dự án / Công trình:</label>
+              <input id="inpProject" type="text" placeholder="VD: Dự án đường dây 220kV Cầu Bông – Bình Tân" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Hạng mục thi công:</label>
+              <textarea id="inpScope" rows="2" placeholder="VD: Gắn tạ chống rung dây dẫn và dây chống sét từ trụ 108 đến trụ 117" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Ngày lập PATC/BPAT (nếu có):</label>
+                <input id="inpPlanDate" type="text" placeholder="VD: ngày 03/11/2026" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Đại diện khảo sát phối hợp thêm:</label>
+                <input id="inpSurveyExtra" type="text" placeholder="VD: đại diện trạm Gò Vấp" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check text-evn-blue"></i> 3. Nội dung thi công (Mục 1) & Lưu ý riêng (Mục 2)
+            </h2>
+            <button id="btnAddWorkItem" class="text-[11px] bg-evn-blue hover:bg-evn-navy text-white px-2.5 py-1 rounded font-semibold transition">
+              <i class="fa-solid fa-plus"></i> Thêm đầu việc
+            </button>
+          </div>
+
+          <div id="workItemsContainer" class="space-y-2 text-xs"></div>
+
+          <div class="pt-2 border-t border-slate-200 text-xs">
+            <label class="block font-semibold text-slate-600 mb-1">Lưu ý khoảng cách an toàn lưới điện đi gần (Mục 2 - mỗi dòng 1 ý, tùy chọn):</label>
+            <textarea id="inpExtraSafety" rows="2" placeholder="VD: Đảm bảo khoảng cách an toàn với đường dây 110kV..." class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-clock text-evn-blue"></i> 4. Nhóm Zalo báo cáo & Thời gian hiệu lực
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Tên Group Zalo phối hợp (Mục 3c & 3d):</label>
+              <input id="inpZaloGroup" type="text" placeholder="VD: nhóm nghiệm thu kỹ thuật CB-BT" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Hiệu lực từ:</label>
+              <input id="inpValidFrom" type="text" placeholder="VD: 14 giờ 00 ngày 06/12/2026" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Đến hết:</label>
+              <input id="inpValidTo" type="text" placeholder="VD: 16 giờ 00 ngày 07/12/2026" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Phòng ban nhận để biết (Nơi nhận):</label>
+              <input id="inpCcDept" type="text" value="Phòng KTVH, An toàn (để biết);" class="form-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- FORM 2: TREE TRIMMING LETTER (CÔNG VĂN CÂY XANH)      -->
+      <!-- ===================================================== -->
+      <div id="treeFormContainer" class="hidden space-y-4">
+
+        <!-- Tree Group 1: Loại đối tượng & Hành chính -->
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-emerald-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-tree text-emerald-600"></i> 1. Đối tượng nhận & Hành chính
+            </h2>
+            <button id="btnClearTreeForm" class="text-[11px] text-slate-500 hover:text-red-600 underline">Làm mới</button>
+          </div>
+
+          <div class="text-xs">
+            <label class="block font-semibold text-slate-700 mb-1">Phân loại mẫu Công văn Cây xanh:</label>
+            <select id="treeVariantSelect" class="tree-watch w-full p-2 bg-white border border-emerald-300 rounded-lg font-medium focus:outline-none focus:border-emerald-600">
+              <option value="ttqlgt">Gửi Trung tâm QLGT & Hạ tầng KT TP.HCM (± UBND Phường)</option>
+              <option value="enterprise">Gửi Doanh nghiệp / KCN / Chủ sở hữu cây (KCN Vĩnh Lộc, PouYuen...)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Số văn bản (để trống nếu dự thảo):</label>
+              <input id="treeDocNum" type="text" placeholder="VD: 8233/LĐCT-LĐ2 hoặc để trống" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Ngày văn bản:</label>
+              <input id="treeDocDate" type="text" placeholder="VD: ngày 11 tháng 12 năm 2026" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Trích yếu (V/v ...):</label>
+              <input id="treeSubject" type="text" value="Về việc hỗ trợ chặt tỉa cây xanh gần và trong hành lang an toàn công trình điện lực đường dây 110kV." class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Kính gửi (mỗi đơn vị 1 dòng, nếu nhiều đơn vị tự thêm dấu "-"):</label>
+              <textarea id="treeRecipients" rows="2" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">Trung tâm Quản lý giao thông và hạ tầng kỹ thuật TP.HCM</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Địa chỉ nơi nhận (tùy chọn - dùng cho KCN/Doanh nghiệp):</label>
+              <input id="treeRecipientAddr" type="text" placeholder="VD: Địa chỉ: A59/1, Đường số 7, Phường Bình Tân, TP.HCM." class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tree Group 2: Căn cứ & Kế hoạch cắt điện -->
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-xs">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-scale-balanced text-emerald-600"></i> 2. Căn cứ pháp lý & Kế hoạch cắt điện
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-white p-2.5 rounded-lg border border-slate-200">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkTreeBase5597" type="checkbox" class="tree-watch accent-emerald-600" checked>
+              <span>Quy chế phối hợp 5597/QCPH (21/12/2020)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkTreeBase2721" type="checkbox" class="tree-watch accent-emerald-600" checked>
+              <span>Công văn 2721/EVNHCMC-AT (02/6/2026)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkTreeBase500" type="checkbox" class="tree-watch accent-emerald-600">
+              <span>QĐ 500/QĐ-LĐCT & GUQ 1037/LĐ2 (Ký thừa lệnh)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkTreeAttach2721" type="checkbox" class="tree-watch accent-emerald-600" checked>
+              <span>Đính kèm: công văn số 2721/EVNHCMC-AT</span>
+            </label>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kế hoạch cắt điện (tùy chọn - mỗi dòng 1 lịch cắt điện):</label>
+            <textarea id="treeOutagePlan" rows="2" placeholder="VD: Từ 7 giờ 00 đến 16 giờ 00 ngày 13/9/2026 đường dây 110kV Bình Tân (175) – Vĩnh Lộc (172)" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <!-- Tree Group 3: Hiện trạng & Danh sách vị trí cây xanh -->
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-map-location-dot text-emerald-600"></i> 3. Hiện trạng & Vị trí cây xanh cần chặt tỉa
+            </h2>
+            <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-lg p-0.5 text-[11px]">
+              <button id="btnTreeModeTable" class="px-2 py-1 rounded bg-emerald-600 text-white font-semibold transition">Dạng Bảng 6 cột</button>
+              <button id="btnTreeModeList" class="px-2 py-1 rounded text-slate-600 hover:bg-slate-100 font-semibold transition">Dạng Đoạn / Gạch đầu dòng</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Đoạn mở đầu hiện trạng:</label>
+            <textarea id="treeIntroStatus" rows="2" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">Hiện nay có 1 số cây xanh đang nằm trong và gần hành lang bảo vệ công trình điện lực đường dây 110kV có khả năng vi phạm khoảng cách an toàn đường dây 110kV gây phóng điện tại các vị trí sau:</textarea>
+          </div>
+
+          <!-- Table mode editor -->
+          <div id="treeTableEditorWrap" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-600">Bảng chi tiết vị trí cây (tự động xuất thành bảng Word chuẩn):</span>
+              <button id="btnAddTreeRow" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-semibold transition">
+                <i class="fa-solid fa-plus"></i> Thêm dòng
+              </button>
+            </div>
+            <div id="treeTableRowsContainer" class="space-y-2"></div>
+          </div>
+
+          <!-- List/Bullets mode editor -->
+          <div id="treeListEditorWrap" class="hidden space-y-2">
+            <label class="block font-semibold text-slate-600">Danh sách vị trí cây (mỗi dòng 1 vị trí, để trống nếu đã nêu trong đoạn hiện trạng):</label>
+            <textarea id="treeBulletsText" rows="4" placeholder="VD:&#10;- Cây số 40, 48, 50 trước nhà số 290, 292 đường Âu Cơ, phường Bảy Hiền.&#10;- Khoảng trụ 30 - 31: cây số 73, 74, 75 trên đường Phan Đình Phùng." class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <!-- Tree Group 4: Đề nghị thực hiện, Khảo sát & Liên hệ -->
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-evn-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-handshake text-emerald-600"></i> 4. Nội dung đề nghị, Khảo sát & Liên hệ
+          </h2>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nội dung đề nghị phối hợp / chặt tỉa:</label>
+            <textarea id="treeProposalText" rows="3" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">Nhằm đảm bảo an toàn cho sự vận hành liên tục của các đường dây 110kV nêu trên, Công ty Lưới điện cao thế TP.HCM (Công ty LĐCT) kính đề nghị Quý Cơ quan phối hợp cùng Công ty khảo sát để lập phương án hạ thấp các cây xanh có khả năng vi phạm khoảng cách an toàn. Để tránh phải chặt tỉa các nhánh cây xanh có khả năng vi phạm khoảng cách an toàn nhiều lần, Công ty LĐCT đề nghị Quý cơ quan có biện pháp chuyển đổi các cây xanh nằm trong hành lang an toàn công trình điện lực thành các cây thấp tàn.</textarea>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Thời gian và địa điểm khảo sát (tùy chọn - để trống nếu không tổ chức khảo sát):</label>
+            <textarea id="treeSurveySchedule" rows="3" placeholder="VD:&#10;- Thời gian: 13 giờ 30 đến 16 giờ 00 ngày 23/10/2026.&#10;- Địa điểm: tại UBND phường Bình Trị Đông, sau đó đến hiện trường." class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600"></textarea>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Đầu mối liên hệ:</label>
+            <textarea id="treeContactInfo" rows="2" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">Mọi chi tiết xin vui lòng liên hệ: anh Trần Ngọc Lâm – Tổ trưởng tổ Đường dây, số điện thoại: 0776.319.391 hoặc anh Trần Công Đẹp – Đội phó Đội QLLĐ2, số điện thoại: 0963.292.882.</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Nơi nhận P. An toàn:</label>
+              <input id="treeCcPat" type="text" value="P AT (để biết);" class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Ký hiệu lưu:</label>
+              <input id="treeDrafterCode" type="text" value="VT, ĐQLLĐ2. TNL (02)." class="tree-watch w-full p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL: LIVE A4 DOCUMENT PREVIEW -->
+    <section class="flex-1 bg-slate-200/80 overflow-y-auto p-4 md:p-6 flex flex-col items-center">
+      <div class="w-full max-w-[210mm] mb-3 flex items-center justify-between text-xs text-slate-600">
+        <span class="font-semibold flex items-center gap-1.5">
+          <i class="fa-regular fa-eye text-evn-blue"></i> Xem trước bản dự thảo (tự động đồng bộ khi nhập liệu)
+        </span>
+        <span id="validationStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
+          Sẵn sàng xuất .DOCX
+        </span>
+      </div>
+
+      <!-- A4 PREVIEW CONTAINER -->
+      <div id="a4Preview" class="a4-paper w-full max-w-[210mm] min-h-[297mm] px-[18mm] py-[16mm] rounded-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // SHARED CONSTANTS
+    // =========================================================
+    const FIXED_LEGAL_BASIS_1 = "Căn cứ Quyết định số 500/QĐ-LĐCT ngày 05/02/2026 của Công ty Lưới điện cao thế Tp.HCM về việc ban hành quy định phân công nhiệm vụ trong Ban Giám đốc, Kế toán trưởng Công ty Lưới điện cao thế Tp.HCM. Theo đó, ông Giám đốc Công ty ủy quyền cho Đội trưởng Đội Quản lý Lưới điện 2 ký một số hồ sơ theo “phụ lục: Giám đốc ủy quyền cho Trưởng đơn vị trực thuộc ký thừa lệnh Giám đốc”;";
+    const FIXED_LEGAL_BASIS_2 = "Căn cứ giấy ủy quyền số 1037/LĐ2 ngày 18/6/2026 của Đội Quản lý lưới điện 2 thuộc Công ty Lưới điện cao thế;";
+
+    const FIXED_SAFETY_ITEMS = [
+      "Không để các vật tư, thiết bị, phương tiện va chạm vào dây dẫn làm hư hỏng dây dẫn.",
+      "Cử người giám sát an toàn điện cho công tác nêu trên. Lưu ý người giám sát an toàn điện và chỉ huy trực tiếp luôn có mặt trực tiếp tại vị trí thi công để kiểm tra, theo dõi công việc trong quá trình thi công.",
+      "Liên hệ với các đơn vị có liên quan để thực hiện các thủ tục cho phép làm việc theo đúng quy định.",
+      "Phải đảm bảo các quy định về tổ chức thi công trên đường giao thông và đảm bảo an toàn cho cộng đồng theo đúng quy định pháp luật hiện hành.",
+      "Phải thực hiện tuân thủ chế độ Phiếu công tác theo Quy trình An toàn (ban hành kèm theo Quyết định số 2053/QĐ-EVNHCMC ngày 22/04/2026) của Tổng Công ty Điện lực TP HCM.",
+      "Tự chịu trách nhiệm về an toàn lao động cho toàn bộ CB, CNV thi công tại công trường, tự đảm bảo trang bị phương tiện bảo vệ cá nhân, dụng cụ thi công đảm bảo an toàn cho người lao động.",
+      "Lưu ý đảm bảo an toàn giao thông và an toàn điện cho cộng đồng."
+    ];
+
+    const TREE_LEGAL_CORE = [
+      "Căn cứ Luật Điện lực số 61/2024/QH11 của Quốc hội nước Cộng Hòa Xã Hội Chủ Nghĩa Việt Nam;",
+      "Căn cứ Nghị định số 62/2025/NĐ-CP ngày 04/3/2025 của Chính Phủ về việc Quy định chi tiết thi hành Luật điện lực về bảo vệ công trình điện lực và an toàn trong lĩnh vực điện lực;",
+      "Căn cứ Thông tư số 02/2025/TT-BCT ngày 01 tháng 02 năm 2025 của Bộ Công Thương quy định về bảo vệ công trình điện lực và an toàn trong lĩnh vực điện lực;"
+    ];
+    const TREE_LEGAL_5597 = "Căn cứ Quy chế phối hợp số 5597/QCPH-TTHT-TCTĐLTPHCM ngày 21/12/2020 ký giữa EVNHCMC và Trung tâm Quản lý hạ tầng Kỹ thuật Tp.HCM;";
+    const TREE_LEGAL_2721 = "Căn cứ công văn số 2721/EVNHCMC-AT ngày 02/6/2026 về việc phối hợp trong công tác quản lý cây xanh nhằm đảm bảo hành lang bảo vệ an toàn lưới điện cao áp của Tổng Công ty Điện lực Tp.HCM gửi Trung tâm Quản lý giao thông và Hạ tầng kỹ thuật Tp.HCM;";
+
+    const PRESETS = {
+      pc1: {
+        docNumber: "", docDate: "",
+        client: "Ban Quản lý Dự án Lưới điện Tp.HCM",
+        contractor: "Công ty Cổ phần Tập đoàn PC1",
+        project: "Dự án đường dây 220kV Cầu Bông – Bình Tân",
+        scope: "Gắn tạ chống rung dây dẫn và dây chống sét từ trụ 108 đến trụ 117",
+        planDate: "", surveyExtra: "",
+        workItems: [
+          "Lắp tạ chống rung dây cáp quang từ trụ 108 đến trụ 117 (16 bộ).",
+          "Lắp tạ chống rung dây dẫn 220kV từ trụ 114 đến trụ 115 (24 bộ) và từ trụ 108 đến trụ 109 (1 bộ).",
+          "Lắp tạ chống rung dây dẫn 110kV từ trụ 114A đến trụ 115A (12 bộ) và từ trụ 108 đến trụ 109 (1 bộ).",
+          "Lắp tạ chống rung dây chống sét trụ 97, trụ 103, từ trụ 108 đến trụ 109 (4 bộ)."
+        ],
+        extraSafety: "", zaloGroup: "nhóm nghiệm thu kỹ thuật CB-BT",
+        validFrom: "14 giờ 00 ngày 06/12/2026", validTo: "16 giờ 00 ngày 07/12/2026",
+        ccDept: "Phòng KTVH, An toàn (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      },
+      xld5: {
+        docNumber: "", docDate: "ngày 10 tháng 12 năm 2026",
+        client: "Ban Quản lý Dự án Lưới điện Tp.HCM",
+        contractor: "Công ty Cổ phần Xây lắp Điện 5",
+        project: "Dự án cải tạo trạm biến áp 110kV Gò Vấp 1",
+        scope: "kéo cáp ngầm, lắp dựng 3 trụ đầu cáp ngầm, làm đầu cáp ngầm và đấu nối cáp ngầm vào đường dây trên không ngăn 174 Gis trạm Gò Vấp",
+        planDate: "", surveyExtra: "đại diện trạm Gò Vấp",
+        workItems: [
+          "Kéo cáp ngầm 110kV từ nhà Gis 110 đến ngăn 174 Gis trạm Gò Vấp.",
+          "Lắp dựng 03 trụ đầu cáp ngầm, làm đầu cáp ngầm và đấu nối cáp ngầm vào đường dây trên không ngăn 174 Gis trạm Gò Vấp thuộc đường dây 110kV Hóc Môn (177) – Gò Vấp (171)."
+        ],
+        extraSafety: "Đảm bảo khoảng cách an toàn với đường dây 110kV Hóc Môn (177) – Gò Vấp (173) và các thiết bị trong trạm 110kV Gò Vấp đi gần đang vận hành.\nCác thiết bị và dây dẫn tại vị trí thi công đường dây 110kV Hóc Môn (178) – Gò Vấp (172) không bị trầy xước và đang vận hành bình thường.",
+        zaloGroup: "Dự án trạm 110kV Gò Vấp 1",
+        validFrom: "14 giờ 00 ngày 10/12/2026", validTo: "16 giờ 00 ngày 16/12/2026",
+        ccDept: "Phòng An toàn (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      },
+      trangia: {
+        docNumber: "", docDate: "ngày 10 tháng 12 năm 2026",
+        client: "Ban Quản lý Dự án Lưới điện Tp.HCM",
+        contractor: "Công ty Cổ phần Xây lắp Điện Trần Gia",
+        project: "Dự án cải tạo đường dây 110kV Tân Định – Phú Hòa Đông – Gò Đậu",
+        scope: "cải tạo đoạn từ trụ G6 (T187) đến trụ T200 thuộc đường dây 110kV Gò Đậu – Phú Hòa Đông (hiện đang tạm ngừng vận hành) – giai đoạn 1",
+        planDate: "ngày 03/11/2026", surveyExtra: "",
+        workItems: [
+          "Thi công tháo hạ và thu hồi dây dẫn ACSR185/29, dây chống sét TK50 hiện hữu và phụ kiện từ trụ T187 đến T200;",
+          "Tháo hạ các trụ hiện hữu, thu hồi và phá dỡ móng các trụ hiện hữu T191..T200 (10 trụ);",
+          "Khoan cọc nhồi, thi công xây dựng mới móng trụ BTLT 26m: T192..T200 (09 trụ) và móng trụ néo thép ống NTO-32 (T191);",
+          "Thi công lắp dựng trụ XDM BTLT 26m: T192..T200 (09 trụ) và trụ néo thép ống XDM NT0-32 (T191);",
+          "Thi công kéo rải căng dây dẫn ACSR 795MCM, lắp đặt chuỗi sứ cách điện, phụ kiện dây dẫn, cáp quang OPGW100 (48 sợi quang) và đấu nối hoàn chỉnh từ trụ T187 đến T200."
+        ],
+        extraSafety: "Trong quá trình thi công, đơn vị thi công phải luôn đảm bảo khoảng cách an toàn giữa thiết bị, dụng cụ thi công với các đường dây 110kV, 22kV đi gần đang vận hành theo đúng quy định.",
+        zaloGroup: "Cải tạo đường dây 110kV TĐ-PHĐ-GĐ",
+        validFrom: "7 giờ 00 ngày 10/12/2026", validTo: "16 giờ 00 ngày 30/12/2026",
+        ccDept: "Phòng An toàn (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      }
+    };
+
+    const TREE_PRESETS = {
+      ttqlgt_table: {
+        variant: "ttqlgt",
+        docNum: "8233/LĐCT-LĐ2",
+        docDate: "ngày 11 tháng 11 năm 2026",
+        subject: "Về việc hỗ trợ chặt tỉa cây xanh gần và trong hành lang an toàn công trình điện lực đường dây 110kV.",
+        recipients: "Trung tâm Quản lý giao thông và hạ tầng kỹ thuật TP.HCM",
+        recipientAddr: "",
+        chk5597: true, chk2721: true, chk500: false, attach2721: true,
+        outagePlan: "",
+        introStatus: "Hiện nay có 1 số cây xanh đang nằm trong và gần hành lang bảo vệ công trình điện lực đường dây 110kV có khả năng vi phạm khoảng cách an toàn đường dây 110kV gây phóng điện tại các vị trí sau:",
+        displayMode: "table",
+        tableRows: [
+          { trees: "192, 193, 194, 195, 196, 197, 198, 199, 200", loc: "Đường số 6 và số 7", ward: "An Lạc", line: "Phú Lâm – Tân Bình 2 và Phú Lâm – Bình Trị Đông", span: "02-03" },
+          { trees: "Các cây không số", loc: "Dọc đường 18D", ward: "Bình Hưng Hòa", line: "Phú Lâm – Tân Bình 2 và Bình Tân – Bình Trị Đông", span: "30-34" },
+          { trees: "Cây không số", loc: "Đối diện nhà 40 và 42/24 đường số 8", ward: "Bình Trị Đông", line: "Phú Lâm – Tân Bình 2 và Bình Tân – Bình Trị Đông", span: "18-19" },
+          { trees: "Cây không số", loc: "Đối diện nhà 37/28 đường số 6", ward: "Bình Trị Đông", line: "Phú Lâm – Tân Bình 2 và Bình Tân – Bình Trị Đông", span: "19-20" },
+          { trees: "Cây không số", loc: "Dọc đường Nguyễn Thế Truyện", ward: "Tân Sơn Nhì", line: "Bình Tân – Bà Quẹo và Tân Bình 2 – Bà Quẹo", span: "35-38" }
+        ],
+        bulletsText: "",
+        proposalText: "Nhằm đảm bảo an toàn cho sự vận hành liên tục của các đường dây 110kV nêu trên, Công ty Lưới điện cao thế TP.HCM (Công ty LĐCT) kính đề nghị Quý Cơ quan phối hợp cùng Công ty khảo sát để lập phương án hạ thấp các cây xanh có khả năng vi phạm khoảng cách an toàn. Để tránh phải chặt tỉa các nhánh cây xanh có khả năng vi phạm khoảng cách an toàn nhiều lần, Công ty LĐCT đề nghị Quý cơ quan có biện pháp chuyển đổi các cây xanh nằm trong hành lang an toàn công trình điện lực thành các cây thấp tàn.",
+        surveySchedule: "1. Trên địa bàn phường An Lạc:\n- Thời gian: 14 giờ 00 đến 16 giờ 00 ngày 17/11/2026.\n- Địa điểm: tại UBND phường An Lạc, sau đó đến hiện trường.\n2. Trên địa bàn phường Bình Hưng Hòa:\n- Thời gian: 14 giờ 00 đến 16 giờ 00 ngày 18/11/2026.\n- Địa điểm: tại UBND phường Bình Hưng Hòa, sau đó đến hiện trường.",
+        ccPat: "P AT (để tham dự);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      },
+      ttqlgt_outage: {
+        variant: "ttqlgt",
+        docNum: "9209/LĐCT-LĐ2",
+        docDate: "ngày 09 tháng 12 năm 2026",
+        subject: "Về việc chặt tỉa cây xanh gần đường dây 110kV Trường Đua – Chợ Lớn – Bà Quẹo",
+        recipients: "Trung tâm Quản lý giao thông và hạ tầng kỹ thuật TP.HCM",
+        recipientAddr: "",
+        chk5597: true, chk2721: true, chk500: false, attach2721: false,
+        outagePlan: "Kế hoạch cắt điện đường dây 110kV Trường Đua (171) – Chợ Lớn (171) – Bà Quẹo 2 (176) ngày 20/12/2026.",
+        introStatus: "Hiện nay, do phụ tải tăng cao nên việc cắt điện đường dây 110kV Trường Đua (171) – Chợ Lớn (171) – Bà Quẹo 2 (176) gặp rất nhiều khó khăn. Đặc biệt đường dây trên cung cấp điện cho các trạm biến áp 110kV: Trường Đua, Chợ Lớn và Bà Quẹo để cung cấp điện cho các khu vực lân cận.",
+        displayMode: "list",
+        tableRows: [],
+        bulletsText: "- Cây số 40, 48, 50 trước nhà số 290, 292 đường Âu Cơ, phường Bảy Hiền.\n- Cây số 172, 174, 176, 178 Đường Bình Thới trước nhà số 274, phường Bình Thới.\n- Cây số 59..115 Đường Minh Phụng, phường Minh Phụng.\n- Cây số 117..231 Đường Minh Phụng, phường Bình Thới.",
+        proposalText: "Để đảm bảo an toàn cho sự vận hành liên tục của đường dây 110kV Trường Đua (171) – Chợ Lớn (171) – Bà Quẹo 2 (176), Công ty Lưới điện cao thế TP.HCM (Công ty LĐCT) kính đề nghị Quý Cơ quan hạ thấp các cây xanh có khả năng vi phạm khoảng cách an toàn trong thời gian cắt điện từ 07 giờ 00 phút đến 17 giờ 00 phút ngày 20/12/2026.",
+        surveySchedule: "- Thời gian: từ 13 giờ 30 phút đến 16 giờ 00 phút, Thứ Sáu ngày 18/12/2026.\n- Địa điểm: Vòng xoay Cây Gõ thuộc phường Minh Phụng, Tp.HCM.",
+        ccPat: "P AT (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      },
+      kcn_vinhloc: {
+        variant: "enterprise",
+        docNum: "6192/LĐCT-LĐ2",
+        docDate: "ngày 28 tháng 8 năm 2026",
+        subject: "V/v lập phương án và chặt tỉa các cây xanh nằm trong và gần HLATBVLĐCA có khả năng vi phạm khoảng cách an toàn lưới điện cao áp.",
+        recipients: "Khu Công nghiệp Vĩnh Lộc",
+        recipientAddr: "Địa chỉ: A59/1, Đường số 7, Phường Bình Tân, Thành Phố Hồ Chí Minh.",
+        chk5597: false, chk2721: true, chk500: true, attach2721: false,
+        outagePlan: "Từ 7 giờ 00 đến 16 giờ 00 ngày 13/9/2026 đường dây 110kV Bình Tân (175) – Vĩnh Lộc (172)\nTừ 7 giờ 00 đến 16 giờ 00 ngày 27/9/2026 đường dây 110kV Tham Lương (172) – Vĩnh Lộc (171).",
+        introStatus: "Hiện nay có một số cây xanh nằm trong và gần hành lang an toàn lưới điện cao áp đường dây 110kV Bình Tân (175) – Vĩnh Lộc (172) và Tham Lương (172) - Vĩnh Lộc (171) (02 đường dây đi chung trụ) thuộc khoảng trụ 07-09 do Khu Công nghiệp Vĩnh Lộc quản lý có các nhánh cây có khả năng vi phạm khoảng cách an toàn gây phóng điện khi trời mưa bão hoặc gió lớn.",
+        displayMode: "list",
+        tableRows: [],
+        bulletsText: "- Khảo sát các nhánh cây xanh có khả năng vi phạm cần chặt tỉa đối với đường dây 110kV Bình Tân (175) – Vĩnh Lộc (172) và Tham Lương (172) - Vĩnh Lộc (171) (02 đường dây đi chung trụ) thuộc khoảng trụ 07-09.\n- Lập phương án và biện pháp an toàn trong quá trình thi công và gửi Công ty LĐCT để thỏa thuận an toàn.\n- Công ty LĐCT giám sát an toàn cho các công nhân trong quá trình thi công chặt tỉa các nhánh cây có khả năng vi phạm khoảng cách an toàn.",
+        proposalText: "Để tránh phải chặt tỉa các nhánh cây xanh có khả năng vi phạm khoảng cách an toàn nhiều lần, Công Ty LĐCT đề nghị Quý cơ quan có biện pháp chuyển đổi các cây xanh nằm trong hành lang an toàn công trình điện lực thành các cây thấp tàn.",
+        surveySchedule: "",
+        ccPat: "P AT (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      },
+      pouyuen: {
+        variant: "enterprise",
+        docNum: "8460/LĐCT-LĐ2",
+        docDate: "ngày 18 tháng 11 năm 2026",
+        subject: "Về việc chặt tỉa cây xanh gần và trong hành lang an toàn công trình điện lực đường dây 110kV.",
+        recipients: "Công ty TNHH PouYuen Việt Nam",
+        recipientAddr: "",
+        chk5597: false, chk2721: false, chk500: false, attach2721: false,
+        outagePlan: "",
+        introStatus: "Căn cứ tình hình thực tế. Hiện nay có 1 số cây xanh đang nằm trong và gần hành lang bảo vệ công trình điện lực đường dây 110kV Phú Lâm – PouYuen – Bình Trị Đông và Phú Lâm – PouYuen – Tân Bình 2 trong khuôn viên Công ty TNHH PouYuen Việt Nam có khả năng vi phạm khoảng cách an toàn đường dây 110kV gây phóng điện.",
+        displayMode: "list",
+        tableRows: [],
+        bulletsText: "- Phối hợp cùng Công ty LĐCT khảo sát các nhánh cây xanh có khả năng vi phạm cần chặt tỉa đối với đường dây 110kV nêu trên.\n- Lập phương án và biện pháp an toàn trong quá trình thi công và gửi Công ty LĐCT để thỏa thuận an toàn.\n- Công ty LĐCT giám sát an toàn cho các công nhân trong quá trình thi công chặt tỉa các nhánh cây có khả năng vi phạm khoảng cách an toàn.\n- Để tránh chặt tỉa nhiều lần. Công ty LĐCT kính đề nghị quý Công ty có phương án chặt bỏ hoặc thay đổi các cây trên thành những cây thấp tàn.",
+        proposalText: "",
+        surveySchedule: "- Thời gian: 14 giờ 00 đến 16 giờ 00 ngày 23/11/2026.\n- Địa điểm: tại Công ty TNHH PouYuen Việt Nam.",
+        ccPat: "P AT (để biết);", drafterCode: "VT, ĐQLLĐ2. TNL (02)."
+      }
+    };
+
+    // State
+    let currentDocMode = "patc"; // "patc" | "tree"
+    let workItems = [];
+    let treeDisplayMode = "table"; // "table" | "list"
+    let treeTableRows = [];
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyPreset("pc1", false);
+      applyTreePreset("ttqlgt_table", false);
+      bindEvents();
+      renderSavedDrafts();
+      renderPreview();
+    });
+
+    function bindEvents() {
+      // Mode switching
+      document.getElementById("modeTabPatc").addEventListener("click", () => switchDocMode("patc"));
+      document.getElementById("modeTabTree").addEventListener("click", () => switchDocMode("tree"));
+
+      // Watch inputs
+      document.querySelectorAll(".form-watch, .tree-watch").forEach(el => {
+        el.addEventListener("input", renderPreview);
+        el.addEventListener("change", renderPreview);
+      });
+
+      // PATC controls
+      document.getElementById("btnAddWorkItem").addEventListener("click", () => {
+        workItems.push("");
+        renderWorkItemsEditor();
+        renderPreview();
+      });
+
+      document.getElementById("btnLoadSampleMenu").addEventListener("click", () => {
+        if (currentDocMode === "patc") {
+          document.getElementById("treePresetBar").classList.add("hidden");
+          document.getElementById("samplePresetBar").classList.toggle("hidden");
+        } else {
+          document.getElementById("samplePresetBar").classList.add("hidden");
+          document.getElementById("treePresetBar").classList.toggle("hidden");
+        }
+      });
+
+      document.getElementById("btnClosePresetBar").addEventListener("click", () => {
+        document.getElementById("samplePresetBar").classList.add("hidden");
+      });
+      document.getElementById("btnCloseTreePresetBar").addEventListener("click", () => {
+        document.getElementById("treePresetBar").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyPreset(btn.getAttribute("data-preset"), true);
+          document.getElementById("samplePresetBar").classList.add("hidden");
+        });
+      });
+
+      document.querySelectorAll(".tree-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyTreePreset(btn.getAttribute("data-preset"), true);
+          document.getElementById("treePresetBar").classList.add("hidden");
+        });
+      });
+
+      document.getElementById("btnClearForm").addEventListener("click", () => {
+        ["inpDocNumber", "inpDocDate", "inpContractor", "inpProject", "inpScope", "inpPlanDate", "inpSurveyExtra", "inpExtraSafety", "inpZaloGroup", "inpValidFrom", "inpValidTo"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        workItems = [""];
+        renderWorkItemsEditor();
+        renderPreview();
+        showToast("Đã làm mới biểu mẫu PATC/BPAT.", "info");
+      });
+
+      document.getElementById("btnClearTreeForm").addEventListener("click", () => {
+        ["treeDocNum", "treeDocDate", "treeRecipientAddr", "treeOutagePlan", "treeBulletsText", "treeSurveySchedule"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        treeTableRows = [{ trees: "", loc: "", ward: "", line: "", span: "" }];
+        renderTreeTableEditor();
+        renderPreview();
+        showToast("Đã làm mới biểu mẫu Cây xanh.", "info");
+      });
+
+      // Tree display mode toggle
+      document.getElementById("btnTreeModeTable").addEventListener("click", () => setTreeDisplayMode("table"));
+      document.getElementById("btnTreeModeList").addEventListener("click", () => setTreeDisplayMode("list"));
+
+      document.getElementById("btnAddTreeRow").addEventListener("click", () => {
+        treeTableRows.push({ trees: "", loc: "", ward: "", line: "", span: "" });
+        renderTreeTableEditor();
+        renderPreview();
+      });
+
+      document.getElementById("btnSaveProfile").addEventListener("click", saveCurrentDraft);
+      document.getElementById("btnExportDocx").addEventListener("click", exportToDocx);
+    }
+
+    function switchDocMode(mode) {
+      currentDocMode = mode;
+      document.getElementById("samplePresetBar").classList.add("hidden");
+      document.getElementById("treePresetBar").classList.add("hidden");
+
+      const btnPatc = document.getElementById("modeTabPatc");
+      const btnTree = document.getElementById("modeTabTree");
+      const formPatc = document.getElementById("patcFormContainer");
+      const formTree = document.getElementById("treeFormContainer");
+
+      if (mode === "patc") {
+        btnPatc.className = "mode-tab-btn px-3 py-1.5 rounded-lg bg-white text-evn-navy font-bold shadow-sm transition flex items-center gap-1.5";
+        btnTree.className = "mode-tab-btn px-3 py-1.5 rounded-lg text-blue-100 hover:text-white font-semibold transition flex items-center gap-1.5";
+        formPatc.classList.remove("hidden");
+        formTree.classList.add("hidden");
+      } else {
+        btnTree.className = "mode-tab-btn px-3 py-1.5 rounded-lg bg-white text-emerald-900 font-bold shadow-sm transition flex items-center gap-1.5";
+        btnPatc.className = "mode-tab-btn px-3 py-1.5 rounded-lg text-blue-100 hover:text-white font-semibold transition flex items-center gap-1.5";
+        formTree.classList.remove("hidden");
+        formPatc.classList.add("hidden");
+      }
+      renderPreview();
+    }
+
+    function setTreeDisplayMode(mode) {
+      treeDisplayMode = mode;
+      const btnT = document.getElementById("btnTreeModeTable");
+      const btnL = document.getElementById("btnTreeModeList");
+      const wrapT = document.getElementById("treeTableEditorWrap");
+      const wrapL = document.getElementById("treeListEditorWrap");
+
+      if (mode === "table") {
+        btnT.className = "px-2 py-1 rounded bg-emerald-600 text-white font-semibold transition";
+        btnL.className = "px-2 py-1 rounded text-slate-600 hover:bg-slate-100 font-semibold transition";
+        wrapT.classList.remove("hidden");
+        wrapL.classList.add("hidden");
+      } else {
+        btnL.className = "px-2 py-1 rounded bg-emerald-600 text-white font-semibold transition";
+        btnT.className = "px-2 py-1 rounded text-slate-600 hover:bg-slate-100 font-semibold transition";
+        wrapL.classList.remove("hidden");
+        wrapT.classList.add("hidden");
+      }
+      renderPreview();
+    }
+
+    function applyPreset(key, notify = true) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById("inpDocNumber").value = p.docNumber;
+      document.getElementById("inpDocDate").value = p.docDate;
+      document.getElementById("inpClient").value = p.client;
+      document.getElementById("inpContractor").value = p.contractor;
+      document.getElementById("inpProject").value = p.project;
+      document.getElementById("inpScope").value = p.scope;
+      document.getElementById("inpPlanDate").value = p.planDate;
+      document.getElementById("inpSurveyExtra").value = p.surveyExtra;
+      document.getElementById("inpExtraSafety").value = p.extraSafety;
+      document.getElementById("inpZaloGroup").value = p.zaloGroup;
+      document.getElementById("inpValidFrom").value = p.validFrom;
+      document.getElementById("inpValidTo").value = p.validTo;
+      document.getElementById("inpCcDept").value = p.ccDept;
+      document.getElementById("inpDrafterCode").value = p.drafterCode;
+      workItems = [...p.workItems];
+      renderWorkItemsEditor();
+      if (currentDocMode === "patc") renderPreview();
+      if (notify) showToast(`Đã nạp mẫu PATC: ${p.contractor}`, "success");
+    }
+
+    function applyTreePreset(key, notify = true) {
+      const p = TREE_PRESETS[key];
+      if (!p) return;
+      document.getElementById("treeVariantSelect").value = p.variant;
+      document.getElementById("treeDocNum").value = p.docNum;
+      document.getElementById("treeDocDate").value = p.docDate;
+      document.getElementById("treeSubject").value = p.subject;
+      document.getElementById("treeRecipients").value = p.recipients;
+      document.getElementById("treeRecipientAddr").value = p.recipientAddr;
+      document.getElementById("chkTreeBase5597").checked = p.chk5597;
+      document.getElementById("chkTreeBase2721").checked = p.chk2721;
+      document.getElementById("chkTreeBase500").checked = p.chk500;
+      document.getElementById("chkTreeAttach2721").checked = p.attach2721;
+      document.getElementById("treeOutagePlan").value = p.outagePlan;
+      document.getElementById("treeIntroStatus").value = p.introStatus;
+      document.getElementById("treeBulletsText").value = p.bulletsText;
+      document.getElementById("treeProposalText").value = p.proposalText;
+      document.getElementById("treeSurveySchedule").value = p.surveySchedule;
+      document.getElementById("treeCcPat").value = p.ccPat;
+      document.getElementById("treeDrafterCode").value = p.drafterCode;
+
+      treeTableRows = p.tableRows.length ? p.tableRows.map(r => ({ ...r })) : [{ trees: "", loc: "", ward: "", line: "", span: "" }];
+      renderTreeTableEditor();
+      setTreeDisplayMode(p.displayMode);
+      if (currentDocMode === "tree") renderPreview();
+      if (notify) showToast("Đã nạp mẫu Công văn Cây xanh!", "success");
+    }
+
+    function renderWorkItemsEditor() {
+      const container = document.getElementById("workItemsContainer");
+      container.innerHTML = "";
+      workItems.forEach((val, idx) => {
+        const row = document.createElement("div");
+        row.className = "flex items-start gap-1.5";
+        row.innerHTML = `
+          <span class="pt-2 text-slate-400 font-bold">-</span>
+          <textarea rows="2" class="work-item-input flex-1 p-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-evn-blue text-xs" placeholder="Nhập hạng mục công việc chi tiết...">${escapeHtml(val)}</textarea>
+          <button type="button" class="btn-remove-work mt-1.5 p-1.5 text-slate-400 hover:text-red-500 transition" title="Xóa dòng">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        `;
+        row.querySelector(".work-item-input").addEventListener("input", (e) => {
+          workItems[idx] = e.target.value;
+          renderPreview();
+        });
+        row.querySelector(".btn-remove-work").addEventListener("click", () => {
+          if (workItems.length > 1) {
+            workItems.splice(idx, 1);
+          } else {
+            workItems[0] = "";
+          }
+          renderWorkItemsEditor();
+          renderPreview();
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderTreeTableEditor() {
+      const container = document.getElementById("treeTableRowsContainer");
+      container.innerHTML = "";
+      treeTableRows.forEach((rowObj, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white border border-slate-300 rounded-lg p-2.5 space-y-1.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-bold text-emerald-800">
+            <span>Vị trí #${idx + 1}</span>
+            <button type="button" class="btn-del-tree-row text-slate-400 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <input type="text" data-field="trees" value="${escapeHtml(rowObj.trees)}" placeholder="Số cây (VD: 192, 193...)" class="tree-cell-inp p-1.5 border border-slate-200 rounded text-xs">
+            <input type="text" data-field="loc" value="${escapeHtml(rowObj.loc)}" placeholder="Vị trí (VD: Đường số 6)" class="tree-cell-inp p-1.5 border border-slate-200 rounded text-xs">
+            <input type="text" data-field="ward" value="${escapeHtml(rowObj.ward)}" placeholder="Phường (VD: An Lạc)" class="tree-cell-inp p-1.5 border border-slate-200 rounded text-xs">
+            <input type="text" data-field="line" value="${escapeHtml(rowObj.line)}" placeholder="Đường dây 110kV..." class="tree-cell-inp sm:col-span-2 p-1.5 border border-slate-200 rounded text-xs">
+            <input type="text" data-field="span" value="${escapeHtml(rowObj.span)}" placeholder="Khoảng trụ (02-03)" class="tree-cell-inp p-1.5 border border-slate-200 rounded text-xs">
+          </div>
+        `;
+        card.querySelectorAll(".tree-cell-inp").forEach(inp => {
+          inp.addEventListener("input", (e) => {
+            treeTableRows[idx][inp.getAttribute("data-field")] = e.target.value;
+            renderPreview();
+          });
+        });
+        card.querySelector(".btn-del-tree-row").addEventListener("click", () => {
+          if (treeTableRows.length > 1) {
+            treeTableRows.splice(idx, 1);
+          } else {
+            treeTableRows[0] = { trees: "", loc: "", ward: "", line: "", span: "" };
+          }
+          renderTreeTableEditor();
+          renderPreview();
+        });
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // DATA GETTERS
+    // =========================================================
+    function getPatcData() {
+      const signerParts = document.getElementById("inpSignerTitle").value.split("|");
+      const docNumberRaw = document.getElementById("inpDocNumber").value.trim();
+      const docDateRaw = document.getElementById("inpDocDate").value.trim();
+      const client = document.getElementById("inpClient").value.trim() || "Ban Quản lý Dự án Lưới điện Tp.HCM";
+      const contractor = document.getElementById("inpContractor").value.trim() || "[Tên đơn vị thi công]";
+      const project = document.getElementById("inpProject").value.trim() || "[Tên Dự án]";
+      const scope = document.getElementById("inpScope").value.trim() || "[Hạng mục thi công]";
+      const planDate = document.getElementById("inpPlanDate").value.trim();
+      const surveyExtra = document.getElementById("inpSurveyExtra").value.trim();
+      const extraSafetyLines = document.getElementById("inpExtraSafety").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const zaloGroup = document.getElementById("inpZaloGroup").value.trim() || "[Tên Group Zalo]";
+      const validFrom = document.getElementById("inpValidFrom").value.trim() || "... giờ ... ngày .../.../2026";
+      const validTo = document.getElementById("inpValidTo").value.trim() || "... giờ ... ngày .../.../2026";
+      const ccDept = document.getElementById("inpCcDept").value.trim() || "Phòng KTVH, An toàn (để biết);";
+      const drafterCode = document.getElementById("inpDrafterCode").value.trim() || "VT, ĐQLLĐ2. TNL (02).";
+
+      const planPhrase = `${project}. Hạng mục: ${scope} do ${contractor} thiết lập${planDate ? " " + planDate : ""}.`;
+      const surveyParticipants = surveyExtra
+        ? `với sự tham gia của đại diện đơn vị thi công, ${surveyExtra} và Đội Quản lý Lưới điện 2`
+        : `với sự tham gia của đại diện đơn vị thi công và Đội Quản lý Lưới điện 2`;
+
+      return {
+        docNumberDisplay: docNumberRaw ? `Số: ${docNumberRaw}` : "Số: ………. /LĐCT-ĐQLLĐ2",
+        docDateDisplay: docDateRaw ? `Tân Sơn Hòa, ${docDateRaw}` : "Tân Sơn Hòa, ngày ….. tháng … năm 20…",
+        client, contractor, project, scope, planPhrase, surveyParticipants,
+        cleanWorkItems: workItems.map(s => s.trim()).filter(Boolean),
+        safetyItems: [...extraSafetyLines, ...FIXED_SAFETY_ITEMS],
+        zaloGroup, validFrom, validTo, ccDept, drafterCode,
+        signerLine1: signerParts[0] || "", signerLine2: signerParts[1] || "",
+        signerLine3: signerParts[2] || "", signerName: signerParts[3] || ""
+      };
+    }
+
+    function getTreeData() {
+      const variant = document.getElementById("treeVariantSelect").value;
+      const docNumRaw = document.getElementById("treeDocNum").value.trim();
+      const docDateRaw = document.getElementById("treeDocDate").value.trim();
+      const subject = document.getElementById("treeSubject").value.trim();
+      const recipients = document.getElementById("treeRecipients").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const recipientAddr = document.getElementById("treeRecipientAddr").value.trim();
+
+      const legalBases = [...TREE_LEGAL_CORE];
+      if (document.getElementById("chkTreeBase5597").checked) legalBases.push(TREE_LEGAL_5597);
+      if (document.getElementById("chkTreeBase2721").checked) legalBases.push(TREE_LEGAL_2721);
+      if (document.getElementById("chkTreeBase500").checked) {
+        legalBases.push(FIXED_LEGAL_BASIS_1);
+        legalBases.push(FIXED_LEGAL_BASIS_2);
+      }
+
+      const outageLines = document.getElementById("treeOutagePlan").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const introStatus = document.getElementById("treeIntroStatus").value.trim();
+      const bullets = document.getElementById("treeBulletsText").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const proposalText = document.getElementById("treeProposalText").value.trim();
+      const surveyLines = document.getElementById("treeSurveySchedule").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const contactInfo = document.getElementById("treeContactInfo").value.trim();
+      const ccPat = document.getElementById("treeCcPat").value.trim() || "P AT (để biết);";
+      const drafterCode = document.getElementById("treeDrafterCode").value.trim() || "VT, ĐQLLĐ2. TNL (02).";
+      const attach2721 = document.getElementById("chkTreeAttach2721").checked;
+
+      return {
+        variant,
+        docNumberDisplay: docNumRaw ? `Số: ${docNumRaw}` : "Số: ……… /LĐCT-ĐQLLĐ2",
+        docDateDisplay: docDateRaw ? `Tân Sơn Hòa, ${docDateRaw}` : "Tân Sơn Hòa, ngày ….. tháng … năm 2026",
+        subject,
+        recipients: recipients.length ? recipients : ["[Đơn vị nhận]"],
+        recipientAddr,
+        legalBases,
+        outageLines,
+        introStatus,
+        displayMode: treeDisplayMode,
+        tableRows: treeTableRows.filter(r => r.trees || r.loc || r.ward || r.line || r.span),
+        bullets,
+        proposalText,
+        surveyLines,
+        contactInfo,
+        ccPat,
+        drafterCode,
+        attach2721
+      };
+    }
+
+    // =========================================================
+    // LIVE A4 PREVIEW
+    // =========================================================
+    function renderPreview() {
+      if (currentDocMode === "patc") {
+        renderPatcPreview();
+      } else {
+        renderTreePreview();
+      }
+    }
+
+    function renderHeaderBlockHtml(docNum, docDate, subjectText) {
+      return `
+        <table class="w-full border-collapse mb-4" style="font-size: 11.5pt;">
+          <tr>
+            <td class="w-[46%] align-top text-center pr-2">
+              <div>TỔNG CÔNG TY</div>
+              <div>ĐIỆN LỰC TP HỒ CHÍ MINH</div>
+              <div class="font-bold">CÔNG TY LƯỚI ĐIỆN CAO THẾ</div>
+              <div class="font-bold">THÀNH PHỐ HỒ CHÍ MINH</div>
+              <div class="w-24 border-b border-black mx-auto my-1"></div>
+              <div class="mt-2">${escapeHtml(docNum)}</div>
+              <div class="text-left mt-1.5" style="font-size: 11pt;">
+                ${escapeHtml(subjectText)}
+              </div>
+            </td>
+            <td class="w-[54%] align-top text-center pl-2">
+              <div class="font-bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+              <div class="font-bold">Độc lập – Tự do – Hạnh phúc</div>
+              <div class="w-40 border-b border-black mx-auto my-1"></div>
+              <div class="italic mt-3">${escapeHtml(docDate)}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function renderPatcPreview() {
+      const d = getPatcData();
+      const preview = document.getElementById("a4Preview");
+
+      const workHtml = d.cleanWorkItems.length
+        ? d.cleanWorkItems.map(item => `<p class="a4-indent my-1">- ${escapeHtml(item)}</p>`).join("")
+        : `<p class="a4-indent my-1 text-slate-400 italic">- [Chưa nhập nội dung thi công]</p>`;
+
+      const safetyHtml = d.safetyItems.map(item => `<p class="a4-indent my-1">- ${escapeHtml(item)}</p>`).join("");
+
+      preview.innerHTML = `
+        ${renderHeaderBlockHtml(d.docNumberDisplay, d.docDateDisplay, `V/v Chấp thuận PATC và BPAT ${d.planPhrase}`)}
+        <div class="text-center font-bold mt-4 mb-2">Kính gửi:</div>
+        <div class="pl-[26%] font-bold mb-4">
+          <div>- &nbsp;&nbsp;${escapeHtml(d.client)}</div>
+          <div>- &nbsp;&nbsp;${escapeHtml(d.contractor)}</div>
+        </div>
+        <div class="text-justify space-y-1.5">
+          <p class="a4-indent">${escapeHtml(FIXED_LEGAL_BASIS_1)}</p>
+          <p class="a4-indent">${escapeHtml(FIXED_LEGAL_BASIS_2)}</p>
+          <p class="a4-indent">Căn cứ PATC và BPAT ${escapeHtml(d.planPhrase)}</p>
+          <p class="a4-indent">Sau khi kiểm tra nội dung các hồ sơ liên quan và Biên bản khảo sát hiện trường ${escapeHtml(d.surveyParticipants)}, nay Công ty Lưới điện cao thế TP HCM có ý kiến như sau:</p>
+          <p class="a4-indent">1. Cơ bản thống nhất nội dung Phương án thi công và Biện pháp an toàn ${escapeHtml(d.planPhrase.replace(/\.$/, ""))} với các nội dung sau:</p>
+          ${workHtml}
+          <p class="a4-indent">2. Khi thi công lưu ý ngoài các biện pháp an toàn đã nêu trong PATC và BPAT nêu trên, đơn vị thi công phải lưu ý và thực hiện nghiêm một số nội dung sau:</p>
+          ${safetyHtml}
+          <p class="a4-indent">3. Trong suốt quá trình thi công, đơn vị thi công phải phối hợp chặt chẽ với công nhân quản lý vận hành đường dây thuộc Đội Quản lý Lưới điện 2 - Công ty Lưới điện cao thế TP. Hồ Chí Minh để đảm bảo an toàn cho con người, sự vận hành của lưới điện và cộng đồng. Cụ thể như sau:</p>
+          <p class="a4-indent">a. Mọi công tác trên lưới điện đều phải được thực hiện theo Phiếu Công tác do đơn vị quản lý vận hành cấp. Chỉ được phép thi công khi đã được bàn giao lưới điện của đơn vị quản lý vận hành.</p>
+          <p class="a4-indent">b. Vào trước ngày thi công, đơn vị thi công phải thông báo đơn vị quản lý vận hành kế hoạch thực hiện của ngày kế tiếp để đơn vị quản lý vận hành có kế hoạch hỗ trợ, kiểm tra, giám sát.</p>
+          <p class="a4-indent">c. Khi kết thúc ngày làm việc, đơn vị thi công phải báo cáo tóm tắt khối lượng thực tế đã làm trong ngày và các hình ảnh kèm theo (lưu ý phải có hình trước và sau khi thực hiện công việc) trên group zalo: “${escapeHtml(d.zaloGroup)}”</p>
+          <p class="a4-indent">d. Tất cả các thông tin liên quan đều phải được trao đổi trên group zalo: “${escapeHtml(d.zaloGroup)}”.</p>
+          <p class="a4-indent">e. Mời các đơn vị có liên quan để phối hợp kiểm tra và nghiệm thu đảm bảo an toàn đóng điện vận hành.</p>
+          <p class="a4-indent">4. Giấy chấp thuận này có hiệu lực từ ${escapeHtml(d.validFrom)} đến ${escapeHtml(d.validTo)}.</p>
+          <p class="a4-indent">Trên đây là ý kiến của Công ty Lưới điện cao thế TP. Hồ Chí Minh về PATC và BPAT ${escapeHtml(d.planPhrase)}</p>
+          <p class="a4-indent">Trân trọng./.</p>
+        </div>
+        <table class="w-full border-collapse mt-5">
+          <tr>
+            <td class="w-[50%] align-top pr-2" style="font-size: 11pt;">
+              <div class="font-bold italic">Nơi nhận:</div>
+              <div>- Như trên (để thực hiện);</div>
+              <div>- Ban Giám đốc Công ty (để báo cáo);</div>
+              <div>- ${escapeHtml(d.ccDept)}</div>
+              <div>- Lưu: ${escapeHtml(d.drafterCode)}</div>
+              <div class="font-bold italic mt-1">Đính kèm:</div>
+              <div>- Hồ sơ công tác.</div>
+            </td>
+            <td class="w-[50%] align-top text-center font-bold">
+              <div>${escapeHtml(d.signerLine1)}</div>
+              ${d.signerLine2 ? `<div>${escapeHtml(d.signerLine2)}</div>` : ""}
+              ${d.signerLine3 ? `<div>${escapeHtml(d.signerLine3)}</div>` : ""}
+              <div class="h-20"></div>
+              <div>${escapeHtml(d.signerName)}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function renderTreePreview() {
+      const t = getTreeData();
+      const preview = document.getElementById("a4Preview");
+
+      const recipHtml = t.recipients.length === 1
+        ? `<div class="text-center font-bold mt-4 mb-2">Kính gửi: ${escapeHtml(t.recipients[0])}</div>`
+        : `<div class="text-center font-bold mt-4 mb-1">Kính gửi:</div>
+           <div class="pl-[26%] font-bold mb-2">${t.recipients.map(r => `<div>- &nbsp;${escapeHtml(r)}</div>`).join("")}</div>`;
+
+      const addrHtml = t.recipientAddr ? `<div class="pl-[26%] italic mb-3">${escapeHtml(t.recipientAddr)}</div>` : `<div class="mb-2"></div>`;
+
+      const legalHtml = t.legalBases.map(b => `<p class="a4-indent">${escapeHtml(b)}</p>`).join("");
+
+      const outageHtml = t.outageLines.length
+        ? `<p class="a4-indent">Căn cứ kế hoạch cắt điện:</p>${t.outageLines.map(l => `<p class="a4-indent">- ${escapeHtml(l)}</p>`).join("")}`
+        : "";
+
+      const enterpriseClause = t.variant === "enterprise"
+        ? `<p class="a4-indent">Nhằm đảm bảo cung cấp điện an toàn, liên tục đồng thời bảo vệ tính mạng và tài sản của nhân dân, tài sản của nhà nước, tránh xảy ra sự cố về điện do cây xanh vi phạm khoảng cách an toàn HLATLĐCA đường dây 110kV đồng thời căn cứ theo Khoản 4 Điều 15 Nghị định 62/2025/NĐ-CP, cụ thể như sau: <i>“Người sử dụng đất, chủ sở hữu cây có trách nhiệm thường xuyên kiểm tra, kịp thời chặt tỉa phần cây có nguy cơ vi phạm khoảng cách an toàn phóng điện theo cấp điện áp của đường dây dẫn điện trên không”</i>. Công ty LĐCT kính đề nghị Quý cơ quan phối hợp thực hiện các nội dung sau:</p>`
+        : "";
+
+      let treeContentHtml = "";
+      if (t.displayMode === "table" && t.tableRows.length) {
+        const rowsHtml = t.tableRows.map((r, i) => `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td>${escapeHtml(r.trees)}</td>
+            <td>${escapeHtml(r.loc)}</td>
+            <td class="text-center">${escapeHtml(r.ward)}</td>
+            <td>${escapeHtml(r.line)}</td>
+            <td class="text-center">${escapeHtml(r.span)}</td>
+          </tr>
+        `).join("");
+        treeContentHtml = `
+          <table class="preview-tree-table w-full border-collapse my-2">
+            <thead>
+              <tr class="font-bold text-center bg-slate-50">
+                <th style="width:7%;">STT</th>
+                <th style="width:17%;">Số cây</th>
+                <th style="width:22%;">Vị trí</th>
+                <th style="width:15%;">Phường</th>
+                <th style="width:27%;">Đường dây</th>
+                <th style="width:12%;">Khoảng trụ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      } else if (t.bullets.length) {
+        treeContentHtml = t.bullets.map(b => `<p class="a4-indent">${escapeHtml(b.startsWith("-") ? b : "- " + b)}</p>`).join("");
+      }
+
+      const surveyHtml = t.surveyLines.length
+        ? `<p class="a4-indent mt-1">Thời gian và địa điểm khảo sát:</p>${t.surveyLines.map(s => `<p class="a4-indent">${escapeHtml(s)}</p>`).join("")}`
+        : "";
+
+      preview.innerHTML = `
+        ${renderHeaderBlockHtml(t.docNumberDisplay, t.docDateDisplay, t.subject)}
+        ${recipHtml}
+        ${addrHtml}
+        <div class="text-justify space-y-1.5">
+          ${legalHtml}
+          ${outageHtml}
+          <p class="a4-indent">${escapeHtml(t.introStatus)}</p>
+          ${t.displayMode === "table" ? treeContentHtml : ""}
+          ${enterpriseClause}
+          ${t.displayMode === "list" ? treeContentHtml : ""}
+          ${t.proposalText ? `<p class="a4-indent">${escapeHtml(t.proposalText)}</p>` : ""}
+          ${surveyHtml}
+          <p class="a4-indent">Rất mong nhận được sự phối hợp hỗ trợ của Quý cơ quan.</p>
+          <p class="a4-indent">${escapeHtml(t.contactInfo)}</p>
+          <p class="a4-indent">Trân trọng./.</p>
+        </div>
+        <table class="w-full border-collapse mt-5">
+          <tr>
+            <td class="w-[50%] align-top pr-2" style="font-size: 11pt;">
+              <div class="font-bold italic">Nơi nhận:</div>
+              <div>- Như trên;</div>
+              <div>- Giám đốc (để báo cáo);</div>
+              <div>- ${escapeHtml(t.ccPat)}</div>
+              <div>- Lưu: ${escapeHtml(t.drafterCode)}</div>
+              ${t.attach2721 ? `<div class="font-bold italic mt-1">Đính kèm:</div><div>- công văn số 2721/EVNHCMC-AT.</div>` : ""}
+            </td>
+            <td class="w-[50%] align-top text-center font-bold">
+              <div>TUQ. GIÁM ĐỐC</div>
+              <div>KT. ĐỘI TRƯỞNG</div>
+              <div>ĐỘI PHÓ</div>
+              <div class="h-20"></div>
+              <div>Trần Công Đẹp</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    // =========================================================
+    // EXPORT TO REAL .DOCX (BOTH MODES)
+    // =========================================================
+    async function exportToDocx() {
+      if (typeof window.docx === "undefined") {
+        showToast("Thư viện xuất DOCX đang tải hoặc bị chặn mạng, vui lòng thử lại.", "error");
+        return;
+      }
+      if (currentDocMode === "patc") {
+        await exportPatcDocx();
+      } else {
+        await exportTreeDocx();
+      }
+    }
+
+    function buildDocxHelpers() {
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, convertMillimetersToTwip
+      } = window.docx;
+
+      const noBorder = {
+        top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+      };
+
+      const solidBorder = {
+        top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        left: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+        right: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+      };
+
+      const makeRun = (text, opts = {}) => new TextRun({
+        text,
+        font: "Times New Roman",
+        size: opts.size || 26,
+        bold: !!opts.bold,
+        italics: !!opts.italics,
+      });
+
+      const makeBodyPara = (text, opts = {}) => new Paragraph({
+        alignment: opts.align || AlignmentType.JUSTIFIED,
+        indent: opts.noIndent ? undefined : { firstLine: convertMillimetersToTwip(10) },
+        spacing: { before: 60, after: 60, line: 276 },
+        children: Array.isArray(text) ? text : [makeRun(text, opts)],
+      });
+
+      const makeHeaderTable = (docNum, docDate, subjectText) => new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 46, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("TỔNG CÔNG TY", { size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("ĐIỆN LỰC TP HỒ CHÍ MINH", { size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("CÔNG TY LƯỚI ĐIỆN CAO THẾ", { size: 24, bold: true })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("THÀNH PHỐ HỒ CHÍ MINH", { size: 24, bold: true })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("___________", { size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 100, after: 80 }, children: [makeRun(docNum, { size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.LEFT, children: [makeRun(subjectText, { size: 22 })] }),
+                ],
+              }),
+              new TableCell({
+                width: { size: 54, type: WidthType.PERCENTAGE },
+                borders: noBorder,
+                children: [
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", { size: 24, bold: true })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("Độc lập – Tự do – Hạnh phúc", { size: 26, bold: true })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [makeRun("_________________________", { size: 24 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 140 }, children: [makeRun(docDate, { size: 26, italics: true })] }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      });
+
+      return { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, convertMillimetersToTwip, noBorder, solidBorder, makeRun, makeBodyPara, makeHeaderTable };
+    }
+
+    async function exportPatcDocx() {
+      const h = buildDocxHelpers();
+      const d = getPatcData();
+
+      const kinhGuiParas = [
+        new h.Paragraph({ alignment: h.AlignmentType.CENTER, spacing: { before: 200, after: 80 }, children: [h.makeRun("Kính gửi:", { bold: true })] }),
+        new h.Paragraph({ indent: { left: h.convertMillimetersToTwip(35) }, spacing: { after: 40 }, children: [h.makeRun(`-   ${d.client}`, { bold: true })] }),
+        new h.Paragraph({ indent: { left: h.convertMillimetersToTwip(35) }, spacing: { after: 160 }, children: [h.makeRun(`-   ${d.contractor}`, { bold: true })] }),
+      ];
+
+      const bodyParas = [
+        h.makeBodyPara(FIXED_LEGAL_BASIS_1),
+        h.makeBodyPara(FIXED_LEGAL_BASIS_2),
+        h.makeBodyPara(`Căn cứ PATC và BPAT ${d.planPhrase}`),
+        h.makeBodyPara(`Sau khi kiểm tra nội dung các hồ sơ liên quan và Biên bản khảo sát hiện trường ${d.surveyParticipants}, nay Công ty Lưới điện cao thế TP HCM có ý kiến như sau:`),
+        h.makeBodyPara(`1. Cơ bản thống nhất nội dung Phương án thi công và Biện pháp an toàn ${d.planPhrase.replace(/\.$/, "")} với các nội dung sau:`),
+        ...d.cleanWorkItems.map(item => h.makeBodyPara(`- ${item}`)),
+        h.makeBodyPara("2. Khi thi công lưu ý ngoài các biện pháp an toàn đã nêu trong PATC và BPAT nêu trên, đơn vị thi công phải lưu ý và thực hiện nghiêm một số nội dung sau:"),
+        ...d.safetyItems.map(item => h.makeBodyPara(`- ${item}`)),
+        h.makeBodyPara("3. Trong suốt quá trình thi công, đơn vị thi công phải phối hợp chặt chẽ với công nhân quản lý vận hành đường dây thuộc Đội Quản lý Lưới điện 2 - Công ty Lưới điện cao thế TP. Hồ Chí Minh để đảm bảo an toàn cho con người, sự vận hành của lưới điện và cộng đồng. Cụ thể như sau:"),
+        h.makeBodyPara("a. Mọi công tác trên lưới điện đều phải được thực hiện theo Phiếu Công tác do đơn vị quản lý vận hành cấp. Chỉ được phép thi công khi đã được bàn giao lưới điện của đơn vị quản lý vận hành."),
+        h.makeBodyPara("b. Vào trước ngày thi công, đơn vị thi công phải thông báo đơn vị quản lý vận hành kế hoạch thực hiện của ngày kế tiếp để đơn vị quản lý vận hành có kế hoạch hỗ trợ, kiểm tra, giám sát."),
+        h.makeBodyPara(`c. Khi kết thúc ngày làm việc, đơn vị thi công phải báo cáo tóm tắt khối lượng thực tế đã làm trong ngày và các hình ảnh kèm theo (lưu ý phải có hình trước và sau khi thực hiện công việc) trên group zalo: “${d.zaloGroup}”`),
+        h.makeBodyPara(`d. Tất cả các thông tin liên quan đều phải được trao đổi trên group zalo: “${d.zaloGroup}”.`),
+        h.makeBodyPara("e. Mời các đơn vị có liên quan để phối hợp kiểm tra và nghiệm thu đảm bảo an toàn đóng điện vận hành."),
+        h.makeBodyPara(`4. Giấy chấp thuận này có hiệu lực từ ${d.validFrom} đến ${d.validTo}.`),
+        h.makeBodyPara(`Trên đây là ý kiến của Công ty Lưới điện cao thế TP. Hồ Chí Minh về PATC và BPAT ${d.planPhrase}`),
+        h.makeBodyPara("Trân trọng./."),
+      ];
+
+      const signerChildren = [new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(d.signerLine1, { bold: true })] })];
+      if (d.signerLine2) signerChildren.push(new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(d.signerLine2, { bold: true })] }));
+      if (d.signerLine3) signerChildren.push(new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(d.signerLine3, { bold: true })] }));
+      signerChildren.push(new h.Paragraph({ spacing: { before: 900 }, alignment: h.AlignmentType.CENTER, children: [h.makeRun(d.signerName, { bold: true })] }));
+
+      const footerTable = new h.Table({
+        width: { size: 100, type: h.WidthType.PERCENTAGE },
+        rows: [
+          new h.TableRow({
+            children: [
+              new h.TableCell({
+                width: { size: 50, type: h.WidthType.PERCENTAGE },
+                borders: h.noBorder,
+                children: [
+                  new h.Paragraph({ spacing: { before: 120 }, children: [h.makeRun("Nơi nhận:", { size: 22, bold: true, italics: true })] }),
+                  new h.Paragraph({ children: [h.makeRun("- Như trên (để thực hiện);", { size: 22 })] }),
+                  new h.Paragraph({ children: [h.makeRun("- Ban Giám đốc Công ty (để báo cáo);", { size: 22 })] }),
+                  new h.Paragraph({ children: [h.makeRun(`- ${d.ccDept}`, { size: 22 })] }),
+                  new h.Paragraph({ children: [h.makeRun(`- Lưu: ${d.drafterCode}`, { size: 22 })] }),
+                  new h.Paragraph({ spacing: { before: 80 }, children: [h.makeRun("Đính kèm:", { size: 22, bold: true, italics: true })] }),
+                  new h.Paragraph({ children: [h.makeRun("- Hồ sơ công tác.", { size: 22 })] }),
+                ],
+              }),
+              new h.TableCell({ width: { size: 50, type: h.WidthType.PERCENTAGE }, borders: h.noBorder, children: signerChildren }),
+            ],
+          }),
+        ],
+      });
+
+      const doc = new h.Document({
+        sections: [{
+          properties: { page: { size: { width: h.convertMillimetersToTwip(210), height: h.convertMillimetersToTwip(297) }, margin: { top: h.convertMillimetersToTwip(20), bottom: h.convertMillimetersToTwip(20), left: h.convertMillimetersToTwip(30), right: h.convertMillimetersToTwip(20) } } },
+          children: [h.makeHeaderTable(d.docNumberDisplay, d.docDateDisplay, `V/v Chấp thuận PATC và BPAT ${d.planPhrase}`), ...kinhGuiParas, ...bodyParas, new h.Paragraph({ spacing: { before: 140 } }), footerTable],
+        }],
+      });
+
+      const blob = await h.Packer.toBlob(doc);
+      const safeName = d.contractor.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "_").replace(/^_|_$/g, "");
+      triggerDownload(blob, `DuThao_GCT_${safeName || "CongTrinh"}.docx`);
+    }
+
+    async function exportTreeDocx() {
+      const h = buildDocxHelpers();
+      const t = getTreeData();
+
+      const kinhGuiParas = [];
+      if (t.recipients.length === 1) {
+        kinhGuiParas.push(new h.Paragraph({
+          alignment: h.AlignmentType.CENTER,
+          spacing: { before: 200, after: t.recipientAddr ? 40 : 140 },
+          children: [h.makeRun(`Kính gửi: ${t.recipients[0]}`, { bold: true })],
+        }));
+      } else {
+        kinhGuiParas.push(new h.Paragraph({ alignment: h.AlignmentType.CENTER, spacing: { before: 200, after: 60 }, children: [h.makeRun("Kính gửi:", { bold: true })] }));
+        t.recipients.forEach((r, idx) => {
+          kinhGuiParas.push(new h.Paragraph({
+            indent: { left: h.convertMillimetersToTwip(35) },
+            spacing: { after: idx === t.recipients.length - 1 && !t.recipientAddr ? 140 : 40 },
+            children: [h.makeRun(`-  ${r}`, { bold: true })],
+          }));
+        });
+      }
+      if (t.recipientAddr) {
+        kinhGuiParas.push(new h.Paragraph({
+          indent: { left: h.convertMillimetersToTwip(35) },
+          spacing: { after: 140 },
+          children: [h.makeRun(t.recipientAddr, { italics: true })],
+        }));
+      }
+
+      const bodyNodes = [];
+      t.legalBases.forEach(b => bodyNodes.push(h.makeBodyPara(b)));
+      if (t.outageLines.length) {
+        bodyNodes.push(h.makeBodyPara("Căn cứ kế hoạch cắt điện:"));
+        t.outageLines.forEach(l => bodyNodes.push(h.makeBodyPara(`- ${l}`)));
+      }
+      bodyNodes.push(h.makeBodyPara(t.introStatus));
+
+      // Tree Table if mode === 'table'
+      if (t.displayMode === "table" && t.tableRows.length) {
+        const colWidths = [8, 17, 22, 15, 26, 12];
+        const headerCells = ["STT", "Số cây", "Vị trí", "Phường", "Đường dây", "Khoảng trụ"].map((txt, i) => new h.TableCell({
+          width: { size: colWidths[i], type: h.WidthType.PERCENTAGE },
+          borders: h.solidBorder,
+          children: [new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(txt, { size: 22, bold: true })] })],
+        }));
+        const dataRows = t.tableRows.map((r, idx) => new h.TableRow({
+          children: [
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(String(idx + 1), { size: 22 })] })] }),
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ children: [h.makeRun(r.trees || "", { size: 22 })] })] }),
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ children: [h.makeRun(r.loc || "", { size: 22 })] })] }),
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(r.ward || "", { size: 22 })] })] }),
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ children: [h.makeRun(r.line || "", { size: 22 })] })] }),
+            new h.TableCell({ borders: h.solidBorder, children: [new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun(r.span || "", { size: 22 })] })] }),
+          ],
+        }));
+        bodyNodes.push(new h.Table({
+          width: { size: 100, type: h.WidthType.PERCENTAGE },
+          rows: [new h.TableRow({ children: headerCells }), ...dataRows],
+        }));
+      }
+
+      if (t.variant === "enterprise") {
+        bodyNodes.push(h.makeBodyPara([
+          h.makeRun("Nhằm đảm bảo cung cấp điện an toàn, liên tục đồng thời bảo vệ tính mạng và tài sản của nhân dân, tài sản của nhà nước, tránh xảy ra sự cố về điện do cây xanh vi phạm khoảng cách an toàn HLATLĐCA đường dây 110kV đồng thời căn cứ theo Khoản 4 Điều 15 Nghị định 62/2025/NĐ-CP, cụ thể như sau: "),
+          h.makeRun("“Người sử dụng đất, chủ sở hữu cây có trách nhiệm thường xuyên kiểm tra, kịp thời chặt tỉa phần cây có nguy cơ vi phạm khoảng cách an toàn phóng điện theo cấp điện áp của đường dây dẫn điện trên không”", { italics: true }),
+          h.makeRun(". Công ty LĐCT kính đề nghị Quý cơ quan phối hợp thực hiện các nội dung sau:"),
+        ]));
+      }
+
+      if (t.displayMode === "list" && t.bullets.length) {
+        t.bullets.forEach(b => bodyNodes.push(h.makeBodyPara(b.startsWith("-") ? b : `- ${b}`)));
+      }
+
+      if (t.proposalText) bodyNodes.push(h.makeBodyPara(t.proposalText));
+
+      if (t.surveyLines.length) {
+        bodyNodes.push(h.makeBodyPara("Thời gian và địa điểm khảo sát:"));
+        t.surveyLines.forEach(s => bodyNodes.push(h.makeBodyPara(s)));
+      }
+
+      bodyNodes.push(h.makeBodyPara("Rất mong nhận được sự phối hợp hỗ trợ của Quý cơ quan."));
+      bodyNodes.push(h.makeBodyPara(t.contactInfo));
+      bodyNodes.push(h.makeBodyPara("Trân trọng./."));
+
+      const footerLeft = [
+        new h.Paragraph({ spacing: { before: 120 }, children: [h.makeRun("Nơi nhận:", { size: 22, bold: true, italics: true })] }),
+        new h.Paragraph({ children: [h.makeRun("- Như trên;", { size: 22 })] }),
+        new h.Paragraph({ children: [h.makeRun("- Giám đốc (để báo cáo);", { size: 22 })] }),
+        new h.Paragraph({ children: [h.makeRun(`- ${t.ccPat}`, { size: 22 })] }),
+        new h.Paragraph({ children: [h.makeRun(`- Lưu: ${t.drafterCode}`, { size: 22 })] }),
+      ];
+      if (t.attach2721) {
+        footerLeft.push(new h.Paragraph({ spacing: { before: 80 }, children: [h.makeRun("Đính kèm:", { size: 22, bold: true, italics: true })] }));
+        footerLeft.push(new h.Paragraph({ children: [h.makeRun("- công văn số 2721/EVNHCMC-AT.", { size: 22 })] }));
+      }
+
+      const footerTable = new h.Table({
+        width: { size: 100, type: h.WidthType.PERCENTAGE },
+        rows: [
+          new h.TableRow({
+            children: [
+              new h.TableCell({ width: { size: 50, type: h.WidthType.PERCENTAGE }, borders: h.noBorder, children: footerLeft }),
+              new h.TableCell({
+                width: { size: 50, type: h.WidthType.PERCENTAGE },
+                borders: h.noBorder,
+                children: [
+                  new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun("TUQ. GIÁM ĐỐC", { bold: true })] }),
+                  new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun("KT. ĐỘI TRƯỞNG", { bold: true })] }),
+                  new h.Paragraph({ alignment: h.AlignmentType.CENTER, children: [h.makeRun("ĐỘI PHÓ", { bold: true })] }),
+                  new h.Paragraph({ spacing: { before: 900 }, alignment: h.AlignmentType.CENTER, children: [h.makeRun("Trần Công Đẹp", { bold: true })] }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      });
+
+      const doc = new h.Document({
+        sections: [{
+          properties: { page: { size: { width: h.convertMillimetersToTwip(210), height: h.convertMillimetersToTwip(297) }, margin: { top: h.convertMillimetersToTwip(20), bottom: h.convertMillimetersToTwip(20), left: h.convertMillimetersToTwip(30), right: h.convertMillimetersToTwip(20) } } },
+          children: [h.makeHeaderTable(t.docNumberDisplay, t.docDateDisplay, t.subject), ...kinhGuiParas, ...bodyNodes, new h.Paragraph({ spacing: { before: 140 } }), footerTable],
+        }],
+      });
+
+      const blob = await h.Packer.toBlob(doc);
+      const safeRecip = t.recipients[0].replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30);
+      triggerDownload(blob, `DuThao_CayXanh_${safeRecip || "HLATLĐ"}.docx`);
+    }
+
+    function triggerDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất thành công file ${fileName}!`, "success");
+    }
+
+    // =========================================================
+    // LOCALSTORAGE DRAFT MANAGEMENT
+    // =========================================================
+    function saveCurrentDraft() {
+      let draftObj;
+      if (currentDocMode === "patc") {
+        const d = getPatcData();
+        draftObj = {
+          id: Date.now(), mode: "patc",
+          label: `[PATC] ${d.contractor.slice(0, 22)}`,
+          payload: {
+            docNumber: document.getElementById("inpDocNumber").value,
+            docDate: document.getElementById("inpDocDate").value,
+            client: document.getElementById("inpClient").value,
+            contractor: document.getElementById("inpContractor").value,
+            project: document.getElementById("inpProject").value,
+            scope: document.getElementById("inpScope").value,
+            planDate: document.getElementById("inpPlanDate").value,
+            surveyExtra: document.getElementById("inpSurveyExtra").value,
+            workItems: [...workItems],
+            extraSafety: document.getElementById("inpExtraSafety").value,
+            zaloGroup: document.getElementById("inpZaloGroup").value,
+            validFrom: document.getElementById("inpValidFrom").value,
+            validTo: document.getElementById("inpValidTo").value,
+            ccDept: document.getElementById("inpCcDept").value,
+            drafterCode: document.getElementById("inpDrafterCode").value,
+          }
+        };
+      } else {
+        const t = getTreeData();
+        draftObj = {
+          id: Date.now(), mode: "tree",
+          label: `[Cây xanh] ${t.recipients[0].slice(0, 20)}`,
+          payload: {
+            variant: t.variant,
+            docNum: document.getElementById("treeDocNum").value,
+            docDate: document.getElementById("treeDocDate").value,
+            subject: document.getElementById("treeSubject").value,
+            recipients: document.getElementById("treeRecipients").value,
+            recipientAddr: document.getElementById("treeRecipientAddr").value,
+            chk5597: document.getElementById("chkTreeBase5597").checked,
+            chk2721: document.getElementById("chkTreeBase2721").checked,
+            chk500: document.getElementById("chkTreeBase500").checked,
+            attach2721: document.getElementById("chkTreeAttach2721").checked,
+            outagePlan: document.getElementById("treeOutagePlan").value,
+            introStatus: document.getElementById("treeIntroStatus").value,
+            displayMode: treeDisplayMode,
+            tableRows: treeTableRows.map(r => ({ ...r })),
+            bulletsText: document.getElementById("treeBulletsText").value,
+            proposalText: document.getElementById("treeProposalText").value,
+            surveySchedule: document.getElementById("treeSurveySchedule").value,
+            contactInfo: document.getElementById("treeContactInfo").value,
+            ccPat: document.getElementById("treeCcPat").value,
+            drafterCode: document.getElementById("treeDrafterCode").value,
+          }
+        };
+      }
+
+      try {
+        const list = JSON.parse(localStorage.getItem("dqll2_vb_drafts_v2") || "[]");
+        list.unshift(draftObj);
+        localStorage.setItem("dqll2_vb_drafts_v2", JSON.stringify(list.slice(0, 8)));
+        renderSavedDrafts();
+        showToast("Đã lưu nháp vào trình duyệt để dùng lại lần sau.", "success");
+      } catch (e) {
+        showToast("Trình duyệt đang chặn bộ nhớ cục bộ, không thể lưu nháp.", "error");
+      }
+    }
+
+    function renderSavedDrafts() {
+      const sec = document.getElementById("savedDraftsSection");
+      const listEl = document.getElementById("savedDraftsList");
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem("dqll2_vb_drafts_v2") || "[]");
+      } catch (e) {
+        list = [];
+      }
+      if (!list.length) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+      listEl.innerHTML = "";
+      list.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-evn-blue hover:bg-blue-50 text-slate-700 font-medium transition";
+        btn.textContent = item.label || "Bản nháp";
+        btn.addEventListener("click", () => {
+          const p = item.payload || {};
+          if (item.mode === "tree") {
+            switchDocMode("tree");
+            document.getElementById("treeVariantSelect").value = p.variant || "ttqlgt";
+            document.getElementById("treeDocNum").value = p.docNum || "";
+            document.getElementById("treeDocDate").value = p.docDate || "";
+            document.getElementById("treeSubject").value = p.subject || "";
+            document.getElementById("treeRecipients").value = p.recipients || "";
+            document.getElementById("treeRecipientAddr").value = p.recipientAddr || "";
+            document.getElementById("chkTreeBase5597").checked = !!p.chk5597;
+            document.getElementById("chkTreeBase2721").checked = !!p.chk2721;
+            document.getElementById("chkTreeBase500").checked = !!p.chk500;
+            document.getElementById("chkTreeAttach2721").checked = !!p.attach2721;
+            document.getElementById("treeOutagePlan").value = p.outagePlan || "";
+            document.getElementById("treeIntroStatus").value = p.introStatus || "";
+            document.getElementById("treeBulletsText").value = p.bulletsText || "";
+            document.getElementById("treeProposalText").value = p.proposalText || "";
+            document.getElementById("treeSurveySchedule").value = p.surveySchedule || "";
+            document.getElementById("treeContactInfo").value = p.contactInfo || "";
+            document.getElementById("treeCcPat").value = p.ccPat || "";
+            document.getElementById("treeDrafterCode").value = p.drafterCode || "";
+            treeTableRows = Array.isArray(p.tableRows) && p.tableRows.length ? p.tableRows : [{ trees: "", loc: "", ward: "", line: "", span: "" }];
+            renderTreeTableEditor();
+            setTreeDisplayMode(p.displayMode || "table");
+          } else {
+            switchDocMode("patc");
+            document.getElementById("inpDocNumber").value = p.docNumber || "";
+            document.getElementById("inpDocDate").value = p.docDate || "";
+            document.getElementById("inpClient").value = p.client || "";
+            document.getElementById("inpContractor").value = p.contractor || "";
+            document.getElementById("inpProject").value = p.project || "";
+            document.getElementById("inpScope").value = p.scope || "";
+            document.getElementById("inpPlanDate").value = p.planDate || "";
+            document.getElementById("inpSurveyExtra").value = p.surveyExtra || "";
+            document.getElementById("inpExtraSafety").value = p.extraSafety || "";
+            document.getElementById("inpZaloGroup").value = p.zaloGroup || "";
+            document.getElementById("inpValidFrom").value = p.validFrom || "";
+            document.getElementById("inpValidTo").value = p.validTo || "";
+            document.getElementById("inpCcDept").value = p.ccDept || "";
+            document.getElementById("inpDrafterCode").value = p.drafterCode || "";
+            workItems = Array.isArray(p.workItems) && p.workItems.length ? [...p.workItems] : [""];
+            renderWorkItemsEditor();
+          }
+          renderPreview();
+          showToast(`Đã tải lại nháp: ${item.label}`, "info");
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-600" : type === "error" ? "bg-red-600" : "bg-slate-800";
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check" : type === "error" ? "fa-triangle-exclamation" : "fa-circle-info"}"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
