@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop AI ATVSLĐ (Hà Nội 13/12/2026) — Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F294A;
+      --navy-light: #183B6B;
+      --orange: #FF6B00;
+      --orange-hover: #E55E00;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #10B981;
+      --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 18px 20px;
+      border-bottom: 4px solid var(--orange);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(15,41,74,0.18);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.2px; }
+    .brand p { font-size: 0.82rem; color: #CBD5E1; margin-top: 2px; }
+    .badge-orange {
+      display: inline-block;
+      background: var(--orange);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-hover); transform: translateY(-1px); }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-outline:hover { background: rgba(255,255,255,0.22); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-light); }
+    .container { max-width: 1100px; margin: 22px auto 60px; padding: 0 16px; }
+    .admin-panel {
+      display: none;
+      background: #FFF7ED;
+      border: 2px solid var(--orange);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .admin-panel h3 { color: var(--navy); font-size: 0.96rem; margin-bottom: 10px; }
+    .admin-toggles { display: flex; flex-wrap: wrap; gap: 10px; }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #FDBA74;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 760px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .tab-btn:hover:not(.locked) { border-color: var(--orange); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 6px 16px rgba(15,41,74,0.18);
+    }
+    .tab-btn.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #F1F5F9;
+    }
+    .tab-num { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--orange); display: block; }
+    .tab-title { font-size: 0.9rem; font-weight: 700; margin-top: 2px; display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(15,41,74,0.05);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    label.field-label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--orange); }
+    .prompt-output-box {
+      background: #0B192C;
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid #1E3A5F;
+      margin-top: 10px;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border-left: 5px solid var(--orange);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .checklist { list-style: none; display: grid; gap: 10px; margin: 12px 0 18px; }
+    .checklist li {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .lock-notice {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .lock-notice h3 { color: var(--navy); margin-bottom: 6px; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>PROMPT BUILDER — WORKSHOP AI ATVSLĐ <span class="badge-orange">HÀ NỘI 13/12/2026</span></h1>
+        <p>Ứng dụng AI 2 tầng trong chuẩn bị & biên soạn bài giảng ATVSLĐ • Giảng viên: Trần Công Đẹp</p>
+      </div>
+      <div class="auth-box">
+        <span class="stat-pill" id="globalCopies">Lượt copy lớp: 0</span>
+        <span class="stat-pill" id="userInfo" style="display:none;"></span>
+        <button class="btn btn-primary" id="btnLogin">Đăng nhập Google</button>
+        <button class="btn btn-outline" id="btnLogout" style="display:none;">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SUPER ADMIN PANEL -->
+    <section class="admin-panel" id="adminPanel">
+      <h3>Bảng điều khiển Diễn giả (Super Admin: deptc.gvatvsld@gmail.com) — Mở khóa Tab theo nhịp Workshop</h3>
+      <div class="admin-toggles">
+        <label class="toggle-chip"><input type="checkbox" data-tab="tab1" checked> Tab 1: Tầng 1 (Khung bài giảng)</label>
+        <label class="toggle-chip"><input type="checkbox" data-tab="tab2"> Tab 2: Tầng 2 — Bước 0 (MY_STYLE.md)</label>
+        <label class="toggle-chip"><input type="checkbox" data-tab="tab3"> Tab 3: Tầng 2 — Xuất 3 file & Animation</label>
+        <label class="toggle-chip"><input type="checkbox" data-tab="tab4"> Tab 4: Hậu kiểm 4 điểm & Chấm Zalo</label>
+      </div>
+    </section>
+
+    <!-- TABS NAVIGATION -->
+    <nav class="tabs" id="tabsNav">
+      <button class="tab-btn active" data-target="tab1">
+        <span class="tab-num">Phần 3 • Tầng 1 (15')</span>
+        <span class="tab-title">1. Khung bài giảng chuẩn pháp lý</span>
+      </button>
+      <button class="tab-btn" data-target="tab2">
+        <span class="tab-num">Phần 4 • Bước 0 (5')</span>
+        <span class="tab-title">2. Tạo MY_STYLE.md & Kế thừa Template</span>
+      </button>
+      <button class="tab-btn" data-target="tab3">
+        <span class="tab-num">Phần 4 • Tầng 2 (15')</span>
+        <span class="tab-title">3. Sinh Slide + Thổi hồn & Xuất 3 file</span>
+      </button>
+      <button class="tab-btn" data-target="tab4">
+        <span class="tab-num">Phần 5 • Hậu kiểm (10')</span>
+        <span class="tab-title">4. Hậu kiểm 4 điểm & Nộp Zalo</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section class="card tab-pane active" id="tab1">
+      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 1: Lập khung bài giảng & nội dung chuẩn 3 tầng pháp lý (Bảo toàn Quota)</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="t1Group">Nhóm đối tượng (NĐ 44/2016/NĐ-CP)</label>
+          <select id="t1Group">
+            <option value="Nhóm 1 (Người đứng đầu đơn vị, cơ sở SXKD)">Nhóm 1 — Người đứng đầu</option>
+            <option value="Nhóm 2 (Người làm công tác ATVSLĐ)">Nhóm 2 — Cán bộ ATVSLĐ</option>
+            <option value="Nhóm 3 (Người lao động làm công việc có yêu cầu nghiêm ngặt về ATVSLĐ)" selected>Nhóm 3 — Công việc nghiêm ngặt</option>
+            <option value="Nhóm 4 (Người lao động không thuộc Nhóm 1, 2, 3, 5)">Nhóm 4 — Người lao động phổ thông</option>
+            <option value="Nhóm 5 (Người làm công tác y tế)">Nhóm 5 — Y tế cơ sở</option>
+            <option value="Nhóm 6 (An toàn, vệ sinh viên)">Nhóm 6 — An toàn vệ sinh viên</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="t1Topic">Chuyên đề / Nghề Nhóm 3</label>
+          <select id="t1Topic">
+            <option value="An toàn Điện (QCVN 01:2020/BCT, NĐ 62/2025/NĐ-CP)">An toàn Điện</option>
+            <option value="Làm việc trên cao & Giàn giáo (QCVN 18:2021/BXD)">Làm việc trên cao / Giàn giáo</option>
+            <option value="Vận hành Thiết bị nâng / Xe nâng (QCVN 07:2012/BLĐTBXH, QCVN 25:2015)">Thiết bị nâng / Xe nâng</option>
+            <option value="Cơ khí & Hàn cắt kim loại (QCVN 03:2011/BLĐTBXH)">Cơ khí / Hàn cắt</option>
+            <option value="Thiết bị chịu áp lực / Nồi hơi (QCVN 01:2008/BLĐTBXH)">Thiết bị chịu áp lực</option>
+            <option value="Hóa chất nguy hiểm & Không gian hạn chế (QCVN 34:2018/BLĐTBXH)">Hóa chất / Không gian hạn chế</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="t1Duration">Thời lượng buổi huấn luyện</label>
+          <select id="t1Duration">
+            <option value="2 giờ (1 buổi ngắn)">2 giờ (1 buổi ngắn)</option>
+            <option value="4 giờ (1 buổi tiêu chuẩn)" selected>4 giờ (1 buổi tiêu chuẩn)</option>
+            <option value="8 giờ (1 ngày đầy đủ)">8 giờ (1 ngày đầy đủ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="t1Context">Đặc thù doanh nghiệp / Học viên (tùy chọn)</label>
+          <input type="text" id="t1Context" placeholder="VD: Công nhân nhà máy cơ khí, trình độ THPT, cần nhiều hình ảnh thực tế..." />
+        </div>
+      </div>
+      <label class="field-label">Prompt Tầng 1 (Dán vào Gemini / ChatGPT / NotebookLM để chốt khung trước khi vào Antigravity):</label>
+      <div class="prompt-output-box" id="outTab1"></div>
+      <div class="actions-row">
+        <span style="font-size:0.82rem; color:var(--muted);">Mẹo: Chốt xong khung ở Tầng 1 giúp tiết kiệm 70% Quota khi sang Antigravity.</span>
+        <button class="btn btn-primary" onclick="copyPrompt('outTab1', 'tab1')">Copy Prompt Tầng 1</button>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="card tab-pane" id="tab2">
+      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 2 — Bước 0: Tạo hồ sơ phong cách MY_STYLE.md & Kế thừa Template .pptx</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="t2Name">Tên Giảng viên / Trung tâm</label>
+          <input type="text" id="t2Name" placeholder="VD: Nguyễn Văn A — Trung tâm Huấn luyện ATVSLĐ Hà Nội" />
+        </div>
+        <div>
+          <label class="field-label" for="t2Tone">Phong cách giảng dạy</label>
+          <select id="t2Tone">
+            <option value="Thực chiến, gần gũi công nhân, ví dụ tai nạn thật, ngôn từ sắc gọn">Thực chiến, gần gũi công nhân</option>
+            <option value="Chuyên gia pháp lý, chuẩn mực học thuật, nhấn mạnh trách nhiệm quản lý">Chuyên gia pháp lý / Quản lý</option>
+            <option value="Sôi nổi, tương tác cao, nhiều câu hỏi tình huống & minigame">Sôi nổi, tương tác cao</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Prompt Bước 0 (Dán vào Google Antigravity trong thư mục bài giảng):</label>
+      <div class="prompt-output-box" id="outTab2"></div>
+      <div class="actions-row">
+        <span style="font-size:0.82rem; color:var(--muted);">Lưu file template .pptx của công ty vào cùng thư mục nếu có.</span>
+        <button class="btn btn-primary" onclick="copyPrompt('outTab2', 'tab2')">Copy Prompt Bước 0</button>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="card tab-pane" id="tab3">
+      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 2 — Sinh Slide có Transition/Animation & Xuất đồng bộ 3 file</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="t3Slides">Số lượng slide mục tiêu</label>
+          <select id="t3Slides">
+            <option value="12 slide (bài giảng ngắn / demo workshop)" selected>12 slide (Demo nhanh tại lớp)</option>
+            <option value="25 slide (1 buổi 4 giờ)">25 slide (1 buổi 4 giờ)</option>
+            <option value="45 slide (1 ngày 8 giờ)">45 slide (1 ngày 8 giờ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="t3Color">Tông màu chủ đạo</label>
+          <select id="t3Color">
+            <option value="Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)">Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)</option>
+            <option value="Kế thừa 100% bảng màu từ file template.pptx trong thư mục">Kế thừa 100% từ template.pptx</option>
+            <option value="Đỏ Cảnh Báo (#D92D20) & Xám Than (#1F2937)">Đỏ Cảnh Báo & Xám Than</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Prompt Tầng 2 (Dán vào Google Antigravity để xuất đồng bộ .pptx + .docx + kịch bản):</label>
+      <div class="prompt-output-box" id="outTab3"></div>
+      <div class="actions-row">
+        <span style="font-size:0.82rem; color:var(--muted);">Antigravity sẽ tự viết script Python, nhúng XML Transition/Animation và xuất đủ 3 file.</span>
+        <button class="btn btn-primary" onclick="copyPrompt('outTab3', 'tab3')">Copy Prompt Tầng 2</button>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section class="card tab-pane" id="tab4">
+      <h2 style="color:var(--navy); margin-bottom:10px;">Hậu kiểm 4 điểm gác cổng & Cú pháp nộp bài lên nhóm Zalo</h2>
+      <ul class="checklist">
+        <li><strong>1. Pháp lý 3 tầng:</strong> Kiểm tra lại số hiệu Luật, Nghị định, Thông tư, QCVN còn hiệu lực 2026–2027 (không để AI bịa số hiệu).</li>
+        <li><strong>2. Mật độ chữ:</strong> Mỗi slide tối đa 50 chữ, cỡ chữ ≥ 18pt, không tràn khung, có Speaker Notes đầy đủ lời dẫn.</li>
+        <li><strong>3. Hồn người & Kỹ thuật:</strong> Đã kiểm tra hiệu ứng Transition/Animation chạy mượt bằng PowerPoint thật (không giật/chồng chữ).</li>
+        <li><strong>4. Cú pháp nộp bài Zalo:</strong> <code>[HN2026] Họ tên - Nhóm X - Tên chuyên đề.pptx</code></li>
+      </ul>
+      <label class="field-label">Prompt Hậu kiểm nhanh trên Antigravity trước khi nộp lên Zalo:</label>
+      <div class="prompt-output-box" id="outTab4"></div>
+      <div class="actions-row">
+        <span style="font-size:0.82rem; color:var(--muted);">Nộp bài lên nhóm Zalo TSQ Hà Tây để hệ thống AG chấm điểm thang 100!</span>
+        <button class="btn btn-primary" onclick="copyPrompt('outTab4', 'tab4')">Copy Prompt Hậu kiểm</button>
+      </div>
+    </section>
+
+    <footer>
+      Workshop 60 phút "Ứng dụng AI trong chuẩn bị và biên soạn bài giảng ATVSLĐ" • Hà Nội 13/12/2026 • theantoan.vn/antoanai
+    </footer>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCkBRre5ajocg0EIuOchb6QknsdL6Qq9FA",
+      authDomain: "theantoan-fea9e.firebaseapp.com",
+      databaseURL: "https://theantoan-fea9e-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "theantoan-fea9e",
+      storageBucket: "theantoan-fea9e.firebasestorage.app",
+      messagingSenderId: "161371447668",
+      appId: "1:161371447668:web:3f3c2f9c0b967ace91cc21",
+      measurementId: "G-G5R89QH44C"
+    };
+
+    const SUPER_ADMIN = "deptc.gvatvsld@gmail.com";
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let unlockedTabs = { tab1: true, tab2: false, tab3: false, tab4: false };
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    // Prompt generators
+    function buildPrompts() {
+      const grp = document.getElementById("t1Group").value;
+      const topic = document.getElementById("t1Topic").value;
+      const dur = document.getElementById("t1Duration").value;
+      const ctx = document.getElementById("t1Context").value.trim() || "Học viên là người lao động/cán bộ tại doanh nghiệp sản xuất Việt Nam";
+
+      document.getElementById("outTab1").textContent =
+`Hãy đóng vai Chuyên gia Huấn luyện ATVSLĐ hàng đầu tại Việt Nam.
+Tôi cần lập KHUNG BÀI GIẢNG CHI TIẾT (chưa làm slide) cho:
+- Đối tượng: ${grp}
+- Chuyên đề: ${topic}
+- Thời lượng: ${dur}
+- Đặc thù lớp học: ${ctx}
+
+YÊU CẦU BẮT BUỘC (3 TẦNG PHÁP LÝ 2026–2027):
+1. Dẫn chiếu chính xác: Luật ATVSLĐ 84/2015/QH13, Nghị định 44/2016/NĐ-CP (sửa đổi NĐ 140/2018), và các QCVN/Thông tư hiện hành liên quan đến chuyên đề (tuyệt đối không bịa số hiệu văn bản).
+2. Chia cấu trúc thành 4 phần: (1) Mục tiêu & Thống kê tai nạn thực tế, (2) Nhận diện mối nguy & Rủi ro, (3) Biện pháp kiểm soát theo 5 cấp độ & Quy trình thao tác an toàn, (4) Tình huống xử lý sự cố & 5 câu hỏi trắc nghiệm kiểm tra.
+3. Xuất kết quả dưới dạng bảng Markdown gồm: STT Slide | Tiêu đề | Ý chính (tối đa 45 chữ/slide) | Gợi ý hình ảnh/minh họa | Lời dẫn Speaker Notes (3-4 câu).`;
+
+      const gvName = document.getElementById("t2Name").value.trim() || "Giảng viên ATVSLĐ";
+      const tone = document.getElementById("t2Tone").value;
+      document.getElementById("outTab2").textContent =
+`Hãy đóng vai Kiến trúc sư Bài giảng ATVSLĐ trên Google Antigravity.
+Thực hiện BƯỚC 0: Tạo file MY_STYLE.md trong thư mục hiện tại để lưu chuẩn phong cách cá nhân của tôi cho mọi bài giảng sau này:
+- Tên giảng viên/đơn vị: ${gvName}
+- Phong cách giảng dạy: ${tone}
+- Quy tắc vàng: Tối đa 50 chữ/slide, cỡ chữ >= 18pt, ưu tiên sơ đồ trực quan & ví dụ thực tế Việt Nam, luôn có Speaker Notes đầy đủ lời dẫn.
+- Nếu trong thư mục có sẵn file template .pptx của đơn vị, hãy đọc cấu trúc Slide Master, bảng màu, font chữ và ghi thông số kế thừa vào MY_STYLE.md.`;
+
+      const slides = document.getElementById("t3Slides").value;
+      const color = document.getElementById("t3Color").value;
+      document.getElementById("outTab3").textContent =
+`Đọc file MY_STYLE.md và khung bài giảng tôi vừa chốt ở Tầng 1.
+Viết 1 script Python (python-pptx + python-docx) để xuất đồng bộ 3 file trong thư mục output/:
+1. BaiGiang_ATVSLD.pptx (${slides}, tỷ lệ 16:9, tông màu: ${color}):
+   - Tối đa 50 chữ/slide, bố cục sạch, không chồng chữ.
+   - Nhúng trực tiếp XML p:transition (Fade/Push nhẹ) cho mọi slide và p:timing (hiệu ứng On Click xuất hiện từng ý) cho các slide quy trình/so sánh để "thổi hồn người" khi trình chiếu.
+   - Ghi đầy đủ Speaker Notes lời dẫn cho từng slide.
+2. TaiLieu_HocVien.docx (Khổ A4): Bản tóm tắt nội dung, checklist an toàn và 5 câu trắc nghiệm.
+3. KichBan_GiangVien.docx (Khổ A4): Kịch bản điều phối từng phút và câu hỏi tương tác lớp.
+Chạy script và kiểm tra đảm bảo cả 3 file mở sạch không lỗi.`;
+
+      document.getElementById("outTab4").textContent =
+`Hãy chạy bước HẬU KIỂM 4 ĐIỂM GÁC CỔNG cho file BaiGiang_ATVSLD.pptx vừa tạo:
+1. Rà soát toàn bộ số hiệu Luật, Nghị định, Thông tư, QCVN — đánh dấu cảnh báo nếu có văn bản hết hiệu lực hoặc không chắc chắn.
+2. Đếm số chữ trên từng slide — liệt kê mọi slide vượt quá 55 chữ để rút gọn.
+3. Kiểm tra toàn bộ Speaker Notes — đảm bảo không có slide nào bị trống lời dẫn.
+4. Kiểm tra XML transition/animation đã nhúng hợp lệ chưa.
+Xuất báo cáo ngắn gọn để tôi duyệt lần cuối trước khi nộp bài lên nhóm Zalo TSQ Hà Tây.`;
+    }
+
+    ["t1Group","t1Topic","t1Duration","t1Context","t2Name","t2Tone","t3Slides","t3Color"].forEach(id => {
+      document.getElementById(id).addEventListener("input", buildPrompts);
+      document.getElementById(id).addEventListener("change", buildPrompts);
+    });
+    buildPrompts();
+
+    // Tabs logic
+    function applyTabLocks() {
+      const isAdmin = currentUser && currentUser.email === SUPER_ADMIN;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const key = btn.dataset.target;
+        const isOpen = isAdmin || !!unlockedTabs[key];
+        btn.classList.toggle("locked", !isOpen);
+        const titleEl = btn.querySelector(".tab-title");
+        const baseText = titleEl.textContent.replace(" 🔒", "");
+        titleEl.textContent = isOpen ? baseText : baseText + " 🔒";
+      });
+      document.querySelectorAll("#adminPanel input[type='checkbox']").forEach(cb => {
+        cb.checked = !!unlockedTabs[cb.dataset.tab];
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("locked")) {
+          showToast("Tab này đang khóa — Diễn giả sẽ mở khóa đúng nhịp thực hành!");
+          return;
+        }
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+
+    // Copy + Firebase counter
+    window.copyPrompt = async (elId, tabKey) => {
+      const text = document.getElementById(elId).textContent;
+      await navigator.clipboard.writeText(text);
+      showToast("Đã copy Prompt vào Clipboard!");
+      if (currentUser) {
+        try {
+          await runTransaction(ref(db, "workshop_hn2026/stats/totalCopies"), cur => (cur || 0) + 1);
+          await runTransaction(ref(db, `workshop_hn2026/users/${currentUser.uid}/copies`), cur => (cur || 0) + 1);
+        } catch (e) {
+          console.warn("Firebase count update skipped:", e.message);
+        }
+      }
+    };
+
+    // Auth
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+        showToast("Đăng nhập Google thành công!");
+      } catch (e) {
+        showToast("Lỗi đăng nhập: " + e.message);
+      }
+    });
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Đã đăng xuất.");
+    });
+
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+      const isAdmin = user && user.email === SUPER_ADMIN;
+      document.getElementById("btnLogin").style.display = user ? "none" : "inline-flex";
+      document.getElementById("btnLogout").style.display = user ? "inline-flex" : "none";
+      const uInfo = document.getElementById("userInfo");
+      if (user) {
+        uInfo.style.display = "inline-block";
+        uInfo.textContent = (isAdmin ? "⭐ Admin: " : "👤 ") + (user.displayName || user.email);
+      } else {
+        uInfo.style.display = "none";
+      }
+      document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
+      applyTabLocks();
+    });
+
+    // Admin toggle handler
+    document.querySelectorAll("#adminPanel input[type='checkbox']").forEach(cb => {
+      cb.addEventListener("change", async () => {
+        const next = { ...unlockedTabs, [cb.dataset.tab]: cb.checked };
+        try {
+          await set(ref(db, "workshop_hn2026/config/unlockedTabs"), next);
+          showToast("Đã cập nhật trạng thái mở khóa Tab!");
+        } catch (e) {
+          showToast("Lỗi lưu quyền Admin: " + e.message);
+        }
+      });
+    });
+
+    // Realtime listeners
+    onValue(ref(db, "workshop_hn2026/config/unlockedTabs"), snap => {
+      if (snap.exists()) {
+        unlockedTabs = { tab1: true, ...snap.val() };
+      }
+      applyTabLocks();
+    });
+    onValue(ref(db, "workshop_hn2026/stats/totalCopies"), snap => {
+      document.getElementById("globalCopies").textContent = "Lượt copy lớp: " + (snap.val() || 0);
+    });
+  </script>
+</body>
+</html>
