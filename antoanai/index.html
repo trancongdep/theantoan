@@ -258,6 +258,70 @@
       border-radius: 10px;
       font-size: 0.9rem;
     }
+    .vbpl-wrap { position: relative; margin-bottom: 14px; }
+    .vbpl-meta {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .vbpl-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: #fff;
+      border: 1.5px solid var(--orange);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15,41,74,0.16);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+    }
+    .vbpl-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .vbpl-item:hover { background: var(--soft-orange); }
+    .vbpl-item small { display: block; color: var(--muted); margin-top: 2px; }
+    .vbpl-alert {
+      margin-top: 8px;
+      background: #FEF2F2;
+      border: 1.5px solid #EF4444;
+      border-left: 5px solid #DC2626;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #991B1B;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .vbpl-alert-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .btn-replace {
+      background: #DC2626;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-replace:hover { background: #B91C1C; }
     footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; }
   </style>
 </head>
@@ -347,6 +411,20 @@
           <label class="field-label" for="t1Context">Đặc thù doanh nghiệp / Học viên (tùy chọn)</label>
           <input type="text" id="t1Context" placeholder="VD: Công nhân nhà máy cơ khí, trình độ THPT, cần nhiều hình ảnh thực tế..." />
         </div>
+      </div>
+
+      <!-- VBPL SEARCH & AUTO-CHECK -->
+      <div class="vbpl-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <label class="field-label" for="vbpl" style="margin-bottom:4px;">Căn cứ pháp lý (VBPL áp dụng cho bài giảng)</label>
+          <span class="vbpl-meta" id="vbplStatusBadge">Đang tải dữ liệu VBPL...</span>
+        </div>
+        <div style="position:relative; margin-bottom:8px;">
+          <input type="text" id="vbplSearch" placeholder="Tìm nhanh theo số hiệu hoặc tên VBPL (VD: QCVN 01:2020/BCT, 44/2016)..." autocomplete="off" />
+          <div class="vbpl-dropdown" id="vbplDropdown"></div>
+        </div>
+        <textarea id="vbpl" rows="2" placeholder="VD: Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP, QCVN 01:2020/BCT...">Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP</textarea>
+        <div class="vbpl-alert" id="vbplAlert"></div>
       </div>
 
       <div class="mode-switch">
@@ -515,6 +593,7 @@
 
     let currentUser = null;
     let unlockedTabs = { tab1: true, tab2: false, tab3: false, tab4: false };
+    let vbplItems = [];
 
     const els = {
       p1: document.getElementById("p1"),
@@ -524,7 +603,12 @@
       pPro: document.getElementById("pPro"),
       outTab2: document.getElementById("outTab2"),
       outTab3: document.getElementById("outTab3"),
-      outTab4: document.getElementById("outTab4")
+      outTab4: document.getElementById("outTab4"),
+      vbpl: document.getElementById("vbpl"),
+      vbplSearch: document.getElementById("vbplSearch"),
+      vbplDropdown: document.getElementById("vbplDropdown"),
+      vbplAlert: document.getElementById("vbplAlert"),
+      vbplStatusBadge: document.getElementById("vbplStatusBadge")
     };
 
     const toastEl = document.getElementById("toast");
@@ -559,6 +643,7 @@
       const topic = document.getElementById("t1Topic").value;
       const dur = document.getElementById("t1Duration").value;
       const ctx = document.getElementById("t1Context").value.trim() || "Học viên là người lao động/cán bộ tại doanh nghiệp sản xuất Việt Nam";
+      const vbplText = els.vbpl.value.trim() || "Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP";
 
       // Free Mode - Turn 1
       els.p1.textContent =
@@ -567,8 +652,9 @@ Lượt 1/4: Hãy lập MỤC TIÊU & KHUNG PHÁP LÝ 3 TẦNG (2026–2027) cho
 - Đối tượng: ${targetGroup}
 - Chuyên đề: ${topic}
 - Thời lượng: ${dur}
+- Căn cứ pháp lý áp dụng: ${vbplText}
 - Đặc thù lớp học: ${ctx}
-Yêu cầu: Dẫn chiếu chính xác Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP (sửa đổi NĐ 140/2018) và các QCVN/Thông tư hiện hành (tuyệt đối không bịa số hiệu văn bản). Chưa làm slide vội.`;
+Yêu cầu: Dẫn chiếu chính xác các văn bản pháp luật còn hiệu lực nêu trên (tuyệt đối không bịa số hiệu văn bản). Chưa làm slide vội.`;
 
       // Free Mode - Turn 2
       els.p2.textContent =
@@ -651,11 +737,119 @@ Chạy script và kiểm tra đảm bảo cả 3 file mở sạch không lỗi.`
 Xuất báo cáo ngắn gọn để tôi duyệt lần cuối trước khi nộp bài lên nhóm Zalo TSQ Hà Tây.`;
     }
 
-    ["t1Group","t1Topic","t1Duration","t1Context","t2Name","t2Tone","t3Slides","t3Color"].forEach(id => {
+    ["t1Group","t1Topic","t1Duration","t1Context","vbpl","t2Name","t2Tone","t3Slides","t3Color"].forEach(id => {
       document.getElementById(id).addEventListener("input", buildPrompts);
       document.getElementById(id).addEventListener("change", buildPrompts);
     });
     buildPrompts();
+
+    // --- VBPL AUTOCOMPLETE & OUTDATED SCANNER ---
+    function isOutdatedStatus(status) {
+      const s = String(status || "").toLowerCase();
+      return s.includes("hết hiệu lực") || s.includes("bị thay thế");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function scanVbplInput() {
+      const text = els.vbpl.value || "";
+      const lowerText = text.toLowerCase();
+      const warnings = [];
+      for (const item of vbplItems) {
+        if (!item || !item.code) continue;
+        if (isOutdatedStatus(item.status) && lowerText.includes(item.code.toLowerCase())) {
+          warnings.push(item);
+        }
+      }
+      if (!warnings.length) {
+        els.vbplAlert.style.display = "none";
+        els.vbplAlert.innerHTML = "";
+        return;
+      }
+      els.vbplAlert.style.display = "block";
+      els.vbplAlert.innerHTML = warnings.map((w, idx) => {
+        const rep = (w.replacedBy || "").trim();
+        const btnHtml = rep
+          ? `<button type="button" class="btn-replace" data-old="${w.code.replace(/"/g, "&quot;")}" data-new="${rep.replace(/"/g, "&quot;")}">Thay bằng ${rep}</button>`
+          : `<span style="font-weight:700;">(Chưa rõ VB thay thế)</span>`;
+        return `<div class="vbpl-alert-row">
+          <span>⚠️ <strong>${w.code}</strong>: <em>${w.status}</em>${w.name ? " — " + w.name : ""}</span>
+          ${btnHtml}
+        </div>`;
+      }).join("");
+
+      els.vbplAlert.querySelectorAll(".btn-replace").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const oldCode = btn.dataset.old;
+          const newCode = btn.dataset.new;
+          els.vbpl.value = els.vbpl.value.replace(new RegExp(escapeRegExp(oldCode), "gi"), newCode);
+          buildPrompts();
+          scanVbplInput();
+          showToast(`Đã thay ${oldCode} bằng ${newCode}!`);
+        });
+      });
+    }
+
+    els.vbpl.addEventListener("input", scanVbplInput);
+
+    els.vbplSearch.addEventListener("input", () => {
+      const q = els.vbplSearch.value.trim().toLowerCase();
+      if (!q || !vbplItems.length) {
+        els.vbplDropdown.style.display = "none";
+        return;
+      }
+      const matches = vbplItems
+        .filter(it => (it.code || "").toLowerCase().includes(q) || (it.name || "").toLowerCase().includes(q))
+        .slice(0, 12);
+      if (!matches.length) {
+        els.vbplDropdown.style.display = "none";
+        return;
+      }
+      els.vbplDropdown.innerHTML = matches.map(m => {
+        const badge = isOutdatedStatus(m.status)
+          ? `<span style="color:#DC2626; font-weight:700;">[${m.status}]</span>`
+          : `<span style="color:#0F766E;">[${m.status || "Còn hiệu lực"}]</span>`;
+        return `<div class="vbpl-item" data-code="${(m.code || "").replace(/"/g, "&quot;")}">
+          <strong>${m.code}</strong> ${badge}
+          <small>${m.name || ""}${m.replacedBy ? " → Thay thế: " + m.replacedBy : ""}</small>
+        </div>`;
+      }).join("");
+      els.vbplDropdown.style.display = "block";
+
+      els.vbplDropdown.querySelectorAll(".vbpl-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const code = el.dataset.code;
+          const cur = els.vbpl.value.trim();
+          if (!cur.toLowerCase().includes(code.toLowerCase())) {
+            els.vbpl.value = cur ? cur + ", " + code : code;
+          }
+          els.vbplSearch.value = "";
+          els.vbplDropdown.style.display = "none";
+          buildPrompts();
+          scanVbplInput();
+        });
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".vbpl-wrap")) {
+        els.vbplDropdown.style.display = "none";
+      }
+    });
+
+    // Listen to VBPL index from Firebase RTDB
+    onValue(ref(db, "workshop_hn2026/vbpl_index"), snap => {
+      if (!snap.exists()) {
+        els.vbplStatusBadge.textContent = "Chưa có dữ liệu VBPL trên Firebase";
+        return;
+      }
+      const data = snap.val();
+      vbplItems = Array.isArray(data.items) ? data.items : Object.values(data.items || {});
+      els.vbplStatusBadge.textContent = `Dữ liệu VBPL cập nhật đến: ${data.updatedAt || "N/A"} (${vbplItems.length} VB)`;
+      scanVbplInput();
+    });
 
     // Tabs logic
     function applyTabLocks() {
