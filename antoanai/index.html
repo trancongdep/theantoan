@@ -744,7 +744,7 @@ Xuất báo cáo ngắn gọn để tôi duyệt lần cuối trước khi nộp
     });
     buildPrompts();
 
-    // --- VBPL AUTOCOMPLETE & OUTDATED SCANNER ---
+    // --- VBPL AUTOCOMPLETE & AUTO OUTDATED SCANNER ---
     function isOutdatedStatus(status) {
       const s = String(status || "").toLowerCase();
       return s.includes("hết hiệu lực") || s.includes("bị thay thế");
@@ -754,14 +754,32 @@ Xuất báo cáo ngắn gọn để tôi duyệt lần cuối trước khi nộp
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
+    function extractCodesFromName(name) {
+      const m = String(name || "").match(/\b(?:QCVN|TCVN)\s*\d+[:\/-]\d+(?:\/[A-ZĐ]+)?/gi);
+      return m ? m.map(x => x.trim()) : [];
+    }
+
     function scanVbplInput() {
-      const text = els.vbpl.value || "";
-      const lowerText = text.toLowerCase();
+      const combinedText = ((els.vbpl.value || "") + " " + (document.getElementById("t1Topic").value || "")).toLowerCase();
       const warnings = [];
+      const seen = new Set();
       for (const item of vbplItems) {
-        if (!item || !item.code) continue;
-        if (isOutdatedStatus(item.status) && lowerText.includes(item.code.toLowerCase())) {
-          warnings.push(item);
+        if (!item || !item.code || !isOutdatedStatus(item.status)) continue;
+        let matchedToken = "";
+        if (combinedText.includes(item.code.toLowerCase())) {
+          matchedToken = item.code;
+        } else {
+          const extraCodes = extractCodesFromName(item.name);
+          for (const ec of extraCodes) {
+            if (combinedText.includes(ec.toLowerCase())) {
+              matchedToken = ec;
+              break;
+            }
+          }
+        }
+        if (matchedToken && !seen.has(item.code)) {
+          seen.add(item.code);
+          warnings.push({ ...item, matchedToken });
         }
       }
       if (!warnings.length) {
@@ -770,30 +788,46 @@ Xuất báo cáo ngắn gọn để tôi duyệt lần cuối trước khi nộp
         return;
       }
       els.vbplAlert.style.display = "block";
-      els.vbplAlert.innerHTML = warnings.map((w, idx) => {
+      els.vbplAlert.innerHTML = warnings.map(w => {
         const rep = (w.replacedBy || "").trim();
         const btnHtml = rep
-          ? `<button type="button" class="btn-replace" data-old="${w.code.replace(/"/g, "&quot;")}" data-new="${rep.replace(/"/g, "&quot;")}">Thay bằng ${rep}</button>`
+          ? `<button type="button" class="btn-replace" data-old="${w.matchedToken.replace(/"/g, "&quot;")}" data-code="${w.code.replace(/"/g, "&quot;")}" data-new="${rep.replace(/"/g, "&quot;")}">Thay bằng ${rep}</button>`
           : `<span style="font-weight:700;">(Chưa rõ VB thay thế)</span>`;
         return `<div class="vbpl-alert-row">
-          <span>⚠️ <strong>${w.code}</strong>: <em>${w.status}</em>${w.name ? " — " + w.name : ""}</span>
+          <span>⚠️ <strong>${w.matchedToken}</strong> (${w.code}): <em>${w.status}</em>${w.name ? " — " + w.name : ""}</span>
           ${btnHtml}
         </div>`;
       }).join("");
 
       els.vbplAlert.querySelectorAll(".btn-replace").forEach(btn => {
         btn.addEventListener("click", () => {
-          const oldCode = btn.dataset.old;
+          const oldToken = btn.dataset.old;
+          const oldCode = btn.dataset.code;
           const newCode = btn.dataset.new;
-          els.vbpl.value = els.vbpl.value.replace(new RegExp(escapeRegExp(oldCode), "gi"), newCode);
+          const reTok = new RegExp(escapeRegExp(oldToken), "gi");
+          const reCode = new RegExp(escapeRegExp(oldCode), "gi");
+          let v = els.vbpl.value;
+          if (reTok.test(v)) v = v.replace(reTok, newCode);
+          else if (reCode.test(v)) v = v.replace(reCode, newCode);
+          else v = v ? v + ", " + newCode : newCode;
+          els.vbpl.value = v;
+
+          // Also update selected topic text if it contained the outdated token
+          const topicSel = document.getElementById("t1Topic");
+          const opt = topicSel.options[topicSel.selectedIndex];
+          if (opt && reTok.test(opt.value)) {
+            opt.value = opt.value.replace(reTok, newCode);
+          }
+
           buildPrompts();
           scanVbplInput();
-          showToast(`Đã thay ${oldCode} bằng ${newCode}!`);
+          showToast(`Đã thay ${oldToken} bằng ${newCode} trong Prompt!`);
         });
       });
     }
 
     els.vbpl.addEventListener("input", scanVbplInput);
+    document.getElementById("t1Topic").addEventListener("change", scanVbplInput);
 
     els.vbplSearch.addEventListener("input", () => {
       const q = els.vbplSearch.value.trim().toLowerCase();
