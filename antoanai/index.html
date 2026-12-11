@@ -18,8 +18,7 @@
       --text: #1E293B;
       --muted: #64748B;
       --border: #E2E8F0;
-      --success: #10B981;
-      --danger: #EF4444;
+      --soft-orange: #FFF7ED;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -61,12 +60,7 @@
       margin-left: 6px;
       vertical-align: middle;
     }
-    .auth-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .auth-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .stat-pill {
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.22);
@@ -92,12 +86,10 @@
     .btn-primary:hover { background: var(--orange-hover); transform: translateY(-1px); }
     .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
     .btn-outline:hover { background: rgba(255,255,255,0.22); }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-navy:hover { background: var(--navy-light); }
     .container { max-width: 1100px; margin: 22px auto 60px; padding: 0 16px; }
     .admin-panel {
       display: none;
-      background: #FFF7ED;
+      background: var(--soft-orange);
       border: 2px solid var(--orange);
       border-radius: 14px;
       padding: 16px 18px;
@@ -141,11 +133,7 @@
       border-color: var(--navy);
       box-shadow: 0 6px 16px rgba(15,41,74,0.18);
     }
-    .tab-btn.locked {
-      opacity: 0.55;
-      cursor: not-allowed;
-      background: #F1F5F9;
-    }
+    .tab-btn.locked { opacity: 0.55; cursor: not-allowed; background: #F1F5F9; }
     .tab-num { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--orange); display: block; }
     .tab-title { font-size: 0.9rem; font-weight: 700; margin-top: 2px; display: block; }
     .card {
@@ -171,19 +159,68 @@
       background: #fff;
     }
     select:focus, input:focus, textarea:focus { outline: none; border-color: var(--orange); }
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0 16px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #F8FAFC;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--navy);
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--soft-orange);
+      border-color: var(--orange);
+      color: #9A3412;
+    }
+    .info-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #1E3A8A;
+      margin-bottom: 14px;
+    }
+    .info-banner.orange {
+      background: var(--soft-orange);
+      border-color: #FED7AA;
+      border-left-color: var(--orange);
+      color: #9A3412;
+    }
+    .step-block { margin-bottom: 18px; }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
     .prompt-output-box {
       background: #0B192C;
       color: #E2E8F0;
       border-radius: 12px;
       padding: 16px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       white-space: pre-wrap;
       line-height: 1.6;
-      max-height: 420px;
+      max-height: 360px;
       overflow-y: auto;
       border: 1px solid #1E3A5F;
-      margin-top: 10px;
     }
     .actions-row {
       display: flex;
@@ -191,7 +228,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
     .toast {
       position: fixed;
@@ -221,18 +258,7 @@
       border-radius: 10px;
       font-size: 0.9rem;
     }
-    .lock-notice {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-    .lock-notice h3 { color: var(--navy); margin-bottom: 6px; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 32px;
-    }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; }
   </style>
 </head>
 <body>
@@ -256,7 +282,7 @@
     <section class="admin-panel" id="adminPanel">
       <h3>Bảng điều khiển Diễn giả (Super Admin: deptc.gvatvsld@gmail.com) — Mở khóa Tab theo nhịp Workshop</h3>
       <div class="admin-toggles">
-        <label class="toggle-chip"><input type="checkbox" data-tab="tab1" checked> Tab 1: Tầng 1 (Khung bài giảng)</label>
+        <label class="toggle-chip"><input type="checkbox" data-tab="tab1" checked> Tab 1: Tầng 1 (Khung bài giảng & SPEC.md)</label>
         <label class="toggle-chip"><input type="checkbox" data-tab="tab2"> Tab 2: Tầng 2 — Bước 0 (MY_STYLE.md)</label>
         <label class="toggle-chip"><input type="checkbox" data-tab="tab3"> Tab 3: Tầng 2 — Xuất 3 file & Animation</label>
         <label class="toggle-chip"><input type="checkbox" data-tab="tab4"> Tab 4: Hậu kiểm 4 điểm & Chấm Zalo</label>
@@ -267,7 +293,7 @@
     <nav class="tabs" id="tabsNav">
       <button class="tab-btn active" data-target="tab1">
         <span class="tab-num">Phần 3 • Tầng 1 (15')</span>
-        <span class="tab-title">1. Khung bài giảng chuẩn pháp lý</span>
+        <span class="tab-title">1. Khung bài giảng & Xuất SPEC.md</span>
       </button>
       <button class="tab-btn" data-target="tab2">
         <span class="tab-num">Phần 4 • Bước 0 (5')</span>
@@ -283,9 +309,9 @@
       </button>
     </nav>
 
-    <!-- TAB 1 -->
+    <!-- TAB 1: TIER 1 (FREE 4 TURNS & PRO ONE-SHOT) -->
     <section class="card tab-pane active" id="tab1">
-      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 1: Lập khung bài giảng & nội dung chuẩn 3 tầng pháp lý (Bảo toàn Quota)</h2>
+      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 1: Lập khung bài giảng chuẩn 3 tầng pháp lý & Xuất file SPEC.md</h2>
       <div class="grid-2">
         <div>
           <label class="field-label" for="t1Group">Nhóm đối tượng (NĐ 44/2016/NĐ-CP)</label>
@@ -322,15 +348,67 @@
           <input type="text" id="t1Context" placeholder="VD: Công nhân nhà máy cơ khí, trình độ THPT, cần nhiều hình ảnh thực tế..." />
         </div>
       </div>
-      <label class="field-label">Prompt Tầng 1 (Dán vào Gemini / ChatGPT / NotebookLM để chốt khung trước khi vào Antigravity):</label>
-      <div class="prompt-output-box" id="outTab1"></div>
-      <div class="actions-row">
-        <span style="font-size:0.82rem; color:var(--muted);">Mẹo: Chốt xong khung ở Tầng 1 giúp tiết kiệm 70% Quota khi sang Antigravity.</span>
-        <button class="btn btn-primary" onclick="copyPrompt('outTab1', 'tab1')">Copy Prompt Tầng 1</button>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeFree" type="button">Chế độ Free (4 Lượt — Tối ưu tài khoản miễn phí)</button>
+        <button class="mode-btn" id="btnModePro" type="button">Chế độ Pro / One-shot (1 Lệnh duy nhất)</button>
+      </div>
+
+      <!-- FREE MODE: 4 TURNS -->
+      <div id="modeFreeWrap">
+        <div class="info-banner">
+          <strong>Chế độ Free (4 Lượt):</strong> Dán lần lượt 4 lệnh vào Gemini / ChatGPT miễn phí để tránh bị cắt chữ, đến Lượt 4 yêu cầu AI xuất thẳng file <code>SPEC.md</code> cho bạn tải về máy.
+        </div>
+
+        <div class="step-block">
+          <div class="step-header">
+            <label class="field-label" style="margin:0;">Lượt 1 — Chốt khung 3 tầng pháp lý & Mục tiêu</label>
+            <button class="btn btn-primary" type="button" onclick="copyPrompt('p1', 'tab1_p1')">Copy Lượt 1</button>
+          </div>
+          <div class="prompt-output-box" id="p1"></div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header">
+            <label class="field-label" style="margin:0;">Lượt 2 — Nhận diện mối nguy & 5 cấp độ kiểm soát</label>
+            <button class="btn btn-primary" type="button" onclick="copyPrompt('p2', 'tab1_p2')">Copy Lượt 2</button>
+          </div>
+          <div class="prompt-output-box" id="p2"></div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header">
+            <label class="field-label" style="margin:0;">Lượt 3 — Tình huống sự cố & 5 câu trắc nghiệm</label>
+            <button class="btn btn-primary" type="button" onclick="copyPrompt('p3', 'tab1_p3')">Copy Lượt 3</button>
+          </div>
+          <div class="prompt-output-box" id="p3"></div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header">
+            <label class="field-label" style="margin:0;">Lượt 4 — Đóng gói & Xuất thẳng file SPEC.md để tải về</label>
+            <button class="btn btn-primary" type="button" onclick="copyPrompt('p4', 'tab1_p4')">Copy Lượt 4 (Xuất SPEC.md)</button>
+          </div>
+          <div class="prompt-output-box" id="p4"></div>
+        </div>
+      </div>
+
+      <!-- PRO MODE: ONE-SHOT -->
+      <div id="modeProWrap" style="display:none;">
+        <div class="info-banner orange">
+          <strong>Chế độ Pro (One-shot):</strong> Dùng 1 lệnh duy nhất trên Gemini Pro / ChatGPT Plus / Claude Pro để tạo file <code>SPEC.md</code> cho bạn tải thẳng về máy, sau đó đặt vào thư mục dự án để chạy Antigravity.
+        </div>
+        <div class="step-block">
+          <div class="step-header">
+            <label class="field-label" style="margin:0;">Lệnh One-shot (Chế độ Pro — Xuất thẳng file SPEC.md)</label>
+            <button class="btn btn-primary" type="button" onclick="copyPrompt('pPro', 'tab1_pro')">Copy Lệnh Pro (One-shot)</button>
+          </div>
+          <div class="prompt-output-box" id="pPro"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 2 -->
+    <!-- TAB 2: STEP 0 MY_STYLE.MD -->
     <section class="card tab-pane" id="tab2">
       <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 2 — Bước 0: Tạo hồ sơ phong cách MY_STYLE.md & Kế thừa Template .pptx</h2>
       <div class="grid-2">
@@ -351,36 +429,41 @@
       <div class="prompt-output-box" id="outTab2"></div>
       <div class="actions-row">
         <span style="font-size:0.82rem; color:var(--muted);">Lưu file template .pptx của công ty vào cùng thư mục nếu có.</span>
-        <button class="btn btn-primary" onclick="copyPrompt('outTab2', 'tab2')">Copy Prompt Bước 0</button>
+        <button class="btn btn-primary" type="button" onclick="copyPrompt('outTab2', 'tab2')">Copy Prompt Bước 0</button>
       </div>
     </section>
 
-    <!-- TAB 3 -->
+    <!-- TAB 3: TIER 2 (panelTier2) -->
     <section class="card tab-pane" id="tab3">
-      <h2 style="color:var(--navy); margin-bottom:14px;">Tầng 2 — Sinh Slide có Transition/Animation & Xuất đồng bộ 3 file</h2>
-      <div class="grid-2">
-        <div>
-          <label class="field-label" for="t3Slides">Số lượng slide mục tiêu</label>
-          <select id="t3Slides">
-            <option value="12 slide (bài giảng ngắn / demo workshop)" selected>12 slide (Demo nhanh tại lớp)</option>
-            <option value="25 slide (1 buổi 4 giờ)">25 slide (1 buổi 4 giờ)</option>
-            <option value="45 slide (1 ngày 8 giờ)">45 slide (1 ngày 8 giờ)</option>
-          </select>
+      <div id="panelTier2">
+        <h2 style="color:var(--navy); margin-bottom:12px;">Tầng 2 — Sinh Slide có Transition/Animation & Xuất đồng bộ 3 file</h2>
+        <div class="info-banner orange">
+          <strong>Hướng dẫn Tầng 2:</strong> Tải file <code>SPEC.md</code> từ Tầng 1 về đặt vào thư mục dự án trên máy (hoặc dán khối code nếu AI không tự tạo file), sau đó chạy 1 lệnh duy nhất dưới đây trên Antigravity để xuất đồng bộ 3 file hoàn chỉnh.
         </div>
-        <div>
-          <label class="field-label" for="t3Color">Tông màu chủ đạo</label>
-          <select id="t3Color">
-            <option value="Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)">Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)</option>
-            <option value="Kế thừa 100% bảng màu từ file template.pptx trong thư mục">Kế thừa 100% từ template.pptx</option>
-            <option value="Đỏ Cảnh Báo (#D92D20) & Xám Than (#1F2937)">Đỏ Cảnh Báo & Xám Than</option>
-          </select>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="t3Slides">Số lượng slide mục tiêu</label>
+            <select id="t3Slides">
+              <option value="12 slide (bài giảng ngắn / demo workshop)" selected>12 slide (Demo nhanh tại lớp)</option>
+              <option value="25 slide (1 buổi 4 giờ)">25 slide (1 buổi 4 giờ)</option>
+              <option value="45 slide (1 ngày 8 giờ)">45 slide (1 ngày 8 giờ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="t3Color">Tông màu chủ đạo</label>
+            <select id="t3Color">
+              <option value="Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)">Cam An Toàn (#FF6B00) & Xanh Navy (#0F294A)</option>
+              <option value="Kế thừa 100% bảng màu từ file template.pptx trong thư mục">Kế thừa 100% từ template.pptx</option>
+              <option value="Đỏ Cảnh Báo (#D92D20) & Xám Than (#1F2937)">Đỏ Cảnh Báo & Xám Than</option>
+            </select>
+          </div>
         </div>
-      </div>
-      <label class="field-label">Prompt Tầng 2 (Dán vào Google Antigravity để xuất đồng bộ .pptx + .docx + kịch bản):</label>
-      <div class="prompt-output-box" id="outTab3"></div>
-      <div class="actions-row">
-        <span style="font-size:0.82rem; color:var(--muted);">Antigravity sẽ tự viết script Python, nhúng XML Transition/Animation và xuất đủ 3 file.</span>
-        <button class="btn btn-primary" onclick="copyPrompt('outTab3', 'tab3')">Copy Prompt Tầng 2</button>
+        <label class="field-label">Prompt Tầng 2 (Dán vào Google Antigravity để xuất đồng bộ .pptx + .docx + kịch bản):</label>
+        <div class="prompt-output-box" id="outTab3"></div>
+        <div class="actions-row">
+          <span style="font-size:0.82rem; color:var(--muted);">Antigravity sẽ đọc SPEC.md + MY_STYLE.md, nhúng XML Transition/Animation và xuất đủ 3 file.</span>
+          <button class="btn btn-primary" type="button" onclick="copyPrompt('outTab3', 'tab3')">Copy Prompt Tầng 2</button>
+        </div>
       </div>
     </section>
 
@@ -397,7 +480,7 @@
       <div class="prompt-output-box" id="outTab4"></div>
       <div class="actions-row">
         <span style="font-size:0.82rem; color:var(--muted);">Nộp bài lên nhóm Zalo TSQ Hà Tây để hệ thống AG chấm điểm thang 100!</span>
-        <button class="btn btn-primary" onclick="copyPrompt('outTab4', 'tab4')">Copy Prompt Hậu kiểm</button>
+        <button class="btn btn-primary" type="button" onclick="copyPrompt('outTab4', 'tab4')">Copy Prompt Hậu kiểm</button>
       </div>
     </section>
 
@@ -433,6 +516,17 @@
     let currentUser = null;
     let unlockedTabs = { tab1: true, tab2: false, tab3: false, tab4: false };
 
+    const els = {
+      p1: document.getElementById("p1"),
+      p2: document.getElementById("p2"),
+      p3: document.getElementById("p3"),
+      p4: document.getElementById("p4"),
+      pPro: document.getElementById("pPro"),
+      outTab2: document.getElementById("outTab2"),
+      outTab3: document.getElementById("outTab3"),
+      outTab4: document.getElementById("outTab4")
+    };
+
     const toastEl = document.getElementById("toast");
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -441,29 +535,91 @@
       window._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
+    // Mode toggle (Free vs Pro)
+    const btnModeFree = document.getElementById("btnModeFree");
+    const btnModePro = document.getElementById("btnModePro");
+    const modeFreeWrap = document.getElementById("modeFreeWrap");
+    const modeProWrap = document.getElementById("modeProWrap");
+    btnModeFree.addEventListener("click", () => {
+      btnModeFree.classList.add("active");
+      btnModePro.classList.remove("active");
+      modeFreeWrap.style.display = "block";
+      modeProWrap.style.display = "none";
+    });
+    btnModePro.addEventListener("click", () => {
+      btnModePro.classList.add("active");
+      btnModeFree.classList.remove("active");
+      modeProWrap.style.display = "block";
+      modeFreeWrap.style.display = "none";
+    });
+
     // Prompt generators
     function buildPrompts() {
-      const grp = document.getElementById("t1Group").value;
+      const targetGroup = document.getElementById("t1Group").value;
       const topic = document.getElementById("t1Topic").value;
       const dur = document.getElementById("t1Duration").value;
       const ctx = document.getElementById("t1Context").value.trim() || "Học viên là người lao động/cán bộ tại doanh nghiệp sản xuất Việt Nam";
 
-      document.getElementById("outTab1").textContent =
+      // Free Mode - Turn 1
+      els.p1.textContent =
 `Hãy đóng vai Chuyên gia Huấn luyện ATVSLĐ hàng đầu tại Việt Nam.
-Tôi cần lập KHUNG BÀI GIẢNG CHI TIẾT (chưa làm slide) cho:
-- Đối tượng: ${grp}
+Lượt 1/4: Hãy lập MỤC TIÊU & KHUNG PHÁP LÝ 3 TẦNG (2026–2027) cho bài giảng:
+- Đối tượng: ${targetGroup}
+- Chuyên đề: ${topic}
+- Thời lượng: ${dur}
+- Đặc thù lớp học: ${ctx}
+Yêu cầu: Dẫn chiếu chính xác Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP (sửa đổi NĐ 140/2018) và các QCVN/Thông tư hiện hành (tuyệt đối không bịa số hiệu văn bản). Chưa làm slide vội.`;
+
+      // Free Mode - Turn 2
+      els.p2.textContent =
+`Lượt 2/4: Dựa trên khung pháp lý vừa chốt cho chuyên đề "${topic}" (${targetGroup}), hãy phân tích:
+1. Các mối nguy chính & 2 ví dụ tai nạn lao động điển hình tại Việt Nam.
+2. Biện pháp kiểm soát theo 5 cấp độ & Quy trình thao tác an toàn cốt lõi.
+Viết ngắn gọn, thực chiến để đưa vào slide (mỗi ý chính không quá 45 chữ).`;
+
+      // Free Mode - Turn 3
+      els.p3.textContent =
+`Lượt 3/4: Soạn thêm 1 tình huống xử lý sự cố thực tế tại hiện trường và 5 câu hỏi trắc nghiệm kiểm tra nhanh (kèm đáp án & giải thích ngắn) cho chuyên đề "${topic}".`;
+
+      // Free Mode - Turn 4 (Updated to export downloadable SPEC.md)
+      els.p4.textContent =
+`Lượt 4/4: Tổng hợp toàn bộ nội dung 3 lượt trên.
+Tạo và xuất trực tiếp thành 1 file tải về có tên \`SPEC.md\` (nếu giao diện hiện tại chưa hỗ trợ nút tải file thì xuất toàn bộ vào 1 khối code \`\`\`markdown duy nhất để tôi copy 1 lần) theo đúng mẫu sau để đưa vào Antigravity:
+
+# SPEC BÀI GIẢNG ATVSLĐ
+- Đối tượng: ${targetGroup}
+- Chuyên đề: ${topic}
+- Thời lượng: ${dur}
+- Căn cứ pháp lý 3 tầng (2026–2027): [Liệt kê]
+- Bảng chi tiết từng Slide: | STT | Tiêu đề | Ý chính (≤45 chữ) | Gợi ý hình ảnh | Speaker Notes (3-4 câu) |
+- Bộ 5 câu trắc nghiệm & Tình huống thảo luận.`;
+
+      // Pro Mode - One-shot (Updated to export downloadable SPEC.md)
+      els.pPro.textContent =
+`Hãy soạn trọn bộ bài giảng, tạo và xuất trực tiếp thành 1 file \`SPEC.md\` cho phép tải xuống (Download) cho đối tượng: ${targetGroup}.
+
+1. THÔNG TIN BÀI GIẢNG:
 - Chuyên đề: ${topic}
 - Thời lượng: ${dur}
 - Đặc thù lớp học: ${ctx}
 
-YÊU CẦU BẮT BUỘC (3 TẦNG PHÁP LÝ 2026–2027):
-1. Dẫn chiếu chính xác: Luật ATVSLĐ 84/2015/QH13, Nghị định 44/2016/NĐ-CP (sửa đổi NĐ 140/2018), và các QCVN/Thông tư hiện hành liên quan đến chuyên đề (tuyệt đối không bịa số hiệu văn bản).
-2. Chia cấu trúc thành 4 phần: (1) Mục tiêu & Thống kê tai nạn thực tế, (2) Nhận diện mối nguy & Rủi ro, (3) Biện pháp kiểm soát theo 5 cấp độ & Quy trình thao tác an toàn, (4) Tình huống xử lý sự cố & 5 câu hỏi trắc nghiệm kiểm tra.
-3. Xuất kết quả dưới dạng bảng Markdown gồm: STT Slide | Tiêu đề | Ý chính (tối đa 45 chữ/slide) | Gợi ý hình ảnh/minh họa | Lời dẫn Speaker Notes (3-4 câu).`;
+2. RÀNG BUỘC 3 TẦNG PHÁP LÝ (2026–2027):
+- Dẫn chiếu chính xác Luật ATVSLĐ 84/2015/QH13, NĐ 44/2016/NĐ-CP (sửa đổi NĐ 140/2018) và QCVN/Thông tư chuyên ngành còn hiệu lực. Tuyệt đối không bịa số hiệu văn bản.
 
+3. CẤU TRÚC 4 PHẦN:
+- (1) Mục tiêu & Thống kê/Ví dụ tai nạn thực tế Việt Nam
+- (2) Nhận diện mối nguy & Đánh giá rủi ro
+- (3) Biện pháp kiểm soát 5 cấp độ & Quy trình thao tác an toàn
+- (4) Tình huống xử lý sự cố & 5 câu hỏi trắc nghiệm (kèm đáp án)
+
+4. ĐỊNH DẠNG ĐẦU RA:
+XUẤT THẲNG FILE \`SPEC.md\` ĐỂ TẢI XUỐNG (nếu giao diện không hỗ trợ tạo file thì gói gọn trong 1 khối code \`\`\`markdown duy nhất):
+Gồm đầy đủ: Thông tin chung, Căn cứ pháp lý 3 tầng, Bảng chi tiết từng Slide (STT | Tiêu đề | Ý chính ≤45 chữ | Gợi ý hình ảnh | Speaker Notes 3-4 câu), và Bộ câu hỏi trắc nghiệm.`;
+
+      // Tab 2: Step 0 MY_STYLE.md
       const gvName = document.getElementById("t2Name").value.trim() || "Giảng viên ATVSLĐ";
       const tone = document.getElementById("t2Tone").value;
-      document.getElementById("outTab2").textContent =
+      els.outTab2.textContent =
 `Hãy đóng vai Kiến trúc sư Bài giảng ATVSLĐ trên Google Antigravity.
 Thực hiện BƯỚC 0: Tạo file MY_STYLE.md trong thư mục hiện tại để lưu chuẩn phong cách cá nhân của tôi cho mọi bài giảng sau này:
 - Tên giảng viên/đơn vị: ${gvName}
@@ -471,10 +627,11 @@ Thực hiện BƯỚC 0: Tạo file MY_STYLE.md trong thư mục hiện tại đ
 - Quy tắc vàng: Tối đa 50 chữ/slide, cỡ chữ >= 18pt, ưu tiên sơ đồ trực quan & ví dụ thực tế Việt Nam, luôn có Speaker Notes đầy đủ lời dẫn.
 - Nếu trong thư mục có sẵn file template .pptx của đơn vị, hãy đọc cấu trúc Slide Master, bảng màu, font chữ và ghi thông số kế thừa vào MY_STYLE.md.`;
 
+      // Tab 3: Tier 2
       const slides = document.getElementById("t3Slides").value;
       const color = document.getElementById("t3Color").value;
-      document.getElementById("outTab3").textContent =
-`Đọc file MY_STYLE.md và khung bài giảng tôi vừa chốt ở Tầng 1.
+      els.outTab3.textContent =
+`Đọc file SPEC.md (vừa tải từ Tầng 1 về thư mục dự án) và file MY_STYLE.md.
 Viết 1 script Python (python-pptx + python-docx) để xuất đồng bộ 3 file trong thư mục output/:
 1. BaiGiang_ATVSLD.pptx (${slides}, tỷ lệ 16:9, tông màu: ${color}):
    - Tối đa 50 chữ/slide, bố cục sạch, không chồng chữ.
@@ -484,7 +641,8 @@ Viết 1 script Python (python-pptx + python-docx) để xuất đồng bộ 3 f
 3. KichBan_GiangVien.docx (Khổ A4): Kịch bản điều phối từng phút và câu hỏi tương tác lớp.
 Chạy script và kiểm tra đảm bảo cả 3 file mở sạch không lỗi.`;
 
-      document.getElementById("outTab4").textContent =
+      // Tab 4: Post-check
+      els.outTab4.textContent =
 `Hãy chạy bước HẬU KIỂM 4 ĐIỂM GÁC CỔNG cho file BaiGiang_ATVSLD.pptx vừa tạo:
 1. Rà soát toàn bộ số hiệu Luật, Nghị định, Thông tư, QCVN — đánh dấu cảnh báo nếu có văn bản hết hiệu lực hoặc không chắc chắn.
 2. Đếm số chữ trên từng slide — liệt kê mọi slide vượt quá 55 chữ để rút gọn.
