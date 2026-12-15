@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PA BTĐK 110/220kV (2027) - Đội QLLĐ2</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/app.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark navbar-evn sticky-top shadow-sm">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-light btn-sm d-md-none" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
+          <i class="bi bi-list"></i>
+        </button>
+        <span class="navbar-brand mb-0 h6"><i class="bi bi-lightning-charge-fill"></i> PA BTĐK 2027 - Đội QLLĐ2</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="offlineQueueBadge" class="badge bg-warning text-dark d-none" title="Hàng đợi offline">0</span>
+        <div id="userBadge"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Offcanvas Menu (Mobile) -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">Công cụ điều hành</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-grid gap-2">
+      <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#materialModal" onclick="openMaterialPlanner()">
+        <i class="bi bi-box-seam"></i> Gom vật tư xuất kho
+      </button>
+      <button class="btn btn-success" id="btnSyncMobile" onclick="handleSyncPhuLuc2()">
+        <i class="bi bi-cloud-upload"></i> Đồng bộ Phụ lục 2
+      </button>
+    </div>
+  </div>
+
+  <main class="container-fluid py-3">
+    <!-- KPI Cards (Desktop) -->
+    <div class="row g-3 mb-3 desktop-only">
+      <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Tổng số PA</small><h4 id="kpiTotal" class="mb-0">0</h4></div></div>
+      <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Hoàn tất 100%</small><h4 id="kpiDone" class="mb-0 text-success">0</h4></div></div>
+      <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Cắt điện còn tồn</small><h4 id="kpiCatDien" class="mb-0 text-danger">0</h4></div></div>
+      <div class="col-md-3 d-flex align-items-center gap-2">
+        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#materialModal" onclick="openMaterialPlanner()">
+          <i class="bi bi-box-seam"></i> Gom vật tư
+        </button>
+        <button class="btn btn-success btn-sm" onclick="handleSyncPhuLuc2()">
+          <i class="bi bi-cloud-upload"></i> Đồng bộ PL2
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card p-2 mb-3 shadow-sm">
+      <div class="row g-2">
+        <div class="col-12 col-md-4">
+          <input type="search" id="searchInput" class="form-control form-control-sm" placeholder="Tìm nhanh tuyến đường dây, số PA...">
+        </div>
+        <div class="col-6 col-md-3">
+          <select id="filterLoai" class="form-select form-select-sm">
+            <option value="">Tất cả loại PA</option>
+            <option value="cat_dien">Cắt điện</option>
+            <option value="khong_cat_dien">Không cắt điện</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select id="filterStatus" class="form-select form-select-sm">
+            <option value="">Tất cả trạng thái</option>
+            <option value="chua_thuc_hien">Chưa làm</option>
+            <option value="20%-80%">Đang làm (20-80%)</option>
+            <option value="100%">Hoàn tất 100%</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex align-items-center">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="filterPaGop">
+            <label class="form-check-label small" for="filterPaGop">Chỉ PA gộp</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PA List -->
+    <div id="paListContainer" class="row g-2"></div>
+  </main>
+
+  <!-- Modal Chi tiết PA (4 bước hiện trường) -->
+  <div class="modal fade" id="paDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title" id="paModalTitle">Chi tiết PA</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="paModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Gom vật tư xuất kho -->
+  <div class="modal fade" id="materialModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-box-seam"></i> Gom vật tư xuất kho</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <div class="list-group" id="materialPaCheckboxes" style="max-height:320px;overflow:auto;"></div>
+            </div>
+            <div class="col-md-7">
+              <table class="table table-sm table-bordered">
+                <thead><tr><th>#</th><th>Tên vật tư</th><th>ĐVT</th><th class="text-end">SL</th></tr></thead>
+                <tbody id="materialSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    if (window.firebase && !firebase.apps.length) {
+      firebase.initializeApp(window.APP_CONFIG.firebaseConfig);
+    }
+  </script>
+  <script src="js/auth-guard.js"></script>
+  <script src="js/sync-manager.js"></script>
+  <script src="js/material-planner.js"></script>
+  <script src="js/pa-renderer.js"></script>
+  <script>
+    let DATA = { pa_master: {}, pa_details: {}, execution_logs: {} };
+    let paModal;
+
+    async function loadSeedData() {
+      const res = await fetch("data/pa_btdk_seed.json");
+      DATA = await res.json();
+      const savedLogs = localStorage.getItem("pa_btdk_logs_demo");
+      if (savedLogs) DATA.execution_logs = JSON.parse(savedLogs);
+      renderList();
+      updateKpis();
+    }
+
+    function updateKpis() {
+      const list = Object.values(DATA.pa_master);
+      document.getElementById("kpiTotal").textContent = list.length;
+      const done = list.filter(p => DATA.execution_logs[p.pa_id]?.muc_do_hoan_tat === "100%").length;
+      document.getElementById("kpiDone").textContent = done;
+      const catDienPending = list.filter(p => p.loai_pa === "cat_dien" && DATA.execution_logs[p.pa_id]?.muc_do_hoan_tat !== "100%").length;
+      document.getElementById("kpiCatDien").textContent = catDienPending;
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const loai = document.getElementById("filterLoai").value;
+      const st = document.getElementById("filterStatus").value;
+      const gopOnly = document.getElementById("filterPaGop").checked;
+
+      const items = Object.values(DATA.pa_master).filter(p => {
+        if (q && !(p.ten_duong_day + " " + p.so_pa).toLowerCase().includes(q)) return false;
+        if (loai && p.loai_pa !== loai) return false;
+        if (gopOnly && !p.is_pa_gop) return false;
+        const logStatus = DATA.execution_logs[p.pa_id]?.muc_do_hoan_tat || "chua_thuc_hien";
+        if (st && logStatus !== st) return false;
+        return true;
+      });
+
+      const container = document.getElementById("paListContainer");
+      container.innerHTML = items.map(p => {
+        const log = DATA.execution_logs[p.pa_id];
+        const statusClass = log?.muc_do_hoan_tat === "100%" ? "status-done" : (log ? "status-progress" : "");
+        return `
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card pa-card ${statusClass} p-3 h-100" onclick="openPa('${p.pa_id}')">
+              <div class="d-flex justify-content-between align-items-start">
+                <span class="badge ${p.loai_pa === "cat_dien" ? "bg-danger" : "bg-info text-dark"}">
+                  ${p.loai_pa === "cat_dien" ? "Cắt điện" : "Không cắt điện"}
+                </span>
+                <small class="text-muted">${p.so_pa || "Chưa có số PA"}</small>
+              </div>
+              <h6 class="mt-2 mb-1">${p.ten_duong_day}</h6>
+              <div class="small text-muted">
+                ${p.is_pa_gop ? `<span class="badge bg-warning text-dark">PA gộp (${p.phu_luc_1_refs.length})</span>` : ""}
+                <span>Tuần ${p.ke_hoach_tuan || "-"}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openPa(paId) {
+      const pa = DATA.pa_master[paId];
+      const detail = DATA.pa_details[paId];
+      const log = DATA.execution_logs[paId];
+      PaRenderer.renderDetailModal(pa, detail, log, (id, updatedLog) => {
+        DATA.execution_logs[id] = updatedLog;
+        localStorage.setItem("pa_btdk_logs_demo", JSON.stringify(DATA.execution_logs));
+        if (!navigator.onLine) SyncManager.enqueue({ pa_id: id, log: updatedLog });
+        paModal.hide();
+        renderList();
+        updateKpis();
+      });
+      paModal.show();
+    }
+
+    function openMaterialPlanner() {
+      MaterialPlanner.renderModal(DATA.pa_master, DATA.pa_details);
+    }
+
+    function handleSyncPhuLuc2() {
+      if (!AuthGuard.canSync()) {
+        alert("Chỉ ADMIN / CBKT mới có quyền đồng bộ Phụ lục 2.");
+        return;
+      }
+      SyncManager.syncToPhuLuc2(DATA.pa_master, DATA.execution_logs);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      paModal = new bootstrap.Modal(document.getElementById("paDetailModal"));
+      ["searchInput", "filterLoai", "filterStatus", "filterPaGop"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderList);
+        document.getElementById(id).addEventListener("change", renderList);
+      });
+      AuthGuard.init(() => loadSeedData());
+    });
+  </script>
+</body>
+</html>
