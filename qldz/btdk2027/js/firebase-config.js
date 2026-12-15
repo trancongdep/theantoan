@@ -10,7 +10,7 @@ window.APP_CONFIG = {
     appId: "1:161371447668:web:3f3c2f9c0b967ace91cc21",
     measurementId: "G-G5R89QH44C"
   },
-  gasWebAppUrl: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+  gasWebAppUrl: "https://script.google.com/macros/s/AKfycbyYaMDcGQ6gcv0Iz859hO0GfTT6fNljkY4h_oH6qs9FbKGjKxHBTI6VTVcTZgt9a3vJ7g/exec",
   gasApiToken: "CHANGE_ME_SECRET_TOKEN_2027",
   superAdminEmail: "deptc.gvatvsld@gmail.com",
   demoMode: false
