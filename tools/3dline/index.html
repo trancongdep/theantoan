@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mô Hình 3D Đường Dây Đa Mạch & Kiểm Tra Giao Chéo - QCVN 25 & 26:2025/BCT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #070d19;
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        .hud-glass {
+            background: rgba(9, 16, 30, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65);
+        }
+
+        /* 3-Bar Hamburger Toggle Button (Top-Left, z-index 1000) */
+        #menuToggleBtn {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            width: 44px;
+            height: 44px;
+            z-index: 1000;
+            pointer-events: auto;
+            touch-action: manipulation;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+        }
+        #menuToggleBtn:hover {
+            background: rgba(14, 116, 144, 0.55);
+            border-color: rgba(56, 189, 248, 0.75);
+        }
+        #menuToggleBtn:active {
+            transform: scale(0.94);
+        }
+        .hb-line {
+            transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+            transform-origin: center;
+        }
+        #menuToggleBtn.is-open .hb-top {
+            transform: translateY(6px) rotate(45deg);
+        }
+        #menuToggleBtn.is-open .hb-mid {
+            opacity: 0;
+        }
+        #menuToggleBtn.is-open .hb-bot {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* Compact Status Pill */
+        #statusBar {
+            position: fixed;
+            top: 14px;
+            left: 66px;
+            height: 44px;
+            z-index: 900;
+            pointer-events: auto;
+            border-radius: 14px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Collapsible Control Drawer */
+        #controlDrawer {
+            position: fixed;
+            top: 66px;
+            left: 14px;
+            width: min(355px, calc(100vw - 28px));
+            max-height: calc(100vh - 82px);
+            z-index: 999;
+            border-radius: 18px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-10px) scale(0.97);
+            transform-origin: top left;
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+        }
+        #controlDrawer.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.45);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.38);
+            border-radius: 4px;
+        }
+
+        /* Floating 3D Badges */
+        .tag-tower {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            background: rgba(9, 16, 30, 0.9);
+            color: #f8fafc;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            pointer-events: none;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+        .tag-crossing {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+            transition: transform 0.15s ease;
+        }
+        .tag-crossing:hover {
+            transform: translate(-50%, -50%) scale(1.08);
+        }
+        .tag-pass {
+            background: rgba(6, 78, 59, 0.92);
+            color: #6ee7b7;
+            border: 1px solid #10b981;
+        }
+        .tag-fail {
+            background: rgba(127, 29, 29, 0.95);
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            animation: pulseAlert 1.2s infinite;
+        }
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+            50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+        }
+
+        /* Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #facc15 50%, #ef4444 100%);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #0284c7;
+            margin-top: -5px;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(0,0,0,0.65);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Viewport -->
+    <div id="canvas-container"></div>
+
+    <!-- Floating 3D Labels Container -->
+    <div id="labels-container" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+    <!-- 3-Bar Hamburger Toggle Button -->
+    <button id="menuToggleBtn" type="button" class="hud-glass" aria-label="Mở hoặc đóng menu điều khiển" aria-expanded="false">
+        <svg class="w-6 h-6 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line class="hb-line hb-top" x1="4" y1="6" x2="20" y2="6" />
+            <line class="hb-line hb-mid" x1="4" y1="12" x2="20" y2="12" />
+            <line class="hb-line hb-bot" x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+    </button>
+
+    <!-- Compact Top Status Pill -->
+    <div id="statusBar" class="hud-glass">
+        <div class="flex items-center gap-1 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#facc15]" title="Pha A - Vàng"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e]" title="Pha B - Xanh lá"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]" title="Pha C - Đỏ"></span>
+        </div>
+        <div>
+            <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-tight">3D ĐA MẠCH & GIAO CHÉO</h1>
+            <p id="status-subtitle" class="text-[10px] font-mono-tech text-sky-300 leading-tight">QCVN 25 & 26:2025/BCT • T° = 45°C</p>
+        </div>
+        <span id="crossing-summary-pill" class="hidden sm:inline-block text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            3/3 Giao chéo ĐẠT
+        </span>
+    </div>
+
+    <!-- Collapsible Control Drawer -->
+    <aside id="controlDrawer" class="hud-glass custom-scrollbar" aria-label="Bảng điều khiển mô hình 3D">
+        <div class="p-3.5 space-y-4 text-xs">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-slate-700/70 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs">⚡</span>
+                    <span class="font-bold uppercase tracking-wider text-white">QCVN 25 & 26:2025/BCT</span>
+                </div>
+                <span class="text-[10px] text-slate-400">Tự ẩn khi chọn</span>
+            </div>
+
+            <!-- 1. Nhiệt độ vận hành & Độ võng dây dẫn -->
+            <div class="bg-slate-900/85 p-2.5 rounded-xl border border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">1. Nhiệt độ dây dẫn (Độ võng)</span>
+                    <span id="temp-display" class="font-mono-tech font-bold text-xs px-2 py-0.5 rounded bg-slate-800 text-amber-300">45°C</span>
+                </div>
+                <input id="temp-slider" type="range" min="40" max="85" step="1" value="45" class="w-full">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono-tech">
+                    <span>40°C</span>
+                    <span>65°C</span>
+                    <span>85°C (Thử giới hạn)</span>
+                </div>
+            </div>
+
+            <!-- 2. Bật/Tắt lớp cấp điện áp & Giao chéo -->
+            <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">2. Lớp Cấp Điện Áp & Kiểm Tra</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-rose-500 w-3.5 h-3.5" data-layer="v500" checked>
+                        <span class="font-medium text-slate-100">500kV (Giao trên)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-amber-400 w-3.5 h-3.5" data-layer="v220" checked>
+                        <span class="font-medium text-slate-100">220kV (2 Mạch)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-sky-400 w-3.5 h-3.5" data-layer="v110" checked>
+                        <span class="font-medium text-slate-100">110kV (2 Mạch)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-emerald-400 w-3.5 h-3.5" data-layer="v22" checked>
+                        <span class="font-medium text-slate-100">22kV & 220V</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-cyan-400 w-3.5 h-3.5" data-layer="crossings" checked>
+                        <span class="font-medium text-slate-100">Thước giao chéo</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 cursor-pointer border border-slate-800">
+                        <input type="checkbox" class="layer-chk accent-purple-400 w-3.5 h-3.5" data-layer="transposition" checked>
+                        <span class="font-medium text-slate-100">Dây lèo đảo pha</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. Điểm Giao Chéo & Kiểm Tra QCVN 25/26:2025 -->
+            <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1.5">3. Điểm Giao Chéo (Nhảy Camera)</div>
+                <div id="crossing-list-ui" class="space-y-1.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- 4. Danh sách Cột 1-2-4-6 Mạch -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">4. Cột Thiết Kế (1, 2, 4, 6 Mạch)</span>
+                    <button id="btn-reset-cam" type="button" class="auto-close-btn text-[10px] text-sky-400 hover:text-white underline cursor-pointer">Toàn cảnh</button>
+                </div>
+                <div id="tower-list-ui" class="grid grid-cols-3 gap-1.5 max-h-36 overflow-y-auto custom-scrollbar pr-0.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- 5. Nhập / Xuất & Xem Dữ Liệu 5 Bảng JSON -->
+            <div class="pt-2 border-t border-slate-700/70">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">5. Dữ Liệu 5 Bảng JSON (Schema Chuẩn)</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <label class="auto-close-btn px-2 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-400/40 font-semibold text-center cursor-pointer transition">
+                        📂 Nạp JSON
+                        <input id="file-import-json" type="file" accept=".json" class="hidden">
+                    </label>
+                    <button id="btn-edit-json" type="button" class="auto-close-btn px-2 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 text-purple-300 border border-purple-400/40 font-semibold text-center cursor-pointer transition">
+                        📝 Sửa JSON
+                    </button>
+                    <button id="btn-export-json" type="button" class="auto-close-btn px-2 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/40 font-semibold text-center cursor-pointer transition">
+                        💾 Tải JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Dismissible Technical Inspector Card (Bottom-Right, z-index 950) -->
+    <div id="inspector-panel" style="z-index: 950;" class="fixed bottom-3 right-3 hud-glass rounded-2xl p-3 pointer-events-auto w-76 sm:w-88 border-sky-400/45 hidden">
+        <div class="flex items-center justify-between border-b border-slate-700/70 pb-1.5 mb-2">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span id="insp-badge" class="text-[11px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">VT-03</span>
+                <h2 id="insp-category" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Hồ Sơ Thiết Kế</h2>
+            </div>
+            <button id="btn-close-inspector" type="button" aria-label="Đóng bảng thông số" class="w-6 h-6 rounded-lg bg-slate-800/80 hover:bg-rose-500/30 text-slate-300 hover:text-white text-xs flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+            <div id="insp-title" class="font-bold text-white leading-snug">Cột Hỗn Hợp 6 Mạch (220kV + 110kV + 22kV)</div>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-2 rounded-xl border border-slate-800 font-mono-tech text-[11px]">
+                <div>
+                    <div class="text-[9px] font-sans text-slate-400">Bản vẽ / Vật liệu</div>
+                    <div id="insp-field1" class="font-semibold text-sky-300 truncate">N220-110-6M-38</div>
+                </div>
+                <div>
+                    <div class="text-[9px] font-sans text-slate-400">Chuỗi sứ / Kết cấu</div>
+                    <div id="insp-field2" class="font-semibold text-emerald-300 truncate">Thủy tinh 16 bát</div>
+                </div>
+                <div>
+                    <div class="text-[9px] font-sans text-slate-400">Thông số đo / Võng</div>
+                    <div id="insp-field3" class="font-semibold text-amber-300 truncate">f = 6.85m</div>
+                </div>
+                <div>
+                    <div class="text-[9px] font-sans text-slate-400">Đánh giá QCVN 2025</div>
+                    <div id="insp-field4" class="font-semibold text-emerald-400 truncate">ĐẠT QCVN 25:2025</div>
+                </div>
+            </div>
+            <p id="insp-note" class="text-[11px] text-slate-300 leading-relaxed bg-sky-950/35 p-2 rounded-xl border border-sky-500/20">
+                Click vào bất kỳ chuỗi cách điện, cột, dây pha hoặc biển đo giao chéo để kiểm tra chi tiết.
+            </p>
+        </div>
+    </div>
+
+    <!-- JSON Schema Editor Modal -->
+    <div id="json-modal" style="z-index: 1100;" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3">
+        <div class="hud-glass rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col border-sky-400/50">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/80">
+                <div>
+                    <h3 class="text-sm font-bold text-white">Trình Chỉnh Sửa Dữ Liệu 5 Bảng JSON (QCVN 25 & 26:2025/BCT)</h3>
+                    <p class="text-[11px] text-slate-400">Chỉnh sửa trực tiếp `tower_templates`, `insulator_templates`, `lines_master`, `towers_nodes`, `spans_crossings` và nhấn Áp dụng.</p>
+                </div>
+                <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/30 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="p-3 flex-1 overflow-hidden flex flex-col">
+                <textarea id="json-editor-textarea" class="w-full h-96 bg-slate-950 text-emerald-300 font-mono-tech text-[11px] p-3 rounded-xl border border-slate-800 focus:border-sky-500 outline-none custom-scrollbar resize-none"></textarea>
+                <div id="json-error-box" class="text-xs text-rose-400 mt-2 hidden font-mono-tech"></div>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-700/80 flex items-center justify-between gap-2">
+                <button id="btn-reset-default-json" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Khôi phục dữ liệu mẫu</button>
+                <div class="flex gap-2">
+                    <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Hủy</button>
+                    <button id="btn-apply-json" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow cursor-pointer">⚡ Dựng lại mô hình 3D</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Legend Pill -->
+    <div style="z-index: 800;" class="fixed bottom-3 left-3 hud-glass rounded-full px-3.5 py-1.5 text-[11px] text-slate-300 pointer-events-none hidden sm:flex items-center gap-3">
+        <span>🟡 Pha A • 🟢 Pha B • 🔴 Pha C • 💎 Sứ thủy tinh / Polymer • Click đối tượng để kiểm tra QCVN 25 & 26:2025/BCT</span>
+    </div>
+
+<script>
+/**
+ * ============================================================================
+ * ỨNG DỤNG MÔ HÌNH 3D ĐƯỜNG DÂY ĐA MẠCH (1-2-4-6 MẠCH) & KIỂM TRA GIAO CHÉO
+ * Tuân thủ QCVN 25:2025/BCT (An toàn điện) & QCVN 26:2025/BCT (Trang bị điện)
+ * Cấu trúc dữ liệu 5 bảng chuẩn hóa:
+ *   1. tower_templates     : Thư viện mẫu kết cấu cột từ bản vẽ thiết kế
+ *   2. insulator_templates : Thư viện bản vẽ chuỗi cách điện (Thủy tinh, Polymer, Chữ V, Sứ đứng)
+ *   3. lines_master        : Danh mục các tuyến chính (MAIN) và giao cắt (CROSSING)
+ *   4. towers_nodes        : Vị trí cột thực địa, ánh xạ chuỗi sứ & đảo pha IN/OUT
+ *   5. spans_crossings     : Thông số khoảng cột, độ võng & tiêu chuẩn giao chéo
+ * ============================================================================
+ */
+
+const DEFAULT_PROJECT_DATA = {
+    metadata: {
+        project: "Tuyến Hỗn Hợp 220kV - 110kV - 22kV & Kiểm Tra Giao Chéo",
+        regulations: ["QCVN 25:2025/BCT", "QCVN 26:2025/BCT"],
+        coordinate_system: "Local Engineering Metric (m)"
+    },
+    tower_templates: [
+        {
+            template_id: "N220-110-6M-38",
+            structure_category: "LATTICE_STEEL",
+            base_width_m: 5.4,
+            nominal_height_m: 38.0,
+            design_circuits: 6,
+            cad_ref_code: "BV-TK-6M-220-110-22",
+            shield_points: [
+                { slot: "GW_L", x: -2.8, y: 0, z: 38.0 },
+                { slot: "GW_R", x:  2.8, y: 0, z: 38.0 }
+            ],
+            attachment_points: [
+                // Tầng trên: 2 mạch 220kV
+                { slot: "H1_A", x: -4.6, y: 0, z: 34.5 },
+                { slot: "H1_B", x: -5.2, y: 0, z: 30.2 },
+                { slot: "H1_C", x: -4.6, y: 0, z: 26.0 },
+                { slot: "H2_A", x:  4.6, y: 0, z: 34.5 },
+                { slot: "H2_B", x:  5.2, y: 0, z: 30.2 },
+                { slot: "H2_C", x:  4.6, y: 0, z: 26.0 },
+                // Tầng giữa: 2 mạch 110kV
+                { slot: "M1_A", x: -3.6, y: 0, z: 21.5 },
+                { slot: "M1_B", x: -4.1, y: 0, z: 18.2 },
+                { slot: "M1_C", x: -3.6, y: 0, z: 15.0 },
+                { slot: "M2_A", x:  3.6, y: 0, z: 21.5 },
+                { slot: "M2_B", x:  4.1, y: 0, z: 18.2 },
+                { slot: "M2_C", x:  3.6, y: 0, z: 15.0 },
+                // Tầng dưới: 2 mạch 22kV đi chung cột (xà ngang)
+                { slot: "L1_A", x: -2.2, y: 0, z: 11.2 },
+                { slot: "L1_B", x: -2.8, y: 0, z: 11.2 },
+                { slot: "L1_C", x: -3.4, y: 0, z: 11.2 },
+                { slot: "L2_A", x:  2.2, y: 0, z: 11.2 },
+                { slot: "L2_B", x:  2.8, y: 0, z: 11.2 },
+                { slot: "L2_C", x:  3.4, y: 0, z: 11.2 }
+            ]
+        },
+        {
+            template_id: "D220-110-4M-32",
+            structure_category: "LATTICE_STEEL",
+            base_width_m: 4.4,
+            nominal_height_m: 32.0,
+            design_circuits: 4,
+            cad_ref_code: "BV-TK-4M-220-110",
+            shield_points: [
+                { slot: "GW_L", x: -2.2, y: 0, z: 32.0 },
+                { slot: "GW_R", x:  2.2, y: 0, z: 32.0 }
+            ],
+            attachment_points: [
+                { slot: "H1_A", x: -4.2, y: 0, z: 28.8 },
+                { slot: "H1_B", x: -4.8, y: 0, z: 24.8 },
+                { slot: "H1_C", x: -4.2, y: 0, z: 20.8 },
+                { slot: "H2_A", x:  4.2, y: 0, z: 28.8 },
+                { slot: "H2_B", x:  4.8, y: 0, z: 24.8 },
+                { slot: "H2_C", x:  4.2, y: 0, z: 20.8 },
+                { slot: "M1_A", x: -3.2, y: 0, z: 16.8 },
+                { slot: "M1_B", x: -3.6, y: 0, z: 13.8 },
+                { slot: "M1_C", x: -3.2, y: 0, z: 10.8 },
+                { slot: "M2_A", x:  3.2, y: 0, z: 16.8 },
+                { slot: "M2_B", x:  3.6, y: 0, z: 13.8 },
+                { slot: "M2_C", x:  3.2, y: 0, z: 10.8 }
+            ]
+        },
+        {
+            template_id: "OT110-2M-25",
+            structure_category: "STEEL_MONOPOLE",
+            base_width_m: 1.4,
+            nominal_height_m: 25.0,
+            design_circuits: 2,
+            cad_ref_code: "BV-TK-2M-ONGTHEP",
+            shield_points: [
+                { slot: "GW_TOP", x: 0, y: 0, z: 25.0 }
+            ],
+            attachment_points: [
+                { slot: "M1_A", x: -2.6, y: 0, z: 22.2 },
+                { slot: "M1_B", x: -2.9, y: 0, z: 19.2 },
+                { slot: "M1_C", x: -2.6, y: 0, z: 16.2 },
+                { slot: "M2_A", x:  2.6, y: 0, z: 22.2 },
+                { slot: "M2_B", x:  2.9, y: 0, z: 19.2 },
+                { slot: "M2_C", x:  2.6, y: 0, z: 16.2 }
+            ]
+        },
+        {
+            template_id: "T500-2M-46",
+            structure_category: "LATTICE_STEEL",
+            base_width_m: 7.2,
+            nominal_height_m: 46.0,
+            design_circuits: 2,
+            cad_ref_code: "BV-TK-500KV-2M",
+            shield_points: [
+                { slot: "GW_L", x: -4.5, y: 0, z: 46.0 },
+                { slot: "GW_R", x:  4.5, y: 0, z: 46.0 }
+            ],
+            attachment_points: [
+                { slot: "U1_A", x: -6.8, y: 0, z: 41.0 },
+                { slot: "U1_B", x: -7.5, y: 0, z: 34.5 },
+                { slot: "U1_C", x: -6.8, y: 0, z: 28.0 },
+                { slot: "U2_A", x:  6.8, y: 0, z: 41.0 },
+                { slot: "U2_B", x:  7.5, y: 0, z: 34.5 },
+                { slot: "U2_C", x:  6.8, y: 0, z: 28.0 }
+            ]
+        },
+        {
+            template_id: "BTLT22-1M-12",
+            structure_category: "CONCRETE_SPUN",
+            base_width_m: 0.45,
+            nominal_height_m: 12.0,
+            design_circuits: 1,
+            cad_ref_code: "BV-BTLT-12M-22KV",
+            shield_points: [],
+            attachment_points: [
+                { slot: "P_A", x: -1.1, y: 0, z: 11.4 },
+                { slot: "P_B", x:  0.0, y: 0, z: 11.7 },
+                { slot: "P_C", x:  1.1, y: 0, z: 11.4 }
+            ]
+        },
+        {
+            template_id: "BTLT04-1M-08",
+            structure_category: "CONCRETE_SPUN",
+            base_width_m: 0.35,
+            nominal_height_m: 8.5,
+            design_circuits: 1,
+            cad_ref_code: "BV-BTLT-8.5M-HA",
+            shield_points: [],
+            attachment_points: [
+                { slot: "LV_A", x: -0.35, y: 0, z: 8.0 },
+                { slot: "LV_B", x:  0.00, y: 0, z: 8.0 },
+                { slot: "LV_C", x:  0.35, y: 0, z: 8.0 }
+            ]
+        }
+    ],
+    insulator_templates: [
+        {
+            insulator_id: "CN-220-TT-16B-K",
+            material: "GLASS",
+            assembly_config: "DOUBLE_TENSION",
+            disc_or_shed_count: 16,
+            unit_spacing_m: 0.17,
+            hardware_top_len_m: 0.4,
+            hardware_bot_len_m: 0.4,
+            total_length_m: 3.52,
+            v_angle_deg: 0,
+            spread_spacing_m: 0.45,
+            has_corona_ring: true,
+            has_arcing_horn: true,
+            cad_ref_code: "BV-CN220-TT16K"
+        },
+        {
+            insulator_id: "CD-220-TT-16B-V",
+            material: "GLASS",
+            assembly_config: "V_STRING",
+            disc_or_shed_count: 16,
+            unit_spacing_m: 0.17,
+            hardware_top_len_m: 0.3,
+            hardware_bot_len_m: 0.3,
+            total_length_m: 3.32,
+            v_angle_deg: 70,
+            spread_spacing_m: 0,
+            has_corona_ring: true,
+            has_arcing_horn: true,
+            cad_ref_code: "BV-CD220-TT16V"
+        },
+        {
+            insulator_id: "CN-110-PL-K",
+            material: "POLYMER",
+            assembly_config: "DOUBLE_TENSION",
+            disc_or_shed_count: 28,
+            unit_spacing_m: 0.042,
+            hardware_top_len_m: 0.25,
+            hardware_bot_len_m: 0.25,
+            total_length_m: 1.68,
+            v_angle_deg: 0,
+            spread_spacing_m: 0.40,
+            has_corona_ring: true,
+            has_arcing_horn: false,
+            cad_ref_code: "BV-CN110-PL-K"
+        },
+        {
+            insulator_id: "CD-110-PL-DON",
+            material: "POLYMER",
+            assembly_config: "SINGLE_SUSPENSION",
+            disc_or_shed_count: 28,
+            unit_spacing_m: 0.042,
+            hardware_top_len_m: 0.22,
+            hardware_bot_len_m: 0.20,
+            total_length_m: 1.60,
+            v_angle_deg: 0,
+            spread_spacing_m: 0,
+            has_corona_ring: true,
+            has_arcing_horn: false,
+            cad_ref_code: "BV-CD110-PL01"
+        },
+        {
+            insulator_id: "CD-110-TT-9B",
+            material: "GLASS",
+            assembly_config: "SINGLE_SUSPENSION",
+            disc_or_shed_count: 9,
+            unit_spacing_m: 0.146,
+            hardware_top_len_m: 0.25,
+            hardware_bot_len_m: 0.22,
+            total_length_m: 1.78,
+            v_angle_deg: 0,
+            spread_spacing_m: 0,
+            has_corona_ring: false,
+            has_arcing_horn: true,
+            cad_ref_code: "BV-CD110-TT9B"
+        },
+        {
+            insulator_id: "CN-500-TT-26B-K",
+            material: "GLASS",
+            assembly_config: "DOUBLE_TENSION",
+            disc_or_shed_count: 26,
+            unit_spacing_m: 0.17,
+            hardware_top_len_m: 0.55,
+            hardware_bot_len_m: 0.55,
+            total_length_m: 5.52,
+            v_angle_deg: 0,
+            spread_spacing_m: 0.5,
+            has_corona_ring: true,
+            has_arcing_horn: true,
+            cad_ref_code: "BV-CN500-TT26K"
+        },
+        {
+            insulator_id: "SD-22-LP",
+            material: "PORCELAIN",
+            assembly_config: "LINE_POST",
+            disc_or_shed_count: 5,
+            unit_spacing_m: 0.065,
+            hardware_top_len_m: 0.08,
+            hardware_bot_len_m: 0.05,
+            total_length_m: 0.45,
+            v_angle_deg: 0,
+            spread_spacing_m: 0,
+            has_corona_ring: false,
+            has_arcing_horn: false,
+            cad_ref_code: "BV-SD22-LP01"
+        },
+        {
+            insulator_id: "SD-04-PIN",
+            material: "PORCELAIN",
+            assembly_config: "LINE_POST",
+            disc_or_shed_count: 2,
+            unit_spacing_m: 0.05,
+            hardware_top_len_m: 0.05,
+            hardware_bot_len_m: 0.05,
+            total_length_m: 0.20,
+            v_angle_deg: 0,
+            spread_spacing_m: 0,
+            has_corona_ring: false,
+            has_arcing_horn: false,
+            cad_ref_code: "BV-SD04-HA"
+        }
+    ],
+    lines_master: [
+        { circuit_id: "271_220KV", corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 220, conductor_type: "2xACSR-300", max_op_temp_c: 80, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "272_220KV", corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 220, conductor_type: "2xACSR-300", max_op_temp_c: 80, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "171_110KV", corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 110, conductor_type: "ACSR-240/32", max_op_temp_c: 75, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "172_110KV", corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 110, conductor_type: "ACSR-240/32", max_op_temp_c: 75, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "471_22KV",  corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 22,  conductor_type: "AC-150",      max_op_temp_c: 70, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "472_22KV",  corridor_group: "TUYEN_CHINH", role: "MAIN", voltage_kv: 22,  conductor_type: "AC-150",      max_op_temp_c: 70, standard_ref: "QCVN 25 & 26:2025/BCT" },
+        { circuit_id: "XC_500KV",  corridor_group: "GIAO_CAT_500", role: "CROSSING", voltage_kv: 500, conductor_type: "4xACSR-330", max_op_temp_c: 80, standard_ref: "QCVN 25:2025/BCT (≥6.0m)" },
+        { circuit_id: "XC_22KV",   corridor_group: "GIAO_CAT_22",  role: "CROSSING", voltage_kv: 22,  conductor_type: "AC-120",     max_op_temp_c: 70, standard_ref: "QCVN 25:2025/BCT (≥4.0m)" },
+        { circuit_id: "XC_220V",   corridor_group: "GIAO_CAT_220V","role": "CROSSING", voltage_kv: 0.22,"conductor_type": "ABC-4x50",   max_op_temp_c: 65, standard_ref: "QCVN 25:2025/BCT (≥3.0m)" }
+    ],
+    towers_nodes: [
+        // Cột 1: Tháp sắt 6 mạch khởi đầu tuyến
+        {
+            node_id: "VT-01",
+            template_id: "N220-110-6M-38",
+            x: -155, z: -8, ground_z_m: 6.0, azimuth_deg: 5,
+            circuit_insulators: {
+                "271_220KV": { insulator_in: "CN-220-TT-16B-K", insulator_out: "CN-220-TT-16B-K" },
+                "272_220KV": { insulator_in: "CN-220-TT-16B-K", insulator_out: "CN-220-TT-16B-K" },
+                "171_110KV": { insulator_in: "CN-110-PL-K",     insulator_out: "CN-110-PL-K" },
+                "172_110KV": { insulator_in: "CN-110-PL-K",     insulator_out: "CN-110-PL-K" },
+                "471_22KV":  { insulator_in: "SD-22-LP",        insulator_out: "SD-22-LP" },
+                "472_22KV":  { insulator_in: "SD-22-LP",        insulator_out: "SD-22-LP" }
+            },
+            phase_mapping_in: {
+                "271_220KV": { A: "H1_A", B: "H1_B", C: "H1_C" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" },
+                "471_22KV":  { A: "L1_A", B: "L1_B", C: "L1_C" },
+                "472_22KV":  { A: "L2_A", B: "L2_B", C: "L2_C" }
+            },
+            phase_mapping_out: {
+                "271_220KV": { A: "H1_A", B: "H1_B", C: "H1_C" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" },
+                "471_22KV":  { A: "L1_A", B: "L1_B", C: "L1_C" },
+                "472_22KV":  { A: "L2_A", B: "L2_B", C: "L2_C" }
+            }
+        },
+        // Cột 2: Tháp sắt 6 mạch Néo góc & ĐẢO PHA mạch 271_220KV (A->B->C->A)
+        {
+            node_id: "VT-02",
+            template_id: "N220-110-6M-38",
+            x: -85, z: 0, ground_z_m: 3.2, azimuth_deg: 8,
+            circuit_insulators: {
+                "271_220KV": { insulator_in: "CN-220-TT-16B-K", insulator_out: "CN-220-TT-16B-K" },
+                "272_220KV": { insulator_in: "CN-220-TT-16B-K", insulator_out: "CN-220-TT-16B-K" },
+                "171_110KV": { insulator_in: "CN-110-PL-K",     insulator_out: "CN-110-PL-K" },
+                "172_110KV": { insulator_in: "CN-110-PL-K",     insulator_out: "CN-110-PL-K" },
+                "471_22KV":  { insulator_in: "SD-22-LP",        insulator_out: "SD-22-LP" },
+                "472_22KV":  { insulator_in: "SD-22-LP",        insulator_out: "SD-22-LP" }
+            },
+            phase_mapping_in: {
+                "271_220KV": { A: "H1_A", B: "H1_B", C: "H1_C" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" },
+                "471_22KV":  { A: "L1_A", B: "L1_B", C: "L1_C" },
+                "472_22KV":  { A: "L2_A", B: "L2_B", C: "L2_C" }
+            },
+            phase_mapping_out: {
+                // Đảo pha vòng tròn trên mạch 271_220KV: Pha A (Vàng) xuống giữa, B xuống dưới, C lên đỉnh
+                "271_220KV": { A: "H1_B", B: "H1_C", C: "H1_A" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" },
+                "471_22KV":  { A: "L1_A", B: "L1_B", C: "L1_C" },
+                "472_22KV":  { A: "L2_A", B: "L2_B", C: "L2_C" }
+            }
+        },
+        // Cột 3: Tháp sắt 4 mạch đỡ thẳng (chuỗi chữ V 220kV + Polymer 110kV) - Sau điểm rẽ 22kV
+        {
+            node_id: "VT-03",
+            template_id: "D220-110-4M-32",
+            x: -10, z: 6, ground_z_m: 1.5, azimuth_deg: 2,
+            circuit_insulators: {
+                "271_220KV": { insulator_in: "CD-220-TT-16B-V", insulator_out: "CD-220-TT-16B-V" },
+                "272_220KV": { insulator_in: "CD-220-TT-16B-V", insulator_out: "CD-220-TT-16B-V" },
+                "171_110KV": { insulator_in: "CD-110-PL-DON",   insulator_out: "CD-110-PL-DON" },
+                "172_110KV": { insulator_in: "CD-110-TT-9B",    insulator_out: "CD-110-TT-9B" }
+            },
+            phase_mapping_in: {
+                "271_220KV": { A: "H1_B", B: "H1_C", C: "H1_A" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            },
+            phase_mapping_out: {
+                "271_220KV": { A: "H1_B", B: "H1_C", C: "H1_A" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            }
+        },
+        // Cột 4: Tháp sắt 4 mạch đỡ thẳng (khoảng VT-03 -> VT-04 giao cắt dưới 500kV)
+        {
+            node_id: "VT-04",
+            template_id: "D220-110-4M-32",
+            x: 68, z: 4, ground_z_m: 1.2, azimuth_deg: -4,
+            circuit_insulators: {
+                "271_220KV": { insulator_in: "CD-220-TT-16B-V", insulator_out: "CD-220-TT-16B-V" },
+                "272_220KV": { insulator_in: "CD-220-TT-16B-V", insulator_out: "CD-220-TT-16B-V" },
+                "171_110KV": { insulator_in: "CD-110-PL-DON",   insulator_out: "CD-110-PL-DON" },
+                "172_110KV": { insulator_in: "CD-110-TT-9B",    insulator_out: "CD-110-TT-9B" }
+            },
+            phase_mapping_in: {
+                "271_220KV": { A: "H1_B", B: "H1_C", C: "H1_A" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            },
+            phase_mapping_out: {
+                "271_220KV": { A: "H1_B", B: "H1_C", C: "H1_A" },
+                "272_220KV": { A: "H2_C", B: "H2_B", C: "H2_A" },
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            }
+        },
+        // Cột 5: Cột Thép Ống đơn thân 2 mạch 110kV (đoạn hành lang đô thị giao cắt trên 220V hạ áp)
+        {
+            node_id: "VT-05",
+            template_id: "OT110-2M-25",
+            x: 132, z: -2, ground_z_m: 1.8, azimuth_deg: -6,
+            circuit_insulators: {
+                "171_110KV": { insulator_in: "CD-110-PL-DON", insulator_out: "CD-110-PL-DON" },
+                "172_110KV": { insulator_in: "CD-110-PL-DON", insulator_out: "CD-110-PL-DON" }
+            },
+            phase_mapping_in: {
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            },
+            phase_mapping_out: {
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            }
+        },
+        // Cột 6: Cột Thép Ống đơn thân néo cuối tuyến 110kV
+        {
+            node_id: "VT-06",
+            template_id: "OT110-2M-25",
+            x: 192, z: -8, ground_z_m: 2.2, azimuth_deg: -6,
+            circuit_insulators: {
+                "171_110KV": { insulator_in: "CN-110-PL-K", insulator_out: "CN-110-PL-K" },
+                "172_110KV": { insulator_in: "CN-110-PL-K", insulator_out: "CN-110-PL-K" }
+            },
+            phase_mapping_in: {
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            },
+            phase_mapping_out: {
+                "171_110KV": { A: "M1_A", B: "M1_B", C: "M1_C" },
+                "172_110KV": { A: "M2_C", B: "M2_B", C: "M2_A" }
+            }
+        },
+
+        // === TUYẾN GIAO CẮT 1: ĐZ 22kV BTLT đi chui dưới khoảng VT-01 -> VT-02 ===
+        {
+            node_id: "XC22-A",
+            template_id: "BTLT22-1M-12",
+            x: -124, z: -26, ground_z_m: 4.5, azimuth_deg: 82,
+            circuit_insulators: { "XC_22KV": { insulator_in: "SD-22-LP", insulator_out: "SD-22-LP" } },
+            phase_mapping_in:  { "XC_22KV": { A: "P_A", B: "P_B", C: "P_C" } },
+            phase_mapping_out: { "XC_22KV": { A: "P_A", B: "P_B", C: "P_C" } }
+        },
+        {
+            node_id: "XC22-B",
+            template_id: "BTLT22-1M-12",
+            x: -116, z: 22, ground_z_m: 4.3, azimuth_deg: 82,
+            circuit_insulators: { "XC_22KV": { insulator_in: "SD-22-LP", insulator_out: "SD-22-LP" } },
+            phase_mapping_in:  { "XC_22KV": { A: "P_A", B: "P_B", C: "P_C" } },
+            phase_mapping_out: { "XC_22KV": { A: "P_A", B: "P_B", C: "P_C" } }
+        },
+
+        // === TUYẾN GIAO CẮT 2: ĐZ 500kV vượt trên khoảng VT-03 -> VT-04 ===
+        {
+            node_id: "XC500-A",
+            template_id: "T500-2M-46",
+            x: 22, z: -48, ground_z_m: 2.0, azimuth_deg: 75,
+            circuit_insulators: { "XC_500KV": { insulator_in: "CN-500-TT-26B-K", insulator_out: "CN-500-TT-26B-K" } },
+            phase_mapping_in:  { "XC_500KV": { A: "U1_A", B: "U1_B", C: "U1_C" } },
+            phase_mapping_out: { "XC_500KV": { A: "U1_A", B: "U1_B", C: "U1_C" } }
+        },
+        {
+            node_id: "XC500-B",
+            template_id: "T500-2M-46",
+            x: 42, z: 54, ground_z_m: 2.2, azimuth_deg: 75,
+            circuit_insulators: { "XC_500KV": { insulator_in: "CN-500-TT-26B-K", insulator_out: "CN-500-TT-26B-K" } },
+            phase_mapping_in:  { "XC_500KV": { A: "U1_A", B: "U1_B", C: "U1_C" } },
+            phase_mapping_out: { "XC_500KV": { A: "U1_A", B: "U1_B", C: "U1_C" } }
+        },
+
+        // === TUYẾN GIAO CẮT 3: ĐZ Hạ áp 220V ABC đi dưới khoảng VT-05 -> VT-06 ===
+        // Cố ý thiết kế cao độ sát giới hạn QCVN 25:2025/BCT (>=3.0m) để khi tăng nhiệt độ lên 80°C sẽ báo VI PHẠM
+        {
+            node_id: "XC220V-A",
+            template_id: "BTLT04-1M-08",
+            x: 158, z: -22, ground_z_m: 2.4, azimuth_deg: 85,
+            circuit_insulators: { "XC_220V": { insulator_in: "SD-04-PIN", insulator_out: "SD-04-PIN" } },
+            phase_mapping_in:  { "XC_220V": { A: "LV_A", B: "LV_B", C: "LV_C" } },
+            phase_mapping_out: { "XC_220V": { A: "LV_A", B: "LV_B", C: "LV_C" } }
+        },
+        {
+            node_id: "XC220V-B",
+            template_id: "BTLT04-1M-08",
+            x: 164, z: 14, ground_z_m: 2.4, azimuth_deg: 85,
+            circuit_insulators: { "XC_220V": { insulator_in: "SD-04-PIN", insulator_out: "SD-04-PIN" } },
+            phase_mapping_in:  { "XC_220V": { A: "LV_A", B: "LV_B", C: "LV_C" } },
+            phase_mapping_out: { "XC_220V": { A: "LV_A", B: "LV_B", C: "LV_C" } }
+        }
+    ],
+    spans_crossings: [
+        // Tuyến chính 6 mạch đoạn VT-01 -> VT-02 (có giao chéo trên ĐZ 22kV)
+        { span_id: "271_01_02", circuit_id: "271_220KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 4.5, crossing_targets: [] },
+        { span_id: "272_01_02", circuit_id: "272_220KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 4.5, crossing_targets: [] },
+        { span_id: "171_01_02", circuit_id: "171_110KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 4.2, crossing_targets: [] },
+        { span_id: "172_01_02", circuit_id: "172_110KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 4.2, crossing_targets: [] },
+        {
+            span_id: "471_01_02", circuit_id: "471_22KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 3.1,
+            crossing_targets: [
+                { crossing_span_id: "XC22_SPAN", position: "OVER", min_clearance_qcvn_m: 2.5, label: "Giao chéo #1: 22kV trên / 22kV dưới" }
+            ]
+        },
+        { span_id: "472_01_02", circuit_id: "472_22KV", from_node: "VT-01", to_node: "VT-02", sag_max_m: 3.1, crossing_targets: [] },
+
+        // Tuyến chính 4 mạch đoạn VT-02 -> VT-03
+        { span_id: "271_02_03", circuit_id: "271_220KV", from_node: "VT-02", to_node: "VT-03", sag_max_m: 4.8, crossing_targets: [] },
+        { span_id: "272_02_03", circuit_id: "272_220KV", from_node: "VT-02", to_node: "VT-03", sag_max_m: 4.8, crossing_targets: [] },
+        { span_id: "171_02_03", circuit_id: "171_110KV", from_node: "VT-02", to_node: "VT-03", sag_max_m: 4.4, crossing_targets: [] },
+        { span_id: "172_02_03", circuit_id: "172_110KV", from_node: "VT-02", to_node: "VT-03", sag_max_m: 4.4, crossing_targets: [] },
+
+        // Tuyến chính 4 mạch đoạn VT-03 -> VT-04 (đi dưới ĐZ 500kV)
+        {
+            span_id: "271_03_04", circuit_id: "271_220KV", from_node: "VT-03", to_node: "VT-04", sag_max_m: 4.9,
+            crossing_targets: [
+                { crossing_span_id: "XC500_SPAN", position: "UNDER", min_clearance_qcvn_m: 6.0, label: "Giao chéo #2: 500kV trên / 220kV dưới" }
+            ]
+        },
+        { span_id: "272_03_04", circuit_id: "272_220KV", from_node: "VT-03", to_node: "VT-04", sag_max_m: 4.9, crossing_targets: [] },
+        { span_id: "171_03_04", circuit_id: "171_110KV", from_node: "VT-03", to_node: "VT-04", sag_max_m: 4.5, crossing_targets: [] },
+        { span_id: "172_03_04", circuit_id: "172_110KV", from_node: "VT-03", to_node: "VT-04", sag_max_m: 4.5, crossing_targets: [] },
+
+        // Tuyến chính 2 mạch 110kV đoạn VT-04 -> VT-05 -> VT-06 (đi trên ĐZ 220V hạ áp)
+        { span_id: "171_04_05", circuit_id: "171_110KV", from_node: "VT-04", to_node: "VT-05", sag_max_m: 4.3, crossing_targets: [] },
+        { span_id: "172_04_05", circuit_id: "172_110KV", from_node: "VT-04", to_node: "VT-05", sag_max_m: 4.3, crossing_targets: [] },
+        {
+            span_id: "171_05_06", circuit_id: "171_110KV", from_node: "VT-05", to_node: "VT-06", sag_max_m: 4.6,
+            crossing_targets: [
+                { crossing_span_id: "XC220V_SPAN", position: "OVER", min_clearance_qcvn_m: 3.0, label: "Giao chéo #3: 110kV trên / 220V dưới" }
+            ]
+        },
+        { span_id: "172_05_06", circuit_id: "172_110KV", from_node: "VT-05", to_node: "VT-06", sag_max_m: 4.6, crossing_targets: [] },
+
+        // Các khoảng cột của tuyến giao cắt (CROSSING)
+        { span_id: "XC22_SPAN",   circuit_id: "XC_22KV",  from_node: "XC22-A",   to_node: "XC22-B",   sag_max_m: 1.4, crossing_targets: [] },
+        { span_id: "XC500_SPAN",  circuit_id: "XC_500KV", from_node: "XC500-A",  to_node: "XC500-B",  sag_max_m: 6.2, crossing_targets: [] },
+        { span_id: "XC220V_SPAN", circuit_id: "XC_220V",  from_node: "XC220V-A", to_node: "XC220V-B", sag_max_m: 0.9, crossing_targets: [] }
+    ]
+};
+
+// ==================== GLOBAL 3D STATE ====================
+let activeProjectData = JSON.parse(JSON.stringify(DEFAULT_PROJECT_DATA));
+let scene, camera, renderer, orbitControls;
+let operatingTempC = 45;
+
+// Layer groups
+const worldGroups = {
+    terrain: new THREE.Group(),
+    towers: new THREE.Group(),
+    insulators: new THREE.Group(),
+    v500: new THREE.Group(),
+    v220: new THREE.Group(),
+    v110: new THREE.Group(),
+    v22: new THREE.Group(),
+    transposition: new THREE.Group(),
+    crossings: new THREE.Group()
+};
+
+const inspectableObjects = [];
+const floatingBadges = [];
+let builtNodeMap = {};
+let builtSpanRecords = [];
+let crossingChecks = [];
+
+const PHASE_HEX = { A: 0xfacc15, B: 0x22c55e, C: 0xef4444 };
+const mats = {};
+
+function initMaterials() {
+    mats.steelGalv = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4, metalness: 0.75 });
+    mats.steelPole = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.8 });
+    mats.concrete = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+    mats.metalHardware = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.88 });
+
+    // Insulator Materials (Glass = Turquoise translucent, Polymer = Silicone grey, Porcelain = Brown glaze)
+    mats.glassDisc = new THREE.MeshPhysicalMaterial({
+        color: 0x2dd4bf,
+        emissive: 0x0f766e,
+        emissiveIntensity: 0.25,
+        roughness: 0.12,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.82
+    });
+    mats.polymerShed = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.45,
+        metalness: 0.05
+    });
+    mats.polymerCore = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        roughness: 0.4
+    });
+    mats.porcelain = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        roughness: 0.2,
+        metalness: 0.1
+    });
+
+    // Phase Conductor Materials
+    mats.phaseA = new THREE.MeshStandardMaterial({ color: PHASE_HEX.A, emissive: 0x713f12, emissiveIntensity: 0.45, roughness: 0.3 });
+    mats.phaseB = new THREE.MeshStandardMaterial({ color: PHASE_HEX.B, emissive: 0x14532d, emissiveIntensity: 0.45, roughness: 0.3 });
+    mats.phaseC = new THREE.MeshStandardMaterial({ color: PHASE_HEX.C, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.3 });
+    mats.shieldWire = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.8 });
+}
+
+// Helper: Strut between two 3D points
+function makeStrut(p1, p2, r, mat) {
+    const dist = p1.distanceTo(p2);
+    if (dist < 0.005) return new THREE.Group();
+    const geo = new THREE.CylinderGeometry(r, r, dist, 5);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(p1).add(p2).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+    return m;
+}
+
+// ==================== 1. BUILD TERRAIN ====================
+function buildTerrain() {
+    const geo = new THREE.PlaneGeometry(460, 220, 90, 45);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const colors = [];
+    const cHill = new THREE.Color(0x3f6212);
+    const cGrass = new THREE.Color(0x14532d);
+    const cRoad = new THREE.Color(0x334155);
+
+    for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        // Gentle elevation profile matching node ground_z_m
+        let y = Math.max(0.8, 3.0 - x * 0.015 + Math.sin(x * 0.025) * 1.4 + Math.cos(z * 0.03) * 0.8);
+        pos.setY(i, y);
+
+        const col = cGrass.clone();
+        if (y > 4.2) col.lerp(cHill, Math.min(1, (y - 4.2) / 3));
+        if (x > 120 && x < 205 && Math.abs(z + 10) < 3.5) col.copy(cRoad);
+        colors.push(col.r, col.g, col.b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    worldGroups.terrain.add(mesh);
+
+    const grid = new THREE.GridHelper(440, 44, 0x38bdf8, 0x1e293b);
+    grid.position.y = 0.05;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.14;
+    worldGroups.terrain.add(grid);
+}
+
+// ==================== 2. BUILD TOWER FROM TEMPLATE ====================
+function buildTowerGeometry(template) {
+    const group = new THREE.Group();
+    const H = template.nominal_height_m;
+    const cat = template.structure_category;
+
+    if (cat === 'LATTICE_STEEL') {
+        const baseW = template.base_width_m / 2;
+        const waistW = baseW * 0.42;
+        const waistY = H * 0.58;
+        const topW = baseW * 0.24;
+
+        // Concrete foundations
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.8), mats.concrete);
+            pad.position.set(sx * baseW, 0.3, sz * baseW);
+            group.add(pad);
+        });
+
+        // Lower body lattice
+        const tiers = 7;
+        for (let t = 0; t < tiers; t++) {
+            const f0 = t / tiers, f1 = (t + 1) / tiers;
+            const y0 = f0 * waistY, y1 = f1 * waistY;
+            const w0 = THREE.MathUtils.lerp(baseW, waistW, f0);
+            const w1 = THREE.MathUtils.lerp(baseW, waistW, f1);
+            const c0 = [new THREE.Vector3(-w0, y0, -w0), new THREE.Vector3(w0, y0, -w0), new THREE.Vector3(w0, y0, w0), new THREE.Vector3(-w0, y0, w0)];
+            const c1 = [new THREE.Vector3(-w1, y1, -w1), new THREE.Vector3(w1, y1, -w1), new THREE.Vector3(w1, y1, w1), new THREE.Vector3(-w1, y1, w1)];
+            for (let s = 0; s < 4; s++) {
+                const n = (s + 1) % 4;
+                group.add(makeStrut(c0[s], c1[s], 0.09, mats.steelGalv));
+                group.add(makeStrut(c1[s], c1[n], 0.055, mats.steelGalv));
+                group.add(makeStrut(c0[s], c1[n], 0.045, mats.steelGalv));
+                group.add(makeStrut(c0[n], c1[s], 0.045, mats.steelGalv));
+            }
+        }
+
+        // Upper cage
+        const topCageY = H - 2.2;
+        for (let t = 0; t < 4; t++) {
+            const f0 = t / 4, f1 = (t + 1) / 4;
+            const y0 = THREE.MathUtils.lerp(waistY, topCageY, f0);
+            const y1 = THREE.MathUtils.lerp(waistY, topCageY, f1);
+            const w0 = THREE.MathUtils.lerp(waistW, topW, f0);
+            const w1 = THREE.MathUtils.lerp(waistW, topW, f1);
+            const c0 = [new THREE.Vector3(-w0, y0, -w0), new THREE.Vector3(w0, y0, -w0), new THREE.Vector3(w0, y0, w0), new THREE.Vector3(-w0, y0, w0)];
+            const c1 = [new THREE.Vector3(-w1, y1, -w1), new THREE.Vector3(w1, y1, -w1), new THREE.Vector3(w1, y1, w1), new THREE.Vector3(-w1, y1, w1)];
+            for (let s = 0; s < 4; s++) {
+                const n = (s + 1) % 4;
+                group.add(makeStrut(c0[s], c1[s], 0.075, mats.steelGalv));
+                group.add(makeStrut(c1[s], c1[n], 0.05, mats.steelGalv));
+                group.add(makeStrut(c0[s], c1[n], 0.04, mats.steelGalv));
+            }
+        }
+
+        // Crossarms generated directly from template.attachment_points
+        // Note: In template schema, x is lateral (mapped to local Z in Three.js), z is height (mapped to Y)
+        const uniqueHeights = [...new Set(template.attachment_points.map(p => p.z))];
+        uniqueHeights.forEach(az => {
+            const ptsAtH = template.attachment_points.filter(p => p.z === az);
+            const minLat = Math.min(0, ...ptsAtH.map(p => p.x));
+            const maxLat = Math.max(0, ...ptsAtH.map(p => p.x));
+            if (Math.abs(minLat) > 0.2) {
+                group.add(makeStrut(new THREE.Vector3(-0.6, az, 0), new THREE.Vector3(0, az, minLat), 0.065, mats.steelGalv));
+                group.add(makeStrut(new THREE.Vector3( 0.6, az, 0), new THREE.Vector3(0, az, minLat), 0.065, mats.steelGalv));
+                group.add(makeStrut(new THREE.Vector3(0, az + 1.1, 0), new THREE.Vector3(0, az, minLat), 0.055, mats.steelGalv));
+            }
+            if (Math.abs(maxLat) > 0.2) {
+                group.add(makeStrut(new THREE.Vector3(-0.6, az, 0), new THREE.Vector3(0, az, maxLat), 0.065, mats.steelGalv));
+                group.add(makeStrut(new THREE.Vector3( 0.6, az, 0), new THREE.Vector3(0, az, maxLat), 0.065, mats.steelGalv));
+                group.add(makeStrut(new THREE.Vector3(0, az + 1.1, 0), new THREE.Vector3(0, az, maxLat), 0.055, mats.steelGalv));
+            }
+        });
+
+        // Shield wire peaks
+        (template.shield_points || []).forEach(sp => {
+            group.add(makeStrut(new THREE.Vector3(0, topCageY, 0), new THREE.Vector3(0, sp.z, sp.x), 0.06, mats.steelGalv));
+        });
+
+    } else if (cat === 'STEEL_MONOPOLE') {
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.56, H, 10), mats.steelPole);
+        shaft.position.y = H / 2;
+        group.add(shaft);
+
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 1.0, 12), mats.concrete);
+        pad.position.y = 0.4;
+        group.add(pad);
+
+        template.attachment_points.forEach(pt => {
+            group.add(makeStrut(new THREE.Vector3(0, pt.z - 0.15, 0), new THREE.Vector3(0, pt.z, pt.x), 0.11, mats.steelPole));
+            group.add(makeStrut(new THREE.Vector3(0, pt.z - 0.65, 0), new THREE.Vector3(0, pt.z - 0.05, pt.x * 0.7), 0.05, mats.steelGalv));
+        });
+
+    } else {
+        // CONCRETE_SPUN (Cột bê tông ly tâm 22kV / 220V)
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, H, 12), mats.concrete);
+        pole.position.y = H / 2;
+        group.add(pole);
+
+        const uniqueH = [...new Set(template.attachment_points.map(p => p.z))];
+        uniqueH.forEach(az => {
+            const pts = template.attachment_points.filter(p => p.z === az);
+            const minLat = Math.min(-0.4, ...pts.map(p => p.x));
+            const maxLat = Math.max(0.4, ...pts.map(p => p.x));
+            group.add(makeStrut(new THREE.Vector3(0, az, minLat), new THREE.Vector3(0, az, maxLat), 0.06, mats.steelGalv));
+        });
+    }
+
+    return group;
+}
+
+// ==================== 3. DETAILED 3D INSULATOR BUILDER ====================
+/**
+ * Dựng chi tiết 3D chuỗi sứ cách điện từ `insulator_templates` và trả về vector dịch chuyển
+ * từ điểm treo đầu xà tới tâm kẹp dây dẫn thực tế.
+ * @param {Object} insTpl - Bản ghi trong insulator_templates
+ * @param {THREE.Vector3} dirUnit - Vector đơn vị hướng ra khoảng cột (dùng cho chuỗi néo)
+ * @returns {{ mesh: THREE.Group, tipOffset: THREE.Vector3 }}
+ */
+function createDetailedInsulatorMesh(insTpl, dirUnit = new THREE.Vector3(1, 0, 0)) {
+    const group = new THREE.Group();
+    const L = insTpl.total_length_m;
+    const cfg = insTpl.assembly_config;
+    const matType = insTpl.material;
+
+    const unitMat = matType === 'GLASS' ? mats.glassDisc
+                  : matType === 'POLYMER' ? mats.polymerShed
+                  : mats.porcelain;
+
+    // Helper to build a single straight string along +Y from y=0 to y=len
+    function buildSingleStringCore(len) {
+        const sGroup = new THREE.Group();
+        // Top hardware shackle
+        const topHw = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, insTpl.hardware_top_len_m, 8), mats.metalHardware);
+        topHw.position.y = insTpl.hardware_top_len_m / 2;
+        sGroup.add(topHw);
+
+        const bodyStart = insTpl.hardware_top_len_m;
+        const bodyLen = Math.max(0.08, len - insTpl.hardware_top_len_m - insTpl.hardware_bot_len_m);
+        const count = Math.min(32, Math.max(2, insTpl.disc_or_shed_count));
+
+        if (matType === 'GLASS' || matType === 'PORCELAIN') {
+            // Central steel pin rod
+            const core = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, bodyLen, 6), mats.metalHardware);
+            core.position.y = bodyStart + bodyLen / 2;
+            sGroup.add(core);
+
+            // Individual Tempered Glass / Porcelain Discs (Bát sứ xếp tầng)
+            const discR = matType === 'GLASS' ? 0.145 : 0.11;
+            const discH = Math.min(0.065, (bodyLen / count) * 0.72);
+            for (let i = 0; i < count; i++) {
+                const dy = bodyStart + ((i + 0.5) / count) * bodyLen;
+                const disc = new THREE.Mesh(new THREE.CylinderGeometry(discR * 0.65, discR, discH, 14), unitMat);
+                disc.position.y = dy;
+                sGroup.add(disc);
+            }
+        } else {
+            // POLYMER Composite Rod + Alternating Large/Small Silicone Sheds
+            const core = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, bodyLen, 8), mats.polymerCore);
+            core.position.y = bodyStart + bodyLen / 2;
+            sGroup.add(core);
+
+            for (let i = 0; i < count; i++) {
+                const dy = bodyStart + ((i + 0.5) / count) * bodyLen;
+                const rShed = (i % 2 === 0) ? 0.095 : 0.068;
+                const shed = new THREE.Mesh(new THREE.CylinderGeometry(rShed * 0.75, rShed, 0.016, 12), unitMat);
+                shed.position.y = dy;
+                sGroup.add(shed);
+            }
+        }
+
+        // Bottom hardware & clamp
+        const botHw = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, insTpl.hardware_bot_len_m, 8), mats.metalHardware);
+        botHw.position.y = len - insTpl.hardware_bot_len_m / 2;
+        sGroup.add(botHw);
+
+        // Corona Ring (Vòng chống vầng quang ở đầu dây dẫn)
+        if (insTpl.has_corona_ring) {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 8, 20), mats.metalHardware);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = len - insTpl.hardware_bot_len_m * 0.8;
+            sGroup.add(ring);
+        }
+
+        // Arcing Horn (Sừng phóng điện)
+        if (insTpl.has_arcing_horn) {
+            const horn = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.02), mats.metalHardware);
+            horn.position.y = bodyStart + 0.04;
+            sGroup.add(horn);
+        }
+
+        return sGroup;
+    }
+
+    let tipOffset = new THREE.Vector3(0, -L, 0);
+
+    if (cfg === 'SINGLE_SUSPENSION') {
+        const str = buildSingleStringCore(L);
+        str.rotation.x = Math.PI; // Point straight down (-Y)
+        group.add(str);
+        tipOffset.set(0, -L, 0);
+
+    } else if (cfg === 'DOUBLE_SUSPENSION') {
+        const halfSpread = (insTpl.spread_spacing_m || 0.4) / 2;
+        [-halfSpread, halfSpread].forEach(zOff => {
+            const str = buildSingleStringCore(L);
+            str.rotation.x = Math.PI;
+            str.position.z = zOff;
+            group.add(str);
+        });
+        // Equalizer yoke plate at bottom
+        const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, halfSpread * 2.2), mats.metalHardware);
+        yoke.position.y = -L;
+        group.add(yoke);
+        tipOffset.set(0, -L, 0);
+
+    } else if (cfg === 'V_STRING') {
+        // V-String angled at +/- v_angle_deg/2 in transverse Z plane
+        const halfRad = THREE.MathUtils.degToRad((insTpl.v_angle_deg || 70) / 2);
+        const dropY = L * Math.cos(halfRad);
+        const spreadZ = L * Math.sin(halfRad);
+
+        [-1, 1].forEach(side => {
+            const armVec = new THREE.Vector3(0, -dropY, -side * spreadZ);
+            const str = buildSingleStringCore(L);
+            str.position.set(0, 0, side * spreadZ);
+            str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), armVec.clone().normalize());
+            group.add(str);
+        });
+        tipOffset.set(0, -dropY, 0);
+
+    } else if (cfg === 'SINGLE_TENSION' || cfg === 'DOUBLE_TENSION') {
+        const halfSpread = cfg === 'DOUBLE_TENSION' ? (insTpl.spread_spacing_m || 0.45) / 2 : 0;
+        const offsets = cfg === 'DOUBLE_TENSION' ? [-halfSpread, halfSpread] : [0];
+        const perp = new THREE.Vector3(-dirUnit.z, 0, dirUnit.x).normalize();
+
+        offsets.forEach(off => {
+            const str = buildSingleStringCore(L);
+            str.position.copy(perp).multiplyScalar(off);
+            str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirUnit.clone().normalize());
+            group.add(str);
+        });
+
+        if (cfg === 'DOUBLE_TENSION') {
+            const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, halfSpread * 2.3), mats.metalHardware);
+            yoke.position.copy(dirUnit).multiplyScalar(L);
+            yoke.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), perp);
+            group.add(yoke);
+        }
+
+        tipOffset.copy(dirUnit).multiplyScalar(L);
+
+    } else if (cfg === 'LINE_POST') {
+        // Sứ đứng hướng thẳng lên trên (+Y)
+        const str = buildSingleStringCore(L);
+        group.add(str);
+        tipOffset.set(0, L, 0);
+    }
+
+    return { mesh: group, tipOffset };
+}
+
+// ==================== 4. CATENARY & CROSSING CLEARANCE ENGINE ====================
+function generateCatenaryPoints(p1, p2, baseSag, tempC, segments = 32) {
+    // Thermal expansion factor: 1.0 at 45°C -> 1.38 at 85°C
+    const tempMult = Math.max(0.92, 1.0 + ((tempC - 45) / 40) * 0.38);
+    const sag = baseSag * tempMult;
+    const spanDist = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+    const a = Math.max(12, (spanDist * spanDist) / (8 * Math.max(0.15, sag)));
+
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const x = THREE.MathUtils.lerp(p1.x, p2.x, t);
+        const z = THREE.MathUtils.lerp(p1.z, p2.z, t);
+        const u = (t - 0.5) * spanDist;
+        const halfL = spanDist * 0.5;
+        const drop = a * (Math.cosh(halfL / a) - Math.cosh(u / a));
+        const y = THREE.MathUtils.lerp(p1.y, p2.y, t) - drop;
+        pts.push(new THREE.Vector3(x, y, z));
+    }
+    return pts;
+}
+
+// 2D Line segment intersection (XZ ground projection)
+function compute2DIntersection(a1, a2, b1, b2) {
+    const det = (a2.x - a1.x) * (b2.z - b1.z) - (a2.z - a1.z) * (b2.x - b1.x);
+    if (Math.abs(det) < 1e-6) return null;
+    const t = ((b1.x - a1.x) * (b2.z - b1.z) - (b1.z - a1.z) * (b2.x - b1.x)) / det;
+    const u = ((b1.x - a1.x) * (a2.z - a1.z) - (b1.z - a1.z) * (a2.x - a1.x)) / det;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+        return {
+            t,
+            u,
+            x: a1.x + t * (a2.x - a1.x),
+            z: a1.z + t * (a2.z - a1.z)
+        };
+    }
+    return null;
+}
+
+// Interpolate Y along catenary points at normalized parameter t in [0, 1]
+function sampleCatenaryY(pts, t) {
+    const scaled = Math.max(0, Math.min(1, t)) * (pts.length - 1);
+    const idx = Math.min(Math.floor(scaled), pts.length - 2);
+    const frac = scaled - idx;
+    return THREE.MathUtils.lerp(pts[idx].y, pts[idx + 1].y, frac);
+}
+
+// ==================== 5. FULL MODEL REBUILD FROM 5-TABLE SCHEMA ====================
+function clearAllWorldGroups() {
+    Object.values(worldGroups).forEach(g => {
+        while (g.children.length > 0) {
+            const child = g.children[0];
+            g.remove(child);
+        }
+    });
+    inspectableObjects.length = 0;
+    floatingBadges.forEach(b => b.el.remove());
+    floatingBadges.length = 0;
+    builtNodeMap = {};
+    builtSpanRecords = [];
+    crossingChecks = [];
+}
+
+function buildModelFromData(data) {
+    clearAllWorldGroups();
+    buildTerrain();
+
+    const tplMap = Object.fromEntries((data.tower_templates || []).map(t => [t.template_id, t]));
+    const insMap = Object.fromEntries((data.insulator_templates || []).map(i => [i.insulator_id, i]));
+    const lineMap = Object.fromEntries((data.lines_master || []).map(l => [l.circuit_id, l]));
+
+    // 1. Instantiate all Towers & compute Crossarm World Slots
+    (data.towers_nodes || []).forEach(node => {
+        const tpl = tplMap[node.template_id];
+        if (!tpl) return;
+
+        const towerMesh = buildTowerGeometry(tpl);
+        const yawRad = -THREE.MathUtils.degToRad(node.azimuth_deg || 0);
+        towerMesh.position.set(node.x, node.ground_z_m, node.z);
+        towerMesh.rotation.y = yawRad;
+        towerMesh.updateMatrixWorld(true);
+
+        // Compute world position of every attachment slot
+        const worldSlots = {};
+        (tpl.attachment_points || []).forEach(ap => {
+            const localVec = new THREE.Vector3(ap.y || 0, ap.z, ap.x);
+            worldSlots[ap.slot] = localVec.applyMatrix4(towerMesh.matrixWorld);
+        });
+
+        // Invisible clickable hitbox for tower
+        const hitMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.4, 3.0, tpl.nominal_height_m + 1, 8),
+            new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitMesh.position.set(node.x, node.ground_z_m + tpl.nominal_height_m / 2, node.z);
+        hitMesh.userData.inspect = {
+            badge: node.node_id,
+            category: `Cột ${tpl.design_circuits} Mạch`,
+            title: `${node.node_id} (${tpl.template_id})`,
+            f1: `BV: ${tpl.cad_ref_code || tpl.template_id}`,
+            f2: `${tpl.structure_category} • H=${tpl.nominal_height_m}m`,
+            f3: `Cao độ móng: +${node.ground_z_m}m`,
+            f4: `Đạt QCVN 26:2025/BCT`,
+            note: `Hỗ trợ đồng thời ${tpl.design_circuits} mạch điện. Click vào chuỗi sứ hoặc dây dẫn để xem chi tiết từng pha.`
+        };
+        inspectableObjects.push(hitMesh);
+
+        worldGroups.towers.add(towerMesh, hitMesh);
+        builtNodeMap[node.node_id] = { node, tpl, worldSlots, towerMesh };
+
+        // Floating Tower Tag
+        const tagEl = document.createElement('div');
+        tagEl.className = 'tag-tower';
+        tagEl.textContent = `${node.node_id} (${tpl.design_circuits}M)`;
+        document.getElementById('labels-container').appendChild(tagEl);
+        floatingBadges.push({
+            el: tagEl,
+            pos: new THREE.Vector3(node.x, node.ground_z_m + tpl.nominal_height_m + 1.2, node.z),
+            type: 'tower'
+        });
+
+        // Build Phase Transposition Jumpers (Dây lèo đảo pha) when phase_mapping_in != phase_mapping_out
+        if (node.phase_mapping_in && node.phase_mapping_out) {
+            Object.keys(node.phase_mapping_out).forEach(cid => {
+                const mapIn = node.phase_mapping_in[cid];
+                const mapOut = node.phase_mapping_out[cid];
+                if (!mapIn || !mapOut) return;
+
+                ['A', 'B', 'C'].forEach(ph => {
+                    const slotIn = mapIn[ph];
+                    const slotOut = mapOut[ph];
+                    if (slotIn && slotOut && slotIn !== slotOut && worldSlots[slotIn] && worldSlots[slotOut]) {
+                        const pA = worldSlots[slotIn];
+                        const pB = worldSlots[slotOut];
+                        const mid = pA.clone().add(pB).multiplyScalar(0.5);
+                        mid.x += 1.4; // Loop forward around crossarm
+                        const curve = new THREE.CatmullRomCurve3([pA, mid, pB]);
+                        const jumper = new THREE.Mesh(
+                            new THREE.TubeGeometry(curve, 16, 0.055, 6, false),
+                            ph === 'A' ? mats.phaseA : ph === 'B' ? mats.phaseB : mats.phaseC
+                        );
+                        worldGroups.transposition.add(jumper);
+                    }
+                });
+            });
+        }
+    });
+
+    // 2. Build Insulator Assemblies & Catenary Conductors for all Spans
+    (data.spans_crossings || []).forEach(span => {
+        const nFrom = builtNodeMap[span.from_node];
+        const nTo = builtNodeMap[span.to_node];
+        const line = lineMap[span.circuit_id];
+        if (!nFrom || !nTo || !line) return;
+
+        const mapOut = nFrom.node.phase_mapping_out?.[span.circuit_id];
+        const mapIn = nTo.node.phase_mapping_in?.[span.circuit_id];
+        if (!mapOut || !mapIn) return;
+
+        const insIdOut = nFrom.node.circuit_insulators?.[span.circuit_id]?.insulator_out;
+        const insIdIn  = nTo.node.circuit_insulators?.[span.circuit_id]?.insulator_in;
+        const insTplOut = insMap[insIdOut];
+        const insTplIn  = insMap[insIdIn];
+
+        // Direction vectors between nodes
+        const dirForward = new THREE.Vector3(nTo.node.x - nFrom.node.x, 0, nTo.node.z - nFrom.node.z).normalize();
+        const dirBackward = dirForward.clone().negate();
+
+        // Target voltage layer group
+        const targetGroup = line.voltage_kv >= 500 ? worldGroups.v500
+                          : line.voltage_kv >= 220 ? worldGroups.v220
+                          : line.voltage_kv >= 110 ? worldGroups.v110
+                          : worldGroups.v22;
+
+        const radius = line.voltage_kv >= 500 ? 0.11 : line.voltage_kv >= 220 ? 0.09 : line.voltage_kv >= 110 ? 0.08 : 0.055;
+        const spanRec = {
+            span,
+            line,
+            nFrom,
+            nTo,
+            phaseEndpoints: {},
+            phaseMeshes: {},
+            phasePoints: {}
+        };
+
+        ['A', 'B', 'C'].forEach(ph => {
+            const slotStart = mapOut[ph];
+            const slotEnd = mapIn[ph];
+            const armPosStart = nFrom.worldSlots[slotStart];
+            const armPosEnd = nTo.worldSlots[slotEnd];
+            if (!armPosStart || !armPosEnd) return;
+
+            let wireStart = armPosStart.clone();
+            let wireEnd = armPosEnd.clone();
+
+            // Render Insulator at Start Node (Out)
+            if (insTplOut) {
+                const { mesh, tipOffset } = createDetailedInsulatorMesh(insTplOut, dirForward);
+                mesh.position.copy(armPosStart);
+                // Align V-string / Suspension perpendicular to span direction
+                if (insTplOut.assembly_config !== 'SINGLE_TENSION' && insTplOut.assembly_config !== 'DOUBLE_TENSION') {
+                    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirForward);
+                    tipOffset.applyQuaternion(mesh.quaternion);
+                }
+                wireStart.add(tipOffset);
+
+                mesh.traverse(child => {
+                    if (child.isMesh) {
+                        child.userData.inspect = {
+                            badge: insTplOut.insulator_id,
+                            category: 'Chuỗi Cách Điện',
+                            title: `Chuỗi sứ ${insTplOut.material} (${insTplOut.assembly_config})`,
+                            f1: `Số bát/tán: ${insTplOut.disc_or_shed_count}`,
+                            f2: `Chiều dài L: ${insTplOut.total_length_m}m`,
+                            f3: `Mạch: ${span.circuit_id} • Pha ${ph}`,
+                            f4: `Bản vẽ: ${insTplOut.cad_ref_code || insTplOut.insulator_id}`,
+                            note: `Vật liệu ${insTplOut.material}, ${insTplOut.has_corona_ring ? 'có vòng chống vầng quang Corona' : 'chuẩn cách điện lưới'}.`
+                        };
+                        inspectableObjects.push(child);
+                    }
+                });
+                worldGroups.insulators.add(mesh);
+            }
+
+            // Render Insulator at End Node (In)
+            if (insTplIn) {
+                const { mesh, tipOffset } = createDetailedInsulatorMesh(insTplIn, dirBackward);
+                mesh.position.copy(armPosEnd);
+                if (insTplIn.assembly_config !== 'SINGLE_TENSION' && insTplIn.assembly_config !== 'DOUBLE_TENSION') {
+                    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirForward);
+                    tipOffset.applyQuaternion(mesh.quaternion);
+                }
+                wireEnd.add(tipOffset);
+                worldGroups.insulators.add(mesh);
+            }
+
+            // Generate Catenary Wire Mesh
+            const pts = generateCatenaryPoints(wireStart, wireEnd, span.sag_max_m, operatingTempC, 32);
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const wireMat = ph === 'A' ? mats.phaseA : ph === 'B' ? mats.phaseB : mats.phaseC;
+            const wireMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, radius, 6, false), wireMat);
+
+            wireMesh.userData.inspect = {
+                badge: `${line.voltage_kv}kV • PHA ${ph}`,
+                category: 'Dây Dẫn Truyền Tải',
+                title: `${span.span_id} (${line.conductor_type})`,
+                f1: `Mạch: ${span.circuit_id}`,
+                f2: `Cấp ĐA: ${line.voltage_kv} kV`,
+                f3: `Độ võng (${operatingTempC}°C): ${(span.sag_max_m * (1 + ((operatingTempC - 45) / 40) * 0.38)).toFixed(2)}m`,
+                f4: line.standard_ref,
+                note: `Điểm treo đầu: +${wireStart.y.toFixed(2)}m • Điểm treo cuối: +${wireEnd.y.toFixed(2)}m.`
+            };
+            inspectableObjects.push(wireMesh);
+            targetGroup.add(wireMesh);
+
+            spanRec.phaseEndpoints[ph] = { start: wireStart, end: wireEnd };
+            spanRec.phaseMeshes[ph] = wireMesh;
+            spanRec.phasePoints[ph] = pts;
+        });
+
+        builtSpanRecords.push(spanRec);
+    });
+
+    // 3. Evaluate All Crossing Intersections per QCVN 25:2025/BCT & QCVN 26:2025/BCT
+    evaluateCrossings();
+    populateNavigationLists();
+}
+
+function evaluateCrossings() {
+    while (worldGroups.crossings.children.length > 0) {
+        worldGroups.crossings.remove(worldGroups.crossings.children[0]);
+    }
+    // Remove old crossing badges
+    for (let i = floatingBadges.length - 1; i >= 0; i--) {
+        if (floatingBadges[i].type === 'crossing') {
+            floatingBadges[i].el.remove();
+            floatingBadges.splice(i, 1);
+        }
+    }
+    crossingChecks = [];
+
+    const spanMap = Object.fromEntries(builtSpanRecords.map(r => [r.span.span_id, r]));
+    let passCount = 0;
+
+    builtSpanRecords.forEach(mainRec => {
+        const targets = mainRec.span.crossing_targets || [];
+        targets.forEach(ct => {
+            const crossRec = spanMap[ct.crossing_span_id];
+            if (!crossRec) return;
+
+            // Find minimum vertical clearance across all 3x3 phase intersections
+            let minDeltaZ = Infinity;
+            let bestPoint = null;
+            let upperY = 0, lowerY = 0;
+
+            ['A', 'B', 'C'].forEach(phMain => {
+                const epM = mainRec.phaseEndpoints[phMain];
+                const ptsM = mainRec.phasePoints[phMain];
+                if (!epM || !ptsM) return;
+
+                ['A', 'B', 'C'].forEach(phCross => {
+                    const epC = crossRec.phaseEndpoints[phCross];
+                    const ptsC = crossRec.phasePoints[phCross];
+                    if (!epC || !ptsC) return;
+
+                    const hit = compute2DIntersection(epM.start, epM.end, epC.start, epC.end);
+                    if (hit) {
+                        const yM = sampleCatenaryY(ptsM, hit.t);
+                        const yC = sampleCatenaryY(ptsC, hit.u);
+                        const dz = Math.abs(yM - yC);
+                        if (dz < minDeltaZ) {
+                            minDeltaZ = dz;
+                            bestPoint = new THREE.Vector3(hit.x, (yM + yC) / 2, hit.z);
+                            upperY = Math.max(yM, yC);
+                            lowerY = Math.min(yM, yC);
+                        }
+                    }
+                });
+            });
+
+            if (bestPoint && minDeltaZ < Infinity) {
+                const reqMin = ct.min_clearance_qcvn_m || 3.0;
+                const isPass = minDeltaZ >= reqMin;
+                if (isPass) passCount++;
+
+                const colorHex = isPass ? 0x10b981 : 0xef4444;
+
+                // Vertical 3D Dimension Line between Upper and Lower Conductors
+                const pTop = new THREE.Vector3(bestPoint.x, upperY, bestPoint.z);
+                const pBot = new THREE.Vector3(bestPoint.x, lowerY, bestPoint.z);
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([pBot, pTop]);
+                const dimLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: colorHex }));
+                worldGroups.crossings.add(dimLine);
+
+                // Top & Bottom Marker Spheres
+                [pTop, pBot].forEach(pt => {
+                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: colorHex }));
+                    dot.position.copy(pt);
+                    worldGroups.crossings.add(dot);
+                });
+
+                // Interactive Floating Badge
+                const badgeEl = document.createElement('div');
+                badgeEl.className = `tag-crossing ${isPass ? 'tag-pass' : 'tag-fail'}`;
+                badgeEl.textContent = `${isPass ? '✓' : '⚠'} ΔZ = ${minDeltaZ.toFixed(2)}m (YC ≥ ${reqMin.toFixed(1)}m)`;
+                document.getElementById('labels-container').appendChild(badgeEl);
+
+                const checkRecord = {
+                    label: ct.label || `${mainRec.span.span_id} × ${crossRec.span.span_id}`,
+                    deltaZ: minDeltaZ,
+                    reqMin,
+                    isPass,
+                    pos: bestPoint.clone(),
+                    mainVoltage: mainRec.line.voltage_kv,
+                    crossVoltage: crossRec.line.voltage_kv
+                };
+
+                badgeEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    focusOnCrossing(checkRecord);
+                });
+
+                floatingBadges.push({ el: badgeEl, pos: bestPoint.clone(), type: 'crossing' });
+                crossingChecks.push(checkRecord);
+            }
+        });
+    });
+
+    // Update top status bar summary
+    const total = crossingChecks.length;
+    const pill = document.getElementById('crossing-summary-pill');
+    if (total > 0) {
+        pill.textContent = `${passCount}/${total} Giao chéo ${passCount === total ? 'ĐẠT' : 'CẢNH BÁO'}`;
+        if (passCount === total) {
+            pill.className = 'hidden sm:inline-block text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+            pill.className = 'hidden sm:inline-block text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-500/60 animate-pulse';
+        }
+    }
+}
+
+// Recompute conductor curves & crossings dynamically when Temperature Slider moves
+function updateTemperature(newTemp) {
+    operatingTempC = newTemp;
+    document.getElementById('temp-display').textContent = `${operatingTempC}°C`;
+    document.getElementById('status-subtitle').textContent = `QCVN 25 & 26:2025/BCT • T° = ${operatingTempC}°C`;
+
+    builtSpanRecords.forEach(rec => {
+        const radius = rec.line.voltage_kv >= 500 ? 0.11 : rec.line.voltage_kv >= 220 ? 0.09 : rec.line.voltage_kv >= 110 ? 0.08 : 0.055;
+        ['A', 'B', 'C'].forEach(ph => {
+            const ep = rec.phaseEndpoints[ph];
+            const mesh = rec.phaseMeshes[ph];
+            if (!ep || !mesh) return;
+            const pts = generateCatenaryPoints(ep.start, ep.end, rec.span.sag_max_m, operatingTempC, 32);
+            rec.phasePoints[ph] = pts;
+            mesh.geometry.dispose();
+            mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, radius, 6, false);
+        });
+    });
+
+    evaluateCrossings();
+    populateNavigationLists();
+}
+
+// ==================== 6. UI NAVIGATION & INSPECTOR ====================
+function showInspector(info) {
+    document.getElementById('insp-badge').textContent = info.badge;
+    document.getElementById('insp-category').textContent = info.category;
+    document.getElementById('insp-title').textContent = info.title;
+    document.getElementById('insp-field1').textContent = info.f1;
+    document.getElementById('insp-field2').textContent = info.f2;
+    document.getElementById('insp-field3').textContent = info.f3;
+    document.getElementById('insp-field4').textContent = info.f4;
+    document.getElementById('insp-note').textContent = info.note;
+    document.getElementById('inspector-panel').classList.remove('hidden');
+}
+
+function focusOnCrossing(chk) {
+    orbitControls.target.copy(chk.pos);
+    camera.position.set(chk.pos.x - 18, chk.pos.y + 8, chk.pos.z + 24);
+    orbitControls.update();
+
+    showInspector({
+        badge: chk.isPass ? 'ĐẠT QCVN' : 'VI PHẠM KC',
+        category: 'Kiểm Tra Giao Chéo',
+        title: chk.label,
+        f1: `${chk.mainVoltage}kV × ${chk.crossVoltage}kV`,
+        f2: `Nhiệt độ: ${operatingTempC}°C`,
+        f3: `Đo thực tế: ΔZ = ${chk.deltaZ.toFixed(2)}m`,
+        f4: `Yêu cầu: ≥ ${chk.reqMin.toFixed(1)}m (${chk.isPass ? 'ĐẠT' : 'KHÔNG ĐẠT'})`,
+        note: `Đối chiếu theo QCVN 25:2025/BCT (An toàn điện) & QCVN 26:2025/BCT tại điểm giao cắt hình chiếu bằng gần nhất giữa các pha.`
+    });
+}
+
+function populateNavigationLists() {
+    // 1. Crossing list in drawer
+    const crossListEl = document.getElementById('crossing-list-ui');
+    crossListEl.innerHTML = '';
+    crossingChecks.forEach(chk => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `auto-close-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between cursor-pointer ${
+            chk.isPass
+                ? 'bg-emerald-950/40 hover:bg-emerald-900/50 border-emerald-500/35 text-emerald-200'
+                : 'bg-rose-950/60 hover:bg-rose-900/60 border-rose-500/60 text-rose-200'
+        }`;
+        btn.innerHTML = `
+            <span class="truncate pr-2 font-medium">${chk.label}</span>
+            <span class="font-mono-tech font-bold shrink-0">${chk.deltaZ.toFixed(2)}m / ${chk.reqMin}m</span>
+        `;
+        btn.addEventListener('click', () => {
+            focusOnCrossing(chk);
+            closeDrawer();
+        });
+        crossListEl.appendChild(btn);
+    });
+
+    // 2. Tower list in drawer
+    const towerListEl = document.getElementById('tower-list-ui');
+    towerListEl.innerHTML = '';
+    Object.values(builtNodeMap).forEach(({ node, tpl }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'auto-close-btn px-2 py-1.5 rounded-lg bg-slate-900/90 hover:bg-sky-500/30 border border-slate-800 text-left transition flex flex-col cursor-pointer';
+        btn.innerHTML = `
+            <span class="font-mono-tech font-bold text-white text-[10px]">${node.node_id}</span>
+            <span class="text-[9px] text-sky-300 truncate">${tpl.design_circuits} mạch</span>
+        `;
+        btn.addEventListener('click', () => {
+            orbitControls.target.set(node.x, node.ground_z_m + tpl.nominal_height_m * 0.5, node.z);
+            camera.position.set(node.x - 24, node.ground_z_m + tpl.nominal_height_m + 8, node.z + 28);
+            orbitControls.update();
+            closeDrawer();
+        });
+        towerListEl.appendChild(btn);
+    });
+}
+
+// ==================== 7. INITIALIZATION & EVENTS ====================
+let isDrawerOpen = false;
+function openDrawer() {
+    isDrawerOpen = true;
+    document.getElementById('menuToggleBtn').classList.add('is-open');
+    document.getElementById('menuToggleBtn').setAttribute('aria-expanded', 'true');
+    document.getElementById('controlDrawer').classList.add('is-open');
+}
+function closeDrawer() {
+    isDrawerOpen = false;
+    document.getElementById('menuToggleBtn').classList.remove('is-open');
+    document.getElementById('menuToggleBtn').setAttribute('aria-expanded', 'false');
+    document.getElementById('controlDrawer').classList.remove('is-open');
+}
+
+function init() {
+    const container = document.getElementById('canvas-container');
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070d19);
+    scene.fog = new THREE.FogExp2(0x070d19, 0.0022);
+
+    camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 900);
+    camera.position.set(-115, 68, 125);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.0);
+    sun.position.set(-100, 160, 120);
+    scene.add(sun);
+
+    orbitControls = new THREE.OrbitControls(camera, renderer.domElement);
+    orbitControls.enableDamping = true;
+    orbitControls.dampingFactor = 0.06;
+    orbitControls.target.set(20, 16, 0);
+    orbitControls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+    initMaterials();
+    Object.values(worldGroups).forEach(g => scene.add(g));
+    buildModelFromData(activeProjectData);
+
+    setupUIEvents();
+    animate();
+}
+
+function setupUIEvents() {
+    const toggleBtn = document.getElementById('menuToggleBtn');
+    const drawer = document.getElementById('controlDrawer');
+
+    toggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isDrawerOpen ? closeDrawer() : openDrawer();
+    });
+
+    drawer.addEventListener('click', (e) => e.stopPropagation());
+
+    renderer.domElement.addEventListener('pointerdown', () => {
+        if (isDrawerOpen) closeDrawer();
+    });
+
+    document.querySelectorAll('.auto-close-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(closeDrawer, 140));
+    });
+
+    document.getElementById('btn-close-inspector').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('inspector-panel').classList.add('hidden');
+    });
+
+    // Temperature Slider
+    document.getElementById('temp-slider').addEventListener('input', (e) => {
+        updateTemperature(Number(e.target.value));
+    });
+
+    // Layer Checkboxes
+    document.querySelectorAll('.layer-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+            const key = chk.dataset.layer;
+            if (worldGroups[key]) worldGroups[key].visible = chk.checked;
+            setTimeout(closeDrawer, 150);
+        });
+    });
+
+    // Reset Camera
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        camera.position.set(-115, 68, 125);
+        orbitControls.target.set(20, 16, 0);
+        orbitControls.update();
+    });
+
+    // JSON Import File
+    document.getElementById('file-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (!parsed.tower_templates || !parsed.towers_nodes || !parsed.spans_crossings) {
+                    throw new Error("Thiếu bảng bắt buộc (tower_templates, towers_nodes, spans_crossings).");
+                }
+                activeProjectData = parsed;
+                buildModelFromData(activeProjectData);
+            } catch (err) {
+                showInspector({
+                    badge: 'LỖI JSON',
+                    category: 'Định Dạng Dữ Liệu',
+                    title: 'Không thể đọc file JSON đã chọn',
+                    f1: file.name,
+                    f2: 'Yêu cầu 5 bảng chuẩn',
+                    f3: '-',
+                    f4: 'Kiểm tra cú pháp JSON',
+                    note: err.message
+                });
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    // JSON Export File
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(activeProjectData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'duong_day_3d_qcvn25_26_2025.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // JSON Editor Modal
+    const modal = document.getElementById('json-modal');
+    const textarea = document.getElementById('json-editor-textarea');
+    const errBox = document.getElementById('json-error-box');
+
+    document.getElementById('btn-edit-json').addEventListener('click', () => {
+        textarea.value = JSON.stringify(activeProjectData, null, 2);
+        errBox.classList.add('hidden');
+        modal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('btn-cancel-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+    document.getElementById('btn-reset-default-json').addEventListener('click', () => {
+        textarea.value = JSON.stringify(DEFAULT_PROJECT_DATA, null, 2);
+        errBox.classList.add('hidden');
+    });
+
+    document.getElementById('btn-apply-json').addEventListener('click', () => {
+        try {
+            const parsed = JSON.parse(textarea.value);
+            if (!parsed.tower_templates || !parsed.towers_nodes || !parsed.spans_crossings) {
+                throw new Error("Dữ liệu JSON phải chứa đủ tower_templates, towers_nodes và spans_crossings.");
+            }
+            activeProjectData = parsed;
+            buildModelFromData(activeProjectData);
+            modal.classList.add('hidden');
+        } catch (err) {
+            errBox.textContent = `Lỗi cú pháp JSON: ${err.message}`;
+            errBox.classList.remove('hidden');
+        }
+    });
+
+    // Raycasting on 3D Objects
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+        downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+
+        const visibleTargets = inspectableObjects.filter(m => {
+            let curr = m;
+            while (curr) {
+                if (!curr.visible) return false;
+                curr = curr.parent;
+            }
+            return true;
+        });
+
+        const hits = raycaster.intersectObjects(visibleTargets, false);
+        if (hits.length > 0 && hits[0].object.userData.inspect) {
+            showInspector(hits[0].object.userData.inspect);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+}
+
+function updateFloatingBadges() {
+    const hw = window.innerWidth / 2;
+    const hh = window.innerHeight / 2;
+    const showCrossBadges = worldGroups.crossings.visible;
+
+    for (let i = 0; i < floatingBadges.length; i++) {
+        const b = floatingBadges[i];
+        if (b.type === 'crossing' && !showCrossBadges) {
+            b.el.style.display = 'none';
+            continue;
+        }
+        const proj = b.pos.clone().project(camera);
+        if (proj.z > 1) {
+            b.el.style.display = 'none';
+            continue;
+        }
+        b.el.style.display = 'block';
+        b.el.style.left = `${proj.x * hw + hw}px`;
+        b.el.style.top = `${-proj.y * hh + hh}px`;
+    }
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    orbitControls.update();
+    updateFloatingBadges();
+    renderer.render(scene, camera);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
