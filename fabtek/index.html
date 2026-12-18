@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Kiểm tra Quá tải &amp; An toàn Điện — PWA Offline/Cloud</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .st-pass { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .st-warn { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .st-fail { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .risk-high { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .risk-med { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .risk-low { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .tab-panel { display: none !important; }
+      #tab-report { display: block !important; }
+      .print-card { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold leading-tight">Kiểm tra Quá tải &amp; An toàn Điện (PWA)</div>
+          <div class="text-[11px] text-slate-300">EVN → MC 22kV → MBT → MSB → MSB xưởng → Tủ vào máy & Cáp nối · 2 ảnh/mục</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span id="netBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online
+        </span>
+        <span id="photoProgressBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-medium">
+          Đủ 2 ảnh: 0/0
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="bg-slate-800 border-t border-slate-700">
+      <nav class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex overflow-x-auto gap-1">
+        <button type="button" data-tab="inspect" class="nav-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-amber-400 text-white flex items-center gap-1.5">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i> Kiểm tra (2 ảnh)
+          <span id="navItemCount" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-amber-300">0</span>
+        </button>
+        <button type="button" data-tab="sld" class="nav-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="file-up" class="w-4 h-4"></i> Import sơ đồ PDF
+        </button>
+        <button type="button" data-tab="report" class="nav-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> Báo cáo &amp; In PDF
+        </button>
+        <button type="button" data-tab="sync" class="nav-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="cloud" class="w-4 h-4"></i> Offline / Cloud PWA
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- TAB 1: INSPECTION CHECKLIST -->
+    <section id="tab-inspect" class="tab-panel space-y-4">
+      <!-- KPI Mini Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="text-xs text-slate-500">Tổng hạng mục</div>
+          <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-3.5 shadow-sm">
+          <div class="text-xs text-emerald-700">Đủ 2 ảnh / mục</div>
+          <div id="kpiPhotosOk" class="text-2xl font-bold text-emerald-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-red-50 rounded-xl border border-red-200 p-3.5 shadow-sm">
+          <div class="text-xs text-red-700">Quá tải (&gt;95%)</div>
+          <div id="kpiOverload" class="text-2xl font-bold text-red-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-amber-50 rounded-xl border border-amber-200 p-3.5 shadow-sm">
+          <div class="text-xs text-amber-700">Không đạt an toàn</div>
+          <div id="kpiUnsafe" class="text-2xl font-bold text-amber-700 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Interactive SLD Hierarchy Strip -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 overflow-x-auto">
+        <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Cấp phân phối SLD (chạm để lọc nhanh nút hoặc cáp nối)</div>
+        <div id="sldChainStrip" class="flex items-center gap-1.5 min-w-max"></div>
+      </div>
+
+      <!-- Filter & Add Toolbar -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterGroup" class="text-xs sm:text-sm rounded-lg border border-slate-300 px-3 py-2 bg-white">
+            <option value="ALL">Mọi cấp SLD &amp; cáp nối</option>
+            <option value="EVN">1. EVN (Điểm đấu nối)</option>
+            <option value="Cáp EVN → MC 22kV">↳ Cáp EVN → MC 22kV</option>
+            <option value="MC 22kV">2. MC 22kV</option>
+            <option value="Cáp MC 22kV → MBT">↳ Cáp MC 22kV → MBT</option>
+            <option value="MBT">3. MBT (Máy biến thế)</option>
+            <option value="Cáp / Busway MBT → MSB">↳ Cáp / Busway MBT → MSB</option>
+            <option value="MSB">4. MSB (Tủ tổng hạ thế)</option>
+            <option value="Cáp MSB → MSB xưởng">↳ Cáp MSB → MSB xưởng</option>
+            <option value="MSB xưởng">5. MSB xưởng</option>
+            <option value="Cáp MSB xưởng → Tủ vào máy">↳ Cáp MSB xưởng → Tủ vào máy</option>
+            <option value="Tủ vào máy">6. Tủ vào máy</option>
+          </select>
+          <select id="filterStatus" class="text-xs sm:text-sm rounded-lg border border-slate-300 px-3 py-2 bg-white">
+            <option value="ALL">Mọi kết quả an toàn</option>
+            <option value="Đạt">Đạt</option>
+            <option value="Cần theo dõi">Cần theo dõi</option>
+            <option value="Không đạt">Không đạt</option>
+            <option value="MISSING_PHOTO">Chưa đủ 2 ảnh</option>
+          </select>
+          <input id="searchBox" type="text" placeholder="Tìm tên tủ, cáp, máy..." class="text-xs sm:text-sm rounded-lg border border-slate-300 px-3 py-2 w-full sm:w-52" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnAddItem" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm thủ công
+          </button>
+          <button type="button" id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Xuất CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards List (mobile-first, easy 2-photo capture!) -->
+      <div id="itemsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: IMPORT SLD PDF -->
+    <section id="tab-sld" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="file-text" class="w-5 h-5 text-amber-500"></i> Tải lên sơ đồ hệ thống điện (PDF)
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Chọn file bản vẽ sơ đồ đơn tuyến <strong>SLD (.pdf)</strong> từ máy tính hoặc điện thoại để mở xem trực tiếp ngay trong ứng dụng khi đi hiện trường (kể cả lúc mất mạng).
+          </p>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-xl p-6 cursor-pointer bg-slate-50 transition text-center">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-slate-400 mb-2"></i>
+            <span class="text-sm font-semibold text-slate-800">Chọn file SLD (.pdf)</span>
+            <span id="pdfFileName" class="text-xs text-slate-500 mt-1">Chưa chọn file PDF</span>
+            <input id="inputPdfFile" type="file" accept="application/pdf,.pdf" class="hidden" />
+          </label>
+          <div id="pdfStatus" class="text-xs text-slate-500"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="list-plus" class="w-5 h-5 text-emerald-600"></i> Nhập nhanh danh sách bộ phận từ sơ đồ SLD
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Dán danh sách thiết bị đọc từ sơ đồ PDF (mỗi dòng 1 mục theo cú pháp: <code>Nhóm | Tên bộ phận | I_đm (A)</code>) để tự động tạo hàng loạt mục kiểm tra sẵn 2 ô ảnh.
+          </p>
+          <textarea id="bulkImportText" rows="6" class="w-full font-mono text-xs rounded-lg border border-slate-300 p-3" placeholder="MC 22kV | Tủ máy cắt trung thế RMU-01 | 630&#10;Cáp MC 22kV → MBT | Cáp ngầm trung thế 24kV Cu/XLPE 3x50 | 180&#10;MBT | Máy biến áp 1000kVA 22/0.4kV | 1440&#10;MSB | Tủ tổng hạ thế MSB-01 | 1600&#10;Cáp MSB → MSB xưởng | Cáp trục Cu/XLPE 3x185+95 | 380&#10;MSB xưởng | Tủ phân phối xưởng hàn DB-WELD | 400&#10;Tủ vào máy | Tủ máy cắt Laser CNC #01 | 63"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnBulkImport" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Tạo mục kiểm tra
+            </button>
+            <button type="button" id="btnFillBulkSample" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              Chèn dòng mẫu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Preview Frame -->
+      <div id="pdfPreviewWrap" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+          <span id="pdfPreviewTitle" class="font-semibold text-slate-800">Xem trước bản vẽ SLD</span>
+          <span class="text-slate-500">Dùng ngón tay phóng to / kéo trên điện thoại</span>
+        </div>
+        <iframe id="pdfFrame" title="Xem trước sơ đồ điện PDF" class="w-full h-[560px] bg-slate-100 border-0"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 3: REPORT & PRINT -->
+    <section id="tab-report" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+        <p class="text-xs sm:text-sm text-slate-600">Báo cáo tổng hợp điều kiện <strong>Quá tải &amp; An toàn điện</strong> kèm đủ <strong>2 ảnh/mục</strong>, sẵn sàng in A4 PDF.</p>
+        <button type="button" id="btnPrint" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> In / Lưu PDF
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5 print-card">
+        <div class="border-b-2 border-slate-900 pb-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-700">BÁO CÁO KIỂM TRA QUÁ TẢI &amp; AN TOÀN ĐIỆN</div>
+            <h1 id="rpClientTitle" class="text-xl font-bold text-slate-900 mt-0.5">KHẢO SÁT HỆ THỐNG ĐIỆN — FABTEK JSC</h1>
+            <p class="text-xs text-slate-600 mt-0.5">Sơ đồ cấp: EVN → MC 22kV → MBT → MSB → MSB xưởng → Tủ vào máy &amp; cáp nối</p>
+          </div>
+          <div class="text-xs text-slate-600 sm:text-right">
+            <div class="font-bold text-slate-900">VDC Training &amp; Consulting</div>
+            <div id="rpInspector">Người kiểm tra: Trần Công Đẹp</div>
+            <div id="rpDate">Ngày xuất: —</div>
+          </div>
+        </div>
+
+        <div id="reportCardsContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OFFLINE & CLOUD SYNC / PWA -->
+    <section id="tab-sync" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Offline Storage & Backup -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="hard-drive" class="w-5 h-5 text-slate-700"></i> Lưu trữ Offline &amp; Sao lưu JSON
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Mọi dữ liệu kiểm tra và ảnh chụp (được nén tự động) đều lưu cục bộ ngay trên thiết bị bằng <strong>IndexedDB</strong> (tự dự phòng sang <code>localStorage</code>) — đảm bảo không mất dữ liệu khi vào xưởng mất sóng.
+          </p>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div>Cơ chế lưu hiện tại: <strong id="storageEngine">IndexedDB</strong></div>
+            <div>Dung lượng ước tính: <strong id="storageSize">0 KB</strong></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnBackupJson" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Tải bản sao lưu JSON (kèm ảnh)
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> Khôi phục từ JSON
+              <input id="inputRestoreJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <button type="button" id="btnResetDemo" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-medium">Nạp lại dữ liệu mẫu</button>
+            <button type="button" id="btnClearData" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-medium">Xóa trắng dự án</button>
+          </div>
+        </div>
+
+        <!-- Cloud Sync Config (Apps Script / Google Drive / Firebase) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="cloud-upload" class="w-5 h-5 text-blue-600"></i> Đồng bộ Online (GitHub Pages · Apps Script · Drive)
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Điền đường dẫn <strong>Google Apps Script Web App</strong> (<code>https://script.google.com/...</code>) để đồng bộ dữ liệu sang <strong>Google Sheet</strong> và lưu ảnh vào <strong>Google Drive</strong> khi có mạng.
+          </p>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="cfgClient" class="block font-semibold text-slate-700 mb-1">Tên dự án / Khách hàng</label>
+              <input id="cfgClient" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="cfgInspector" class="block font-semibold text-slate-700 mb-1">Người kiểm tra</label>
+              <input id="cfgInspector" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="cfgGasUrl" class="block font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+              <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="cfgDriveFolder" class="block font-semibold text-slate-700 mb-1">Google Drive Folder ID (lưu 2 ảnh/mục)</label>
+              <input id="cfgDriveFolder" type="text" placeholder="1abcXYZ..." class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="cfgFirebaseUrl" class="block font-semibold text-slate-700 mb-1">Firebase RTDB URL (tùy chọn)</label>
+              <input id="cfgFirebaseUrl" type="url" placeholder="https://your-project.firebaseio.com" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnSaveCfg" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold">Lưu cấu hình</button>
+            <button type="button" id="btnSyncCloud" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Đồng bộ lên Cloud
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PWA Deploy Bundle Helper -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-amber-500"></i> Tải bộ file cài đặt PWA lên GitHub Pages
+        </h3>
+        <p class="text-xs text-slate-600">
+          Để cài trực tiếp ứng dụng lên màn hình chính điện thoại Android/iOS và mở được khi hoàn toàn mất mạng, tải 2 file cấu hình PWA dưới đây đặt cùng thư mục với file HTML trên kho <strong>GitHub Pages</strong> của anh.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnDlManifest" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800">Tải manifest.json</button>
+          <button type="button" id="btnDlSw" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800">Tải sw.js (Service Worker)</button>
+          <button type="button" id="btnDlGas" class="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-blue-800">Tải mã Google Apps Script (.gs)</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Add/Edit Item -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-2xl w-full max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Thêm mục kiểm tra</h3>
+        <button type="button" id="btnCloseModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="itemForm" class="p-5 space-y-3.5 text-sm">
+        <input type="hidden" id="mId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="mGroup" class="block text-xs font-semibold text-slate-700 mb-1">Bộ phận (Scope) *</label>
+            <select id="mGroup" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
+              <option value="EVN">1. EVN (Điểm đấu nối)</option>
+              <option value="Cáp EVN → MC 22kV">Cáp EVN → MC 22kV</option>
+              <option value="MC 22kV">2. MC 22kV</option>
+              <option value="Cáp MC 22kV → MBT">Cáp MC 22kV → MBT</option>
+              <option value="MBT">3. MBT (Máy biến thế)</option>
+              <option value="Cáp / Busway MBT → MSB">Cáp / Busway MBT → MSB</option>
+              <option value="MSB">4. MSB (Tủ tổng hạ thế)</option>
+              <option value="Cáp MSB → MSB xưởng">Cáp MSB → MSB xưởng</option>
+              <option value="MSB xưởng">5. MSB xưởng</option>
+              <option value="Cáp MSB xưởng → Tủ vào máy">Cáp MSB xưởng → Tủ vào máy</option>
+              <option value="Tủ vào máy">6. Tủ vào máy</option>
+            </select>
+          </div>
+          <div>
+            <label for="mName" class="block text-xs font-semibold text-slate-700 mb-1">Tên thiết bị / Tuyến dây *</label>
+            <input id="mName" type="text" required placeholder="VD: Tủ MBA 1000kVA - Ngăn MSB" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="mIdm" class="block text-xs font-semibold text-slate-700 mb-1">Dòng ĐM (A)</label>
+            <input id="mIdm" type="number" step="0.1" min="0" placeholder="VD: 400" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="mIdo" class="block text-xs font-semibold text-slate-700 mb-1">Dòng đo (A)</label>
+            <input id="mIdo" type="number" step="0.1" min="0" placeholder="VD: 310" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="mTemp" class="block text-xs font-semibold text-slate-700 mb-1">Nhiệt ΔT (°C)</label>
+            <input id="mTemp" type="number" step="0.1" placeholder="VD: 18" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="mEarth" class="block text-xs font-semibold text-slate-700 mb-1">R tiếp địa (Ω)</label>
+            <input id="mEarth" type="number" step="0.1" placeholder="VD: 2.1" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+          <span>Tỷ lệ mang tải (I_đo / I_đm): <strong id="mLoadPctText">—</strong></span>
+          <span id="mLoadBadge" class="px-2 py-0.5 rounded font-semibold st-pass">Chưa nhập I</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="mSafety" class="block text-xs font-semibold text-slate-700 mb-1">Kết quả An toàn điện</label>
+            <select id="mSafety" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
+              <option value="Đạt">Đạt</option>
+              <option value="Cần theo dõi">Cần theo dõi</option>
+              <option value="Không đạt">Không đạt</option>
+            </select>
+          </div>
+          <div>
+            <label for="mRisk" class="block text-xs font-semibold text-slate-700 mb-1">Mức độ rủi ro</label>
+            <select id="mRisk" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
+              <option value="Low">Low (Thấp)</option>
+              <option value="Medium">Medium (Trung bình)</option>
+              <option value="High">High (Cao)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="mNote" class="block text-xs font-semibold text-slate-700 mb-1">Ghi kết quả kiểm tra &amp; Khuyến nghị</label>
+          <textarea id="mNote" rows="2" placeholder="Ghi rõ hiện trạng quá tải, đầu cốt, tiếp địa, nhãn SLD, biện pháp xử lý..." class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+        </div>
+
+        <!-- 2 Required Photos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+            <div class="text-xs font-semibold text-slate-700 mb-2">Ảnh 1 * (Toàn cảnh / Vị trí)</div>
+            <div id="preview1Wrap" class="mb-2 h-32 rounded bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden text-xs text-slate-400">Chưa có ảnh 1</div>
+            <label class="inline-flex items-center justify-center gap-1.5 w-full py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Chụp / Chọn Ảnh 1
+              <input id="inputImg1" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+            <div class="text-xs font-semibold text-slate-700 mb-2">Ảnh 2 * (Cận cảnh / Nhiệt / Đồng hồ)</div>
+            <div id="preview2Wrap" class="mb-2 h-32 rounded bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden text-xs text-slate-400">Chưa có ảnh 2</div>
+            <label class="inline-flex items-center justify-center gap-1.5 w-full py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Chụp / Chọn Ảnh 2
+              <input id="inputImg2" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnCancelModal" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Lưu mục kiểm tra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 space-y-2 no-print"></div>
+
+  <script>
+    const DB_NAME = 'vdc_scope_audit_sld_v2';
+    const STORE_NAME = 'state';
+    const LS_KEY = 'vdc_scope_audit_fallback_v2';
+    const SLD_CHAIN = [
+      { id: 'EVN', short: 'EVN', isCable: false },
+      { id: 'Cáp EVN → MC 22kV', short: 'Cáp', isCable: true },
+      { id: 'MC 22kV', short: 'MC 22kV', isCable: false },
+      { id: 'Cáp MC 22kV → MBT', short: 'Cáp', isCable: true },
+      { id: 'MBT', short: 'MBT', isCable: false },
+      { id: 'Cáp / Busway MBT → MSB', short: 'Cáp/BW', isCable: true },
+      { id: 'MSB', short: 'MSB', isCable: false },
+      { id: 'Cáp MSB → MSB xưởng', short: 'Cáp', isCable: true },
+      { id: 'MSB xưởng', short: 'MSB xưởng', isCable: false },
+      { id: 'Cáp MSB xưởng → Tủ vào máy', short: 'Cáp', isCable: true },
+      { id: 'Tủ vào máy', short: 'Tủ máy', isCable: false }
+    ];
+
+    const DEFAULT_CFG = {
+      client: 'CÔNG TY CP FABTEK VIỆT NAM',
+      inspector: 'Trần Công Đẹp (Mr. An Toàn)',
+      gasUrl: '',
+      driveFolder: '',
+      firebaseUrl: ''
+    };
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'KT-01', group: 'MC 22kV', name: 'Ngăn máy cắt trung thế 22kV (RMU-01)',
+        idm: 630, ido: 32, temp: 8.5, earth: 1.4,
+        safety: 'Đạt', risk: 'Low',
+        note: 'Đầu cáp trung thế sạch, rơ-le bảo vệ hoạt động tốt, đầy đủ thảm cách điện và sào thao tác.',
+        img1: '', img2: ''
+      },
+      {
+        id: 'KT-02', group: 'Cáp MC 22kV → MBT', name: 'Cáp ngầm 24kV Cu/XLPE 3×50mm²',
+        idm: 180, ido: 32, temp: 10.2, earth: null,
+        safety: 'Đạt', risk: 'Low',
+        note: 'Đầu cáp co nhiệt kín ẩm, mang tải thấp, đai giữ cáp chắc chắn.',
+        img1: '', img2: ''
+      },
+      {
+        id: 'KT-03', group: 'MBT', name: 'Máy biến thế 1000kVA — 22/0.4kV',
+        idm: 1440, ido: 1080, temp: 14.5, earth: 2.1,
+        safety: 'Cần theo dõi', risk: 'Medium',
+        note: 'Mang tải 75%, đầu cốt hạ thế pha B chênh nhiệt ΔT=14.5°C, cần siết lực bảo trì định kỳ.',
+        img1: '', img2: ''
+      },
+      {
+        id: 'KT-04', group: 'MSB', name: 'Tủ điện tổng hạ thế MSB-01',
+        idm: 1600, ido: 1120, temp: 12.0, earth: 1.9,
+        safety: 'Cần theo dõi', risk: 'Medium',
+        note: 'Thiếu thảm cách điện phía sau tủ và chưa cập nhật sơ đồ SLD mới dán mặt trong cánh tủ.',
+        img1: '', img2: ''
+      },
+      {
+        id: 'KT-05', group: 'Cáp MSB → MSB xưởng', name: 'Cáp trục Cu/XLPE 3×185+95mm² (đi xưởng Hàn)',
+        idm: 380, ido: 372, temp: 24.0, earth: null,
+        safety: 'Không đạt', risk: 'High',
+        note: 'Mang tải 97.9% (quá tải giờ cao điểm), mối nối phát nóng ΔT=24°C. Cần tách bớt lộ nhánh trạm hàn robot.',
+        img1: '', img2: ''
+      },
+      {
+        id: 'KT-06', group: 'Tủ vào máy', name: 'Tủ điện máy cắt Laser CNC #01',
+        idm: 63, ido: 42, temp: 7.2, earth: 1.8,
+        safety: 'Đạt', risk: 'Low',
+        note: 'Dòng tải an toàn (66.7%), dây PE liên tục, vỏ tủ kín IP54 sạch sẽ.',
+        img1: '', img2: ''
+      }
+    ];
+
+    let appState = { cfg: Object.assign({}, DEFAULT_CFG), items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)) };
+    let storageEngine = 'IndexedDB';
+    let modalImg1 = '';
+    let modalImg2 = '';
+    let currentPdfUrl = null;
+
+    // IndexedDB helpers with localStorage fallback
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveState() {
+      const jsonStr = JSON.stringify(appState);
+      const kb = Math.round(jsonStr.length / 1024);
+      document.getElementById('storageSize').textContent = `${kb.toLocaleString('vi-VN')} KB`;
+      try {
+        const db = await openDb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(appState, 'main');
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+        storageEngine = 'IndexedDB (Offline)';
+      } catch (e) {
+        storageEngine = 'localStorage (Fallback)';
+        try { localStorage.setItem(LS_KEY, jsonStr); } catch (err) {}
+      }
+      document.getElementById('storageEngine').textContent = storageEngine;
+    }
+
+    async function loadState() {
+      try {
+        const db = await openDb();
+        const data = await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('main');
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+        if (data && Array.isArray(data.items)) {
+          appState = data;
+          storageEngine = 'IndexedDB (Offline)';
+          return;
+        }
+      } catch (e) {
+        storageEngine = 'localStorage (Fallback)';
+      }
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) appState = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function toast(msg, isErr = false) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = `${isErr ? 'bg-rose-600' : 'bg-slate-900'} text-white text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-lg`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function getLoadInfo(idm, ido) {
+      const dm = Number(idm), d = Number(ido);
+      if (!dm || dm <= 0 || isNaN(d)) return { pct: null, label: 'Chưa đo I', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      const pct = Math.round((d / dm) * 1000) / 10;
+      if (pct > 95) return { pct, label: `Quá tải (${pct}%)`, cls: 'st-fail' };
+      if (pct >= 80) return { pct, label: `Cận tải (${pct}%)`, cls: 'st-warn' };
+      return { pct, label: `Bình thường (${pct}%)`, cls: 'st-pass' };
+    }
+
+    function countPhotos(it) {
+      return (it.img1 ? 1 : 0) + (it.img2 ? 1 : 0);
+    }
+
+    // Compress image for offline storage
+    function compressImage(file, maxW = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      const el = document.getElementById('netBadge');
+      if (online) {
+        el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-medium';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online';
+      } else {
+        el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-800 font-medium';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Offline';
+      }
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === id;
+        b.classList.toggle('border-amber-400', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-300', !active);
+      });
+      if (id === 'report') renderReport();
+      if (id === 'sync') loadCfgForm();
+    }
+
+    function renderItems() {
+      const items = appState.items;
+      const fullPhotos = items.filter(it => countPhotos(it) === 2).length;
+      const overloads = items.filter(it => { const l = getLoadInfo(it.idm, it.ido); return l.pct !== null && l.pct > 95; }).length;
+      const unsafe = items.filter(it => it.safety === 'Không đạt').length;
+
+      document.getElementById('navItemCount').textContent = items.length;
+      document.getElementById('photoProgressBadge').textContent = `Đủ 2 ảnh: ${fullPhotos}/${items.length}`;
+      document.getElementById('kpiTotal').textContent = items.length;
+      document.getElementById('kpiPhotosOk').textContent = fullPhotos;
+      document.getElementById('kpiOverload').textContent = overloads;
+      document.getElementById('kpiUnsafe').textContent = unsafe;
+
+      const gf = document.getElementById('filterGroup').value;
+      const chainEl = document.getElementById('sldChainStrip');
+      if (chainEl) {
+        chainEl.innerHTML = SLD_CHAIN.map((node, i) => {
+          const matched = items.filter(it => it.group === node.id);
+          const hasFail = matched.some(it => it.safety === 'Không đạt' || (getLoadInfo(it.idm, it.ido).pct || 0) > 95);
+          const isAct = gf === node.id;
+          const baseCls = node.isCable
+            ? (isAct ? 'bg-amber-600 text-white border-amber-700' : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-amber-50')
+            : (isAct ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-900 border-slate-300 hover:bg-slate-50');
+          const dot = matched.length === 0 ? '' : hasFail ? '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>' : '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>';
+          const arrow = i > 0 ? '<span class="text-slate-400 text-xs px-0.5">→</span>' : '';
+          return `${arrow}<button type="button" data-chain="${esc(node.id)}" class="chain-btn inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-semibold transition ${baseCls}">${dot}${esc(node.short)}<span class="opacity-70 font-mono">(${matched.length})</span></button>`;
+        }).join('');
+        chainEl.querySelectorAll('.chain-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const sel = document.getElementById('filterGroup');
+            sel.value = sel.value === b.dataset.chain ? 'ALL' : b.dataset.chain;
+            renderItems();
+          });
+        });
+      }
+      const sf = document.getElementById('filterStatus').value;
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+
+      const filtered = items.filter(it => {
+        if (gf !== 'ALL' && it.group !== gf) return false;
+        if (sf === 'MISSING_PHOTO' && countPhotos(it) === 2) return false;
+        if (sf !== 'ALL' && sf !== 'MISSING_PHOTO' && it.safety !== sf) return false;
+        if (q && !`${it.id} ${it.group} ${it.name} ${it.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('itemsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">Không có mục kiểm tra phù hợp. Hãy bấm <strong>Thêm thủ công</strong> hoặc <strong>Import sơ đồ PDF</strong>.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(it => {
+        const li = getLoadInfo(it.idm, it.ido);
+        const pc = countPhotos(it);
+        const sCls = it.safety === 'Đạt' ? 'st-pass' : it.safety === 'Cần theo dõi' ? 'st-warn' : 'st-fail';
+        const rCls = it.risk === 'High' ? 'risk-high' : it.risk === 'Medium' ? 'risk-med' : 'risk-low';
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[11px] font-bold text-slate-500">${esc(it.id)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${esc(it.group)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded font-semibold ${rCls}">${esc(it.risk)}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-1">${esc(it.name)}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit="${esc(it.id)}" class="p-1.5 rounded hover:bg-slate-100 text-slate-600" title="Sửa / chụp ảnh"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" data-del="${esc(it.id)}" class="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded border font-semibold ${li.cls}">${esc(li.label)}</span>
+              <span class="px-2 py-0.5 rounded border font-semibold ${sCls}">An toàn: ${esc(it.safety)}</span>
+              ${it.temp !== null && it.temp !== '' ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">ΔT ${esc(it.temp)}°C</span>` : ''}
+              ${it.earth !== null && it.earth !== '' ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">R=${esc(it.earth)}Ω</span>` : ''}
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(it.note || 'Chưa ghi kết quả chi tiết.')}</p>
+
+            <!-- 2 Photos Preview -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="h-24 rounded-lg border ${it.img1 ? 'border-slate-200' : 'border-dashed border-amber-300 bg-amber-50/40'} overflow-hidden flex items-center justify-center text-[11px] text-slate-400">
+                ${it.img1 ? `<img src="${it.img1}" alt="Ảnh 1 ${esc(it.name)}" class="w-full h-full object-cover" />` : 'Thiếu Ảnh 1'}
+              </div>
+              <div class="h-24 rounded-lg border ${it.img2 ? 'border-slate-200' : 'border-dashed border-amber-300 bg-amber-50/40'} overflow-hidden flex items-center justify-center text-[11px] text-slate-400">
+                ${it.img2 ? `<img src="${it.img2}" alt="Ảnh 2 ${esc(it.name)}" class="w-full h-full object-cover" />` : 'Thiếu Ảnh 2'}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+              <span class="font-semibold ${pc === 2 ? 'text-emerald-700' : 'text-amber-700'}">Ảnh: ${pc}/2 ${pc === 2 ? '✓ Đạt yêu cầu' : '(Cần bổ sung)'}</span>
+              <button type="button" data-edit="${esc(it.id)}" class="text-blue-700 font-semibold hover:underline">Cập nhật &amp; Chụp ảnh</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.edit)));
+      grid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+        appState.items = appState.items.filter(x => x.id !== b.dataset.del);
+        await saveState();
+        renderItems();
+        toast(`Đã xóa ${b.dataset.del}`);
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReport() {
+      document.getElementById('rpClientTitle').textContent = `KHẢO SÁT HỆ THỐNG ĐIỆN — ${(appState.cfg.client || '').toUpperCase()}`;
+      document.getElementById('rpInspector').textContent = `Người kiểm tra: ${appState.cfg.inspector || '—'}`;
+      document.getElementById('rpDate').textContent = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+
+      const box = document.getElementById('reportCardsContainer');
+      if (!appState.items.length) {
+        box.innerHTML = '<div class="text-sm text-slate-500 text-center py-6">Chưa có dữ liệu kiểm tra.</div>';
+        return;
+      }
+      box.innerHTML = appState.items.map(it => {
+        const li = getLoadInfo(it.idm, it.ido);
+        const sCls = it.safety === 'Đạt' ? 'st-pass' : it.safety === 'Cần theo dõi' ? 'st-warn' : 'st-fail';
+        return `
+          <div class="border border-slate-200 rounded-lg p-4 space-y-2.5 print-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="text-sm font-bold text-slate-900"><span class="font-mono text-slate-500 mr-1.5">${esc(it.id)}</span>[${esc(it.group)}] ${esc(it.name)}</div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded border font-semibold ${li.cls}">${esc(li.label)}</span>
+                <span class="px-2 py-0.5 rounded border font-semibold ${sCls}">${esc(it.safety)}</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-700">
+              <strong>Thông số:</strong> I_đm=${esc(it.idm ?? '—')}A · I_đo=${esc(it.ido ?? '—')}A · ΔT=${esc(it.temp ?? '—')}°C · R_đất=${esc(it.earth ?? '—')}Ω<br>
+              <strong>Kết quả &amp; Khuyến nghị:</strong> ${esc(it.note || '—')}
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="h-40 rounded border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden text-xs text-slate-400">
+                ${it.img1 ? `<img src="${it.img1}" alt="Ảnh 1" class="w-full h-full object-cover" />` : 'Ảnh 1: Chưa cập nhật'}
+              </div>
+              <div class="h-40 rounded border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden text-xs text-slate-400">
+                ${it.img2 ? `<img src="${it.img2}" alt="Ảnh 2" class="w-full h-full object-cover" />` : 'Ảnh 2: Chưa cập nhật'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal
+    function updateLoadPreview() {
+      const li = getLoadInfo(document.getElementById('mIdm').value, document.getElementById('mIdo').value);
+      document.getElementById('mLoadPctText').textContent = li.pct !== null ? `${li.pct}%` : '—';
+      const b = document.getElementById('mLoadBadge');
+      b.textContent = li.label;
+      b.className = `px-2 py-0.5 rounded border font-semibold ${li.cls}`;
+    }
+
+    function renderModalPhoto(slot, dataUrl) {
+      const el = document.getElementById(slot === 1 ? 'preview1Wrap' : 'preview2Wrap');
+      el.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="Ảnh ${slot}" class="w-full h-full object-cover" />` : `Chưa có ảnh ${slot}`;
+    }
+
+    function openModal(id = null) {
+      document.getElementById('itemForm').reset();
+      if (id) {
+        const it = appState.items.find(x => x.id === id);
+        if (!it) return;
+        document.getElementById('modalTitle').textContent = `Cập nhật ${it.id}`;
+        document.getElementById('mId').value = it.id;
+        document.getElementById('mGroup').value = it.group;
+        document.getElementById('mName').value = it.name;
+        document.getElementById('mIdm').value = it.idm ?? '';
+        document.getElementById('mIdo').value = it.ido ?? '';
+        document.getElementById('mTemp').value = it.temp ?? '';
+        document.getElementById('mEarth').value = it.earth ?? '';
+        document.getElementById('mSafety').value = it.safety;
+        document.getElementById('mRisk').value = it.risk;
+        document.getElementById('mNote').value = it.note || '';
+        modalImg1 = it.img1 || '';
+        modalImg2 = it.img2 || '';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Thêm mục kiểm tra mới';
+        document.getElementById('mId').value = '';
+        modalImg1 = '';
+        modalImg2 = '';
+      }
+      renderModalPhoto(1, modalImg1);
+      renderModalPhoto(2, modalImg2);
+      updateLoadPreview();
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+    }
+
+    function loadCfgForm() {
+      document.getElementById('cfgClient').value = appState.cfg.client || '';
+      document.getElementById('cfgInspector').value = appState.cfg.inspector || '';
+      document.getElementById('cfgGasUrl').value = appState.cfg.gasUrl || '';
+      document.getElementById('cfgDriveFolder').value = appState.cfg.driveFolder || '';
+      document.getElementById('cfgFirebaseUrl').value = appState.cfg.firebaseUrl || '';
+    }
+
+    function downloadText(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Export CSV
+    function exportCsv() {
+      const head = ['Ma', 'Bo phan', 'Thiet bi', 'I_dm (A)', 'I_do (A)', '% Tai', 'DeltaT (C)', 'R_dat (Ohm)', 'Ket qua ATD', 'Muc rui ro', 'So anh', 'Ghi chu'];
+      const rows = appState.items.map(it => {
+        const li = getLoadInfo(it.idm, it.ido);
+        return [it.id, it.group, it.name, it.idm ?? '', it.ido ?? '', li.pct ?? '', it.temp ?? '', it.earth ?? '', it.safety, it.risk, `${countPhotos(it)}/2`, it.note || '']
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      downloadText('VDC_Scope_Audit.csv', '\uFEFF' + [head.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+      toast('Đã xuất file CSV kết quả kiểm tra');
+    }
+
+    // Events
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('filterGroup').addEventListener('change', renderItems);
+    document.getElementById('filterStatus').addEventListener('change', renderItems);
+    document.getElementById('searchBox').addEventListener('input', renderItems);
+    document.getElementById('btnAddItem').addEventListener('click', () => openModal(null));
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    ['mIdm', 'mIdo'].forEach(id => document.getElementById(id).addEventListener('input', updateLoadPreview));
+
+    document.getElementById('inputImg1').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      modalImg1 = await compressImage(f);
+      renderModalPhoto(1, modalImg1);
+      toast('Đã đính kèm Ảnh 1 (đã nén offline)');
+    });
+    document.getElementById('inputImg2').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      modalImg2 = await compressImage(f);
+      renderModalPhoto(2, modalImg2);
+      toast('Đã đính kèm Ảnh 2 (đã nén offline)');
+    });
+
+    document.getElementById('itemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('mId').value;
+      const item = {
+        group: document.getElementById('mGroup').value,
+        name: document.getElementById('mName').value.trim(),
+        idm: document.getElementById('mIdm').value !== '' ? Number(document.getElementById('mIdm').value) : null,
+        ido: document.getElementById('mIdo').value !== '' ? Number(document.getElementById('mIdo').value) : null,
+        temp: document.getElementById('mTemp').value !== '' ? Number(document.getElementById('mTemp').value) : null,
+        earth: document.getElementById('mEarth').value !== '' ? Number(document.getElementById('mEarth').value) : null,
+        safety: document.getElementById('mSafety').value,
+        risk: document.getElementById('mRisk').value,
+        note: document.getElementById('mNote').value.trim(),
+        img1: modalImg1,
+        img2: modalImg2
+      };
+      if (editId) {
+        const idx = appState.items.findIndex(x => x.id === editId);
+        if (idx >= 0) appState.items[idx] = { id: editId, ...item };
+        toast(`Đã lưu ${editId}`);
+      } else {
+        const nextN = appState.items.reduce((m, x) => {
+          const mt = String(x.id).match(/(\d+)$/);
+          return mt ? Math.max(m, Number(mt[1])) : m;
+        }, 0) + 1;
+        appState.items.unshift({ id: 'KT-' + String(nextN).padStart(2, '0'), ...item });
+        toast('Đã thêm mục kiểm tra mới');
+      }
+      await saveState();
+      closeModal();
+      renderItems();
+    });
+
+    // PDF SLD Upload & Preview
+    document.getElementById('inputPdfFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('pdfFileName').textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+      document.getElementById('pdfStatus').textContent = 'Đã nạp file SLD thành công. Anh có thể xem sơ đồ bên dưới và nhập nhanh danh sách thiết bị.';
+      if (currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+      currentPdfUrl = URL.createObjectURL(file);
+      document.getElementById('pdfFrame').src = currentPdfUrl;
+      document.getElementById('pdfPreviewTitle').textContent = `Sơ đồ SLD: ${file.name}`;
+      document.getElementById('pdfPreviewWrap').classList.remove('hidden');
+      toast('Đã mở bản vẽ SLD PDF');
+    });
+
+    document.getElementById('btnFillBulkSample').addEventListener('click', () => {
+      document.getElementById('bulkImportText').value = [
+        'EVN | Điểm đấu nối trụ 22kV EVN | 630',
+        'Cáp EVN → MC 22kV | Cáp trung thế trên không / ngầm 22kV | 200',
+        'MC 22kV | Ngăn máy cắt trung thế RMU-02 | 630',
+        'Cáp / Busway MBT → MSB | Busway 1600A dẫn vào MSB-01 | 1600',
+        'MSB xưởng | Tủ phân phối xưởng Sơn Tĩnh Điện | 320',
+        'Cáp MSB xưởng → Tủ vào máy | Cáp nhánh Cu/XLPE 4×16mm² | 80',
+        'Tủ vào máy | Tủ điều khiển Buồng Sơn Tĩnh Điện | 63'
+      ].join('\n');
+    });
+
+    document.getElementById('btnBulkImport').addEventListener('click', async () => {
+      const raw = document.getElementById('bulkImportText').value.trim();
+      if (!raw) { toast('Chưa có dòng dữ liệu nào để nhập', true); return; }
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      let nextN = appState.items.reduce((m, x) => {
+        const mt = String(x.id).match(/(\d+)$/);
+        return mt ? Math.max(m, Number(mt[1])) : m;
+      }, 0);
+      lines.forEach(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length < 2) return;
+        const gRaw = parts[0];
+        const validGroups = SLD_CHAIN.map(n => n.id); const group = validGroups.includes(gRaw) ? gRaw : 'Tủ vào máy';
+        nextN++;
+        appState.items.push({
+          id: 'KT-' + String(nextN).padStart(2, '0'),
+          group,
+          name: parts[1],
+          idm: parts[2] ? Number(parts[2]) : null,
+          ido: null, temp: null, earth: null,
+          safety: 'Cần theo dõi', risk: 'Medium',
+          note: 'Nhập từ sơ đồ SLD PDF — chờ chụp 2 ảnh & đo kiểm.',
+          img1: '', img2: ''
+        });
+        added++;
+      });
+      await saveState();
+      renderItems();
+      toast(`Đã tạo ${added} mục kiểm tra từ danh sách SLD`);
+      switchTab('inspect');
+    });
+
+    // Offline JSON Backup/Restore
+    document.getElementById('btnBackupJson').addEventListener('click', () => {
+      downloadText('VDC_Scope_Audit_Backup.json', JSON.stringify(appState), 'application/json');
+      toast('Đã tải bản sao lưu JSON (kèm ảnh)');
+    });
+
+    document.getElementById('inputRestoreJson').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data && Array.isArray(data.items)) {
+            appState = data;
+            await saveState();
+            renderItems();
+            loadCfgForm();
+            toast(`Đã khôi phục ${appState.items.length} mục kiểm tra`);
+          } else { toast('File JSON không hợp lệ', true); }
+        } catch (err) { toast('Lỗi đọc file JSON', true); }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', async () => {
+      appState = { cfg: Object.assign({}, DEFAULT_CFG), items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)) };
+      await saveState();
+      renderItems();
+      loadCfgForm();
+      toast('Đã nạp lại dữ liệu mẫu');
+    });
+
+    document.getElementById('btnClearData').addEventListener('click', async () => {
+      appState.items = [];
+      await saveState();
+      renderItems();
+      toast('Đã xóa trắng danh sách kiểm tra');
+    });
+
+    // Cloud Sync Config
+    document.getElementById('btnSaveCfg').addEventListener('click', async () => {
+      appState.cfg = {
+        client: document.getElementById('cfgClient').value.trim(),
+        inspector: document.getElementById('cfgInspector').value.trim(),
+        gasUrl: document.getElementById('cfgGasUrl').value.trim(),
+        driveFolder: document.getElementById('cfgDriveFolder').value.trim(),
+        firebaseUrl: document.getElementById('cfgFirebaseUrl').value.trim()
+      };
+      await saveState();
+      toast('Đã lưu cấu hình đồng bộ Cloud');
+    });
+
+    document.getElementById('btnSyncCloud').addEventListener('click', async () => {
+      const url = appState.cfg.gasUrl;
+      if (!navigator.onLine) { toast('Đang Offline — dữ liệu vẫn an toàn trong máy', true); return; }
+      if (!url || !url.startsWith('https://')) {
+        toast('Vui lòng nhập Apps Script Web App URL (https://...) trước khi đồng bộ', true);
+        return;
+      }
+      try {
+        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) });
+        toast('Đã gửi gói đồng bộ lên Apps Script / Drive!');
+      } catch (e) {
+        toast('Không kết nối được Endpoint — hãy tải file JSON sao lưu thủ công', true);
+      }
+    });
+
+    // PWA Helper Files Download
+    document.getElementById('btnDlManifest').addEventListener('click', () => {
+      const manifest = {
+        name: 'VDC Kiểm tra Quá tải & An toàn Điện',
+        short_name: 'VDC ATĐ',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a'
+      };
+      downloadText('manifest.json', JSON.stringify(manifest, null, 2), 'application/json');
+      toast('Đã tải manifest.json');
+    });
+
+    document.getElementById('btnDlSw').addEventListener('click', () => {
+      const sw = `const CACHE='vdc-atd-v1';const ASSETS=['./','./index.html','./manifest.json'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+      downloadText('sw.js', sw, 'application/javascript');
+      toast('Đã tải sw.js (Service Worker)');
+    });
+
+    document.getElementById('btnDlGas').addEventListener('click', () => {
+      const gas = `function doPost(e){var data=JSON.parse(e.postData.contents);var ss=SpreadsheetApp.getActiveSpreadsheet();var sh=ss.getSheetByName('Kiem_Tra_ATD')||ss.insertSheet('Kiem_Tra_ATD');sh.clearContents();sh.appendRow(['Ma','Bo_phan','Thiet_bi','I_dm','I_do','DeltaT','R_dat','An_toan','Rui_ro','Ghi_chu']);var folderId=data.cfg&&data.cfg.driveFolder;var folder=folderId?DriveApp.getFolderById(folderId):null;(data.items||[]).forEach(function(it){sh.appendRow([it.id,it.group,it.name,it.idm||'',it.ido||'',it.temp||'',it.earth||'',it.safety,it.risk,it.note||'']);if(folder&&it.img1&&it.img1.indexOf('base64,')>-1){var b1=Utilities.base64Decode(it.img1.split('base64,')[1]);folder.createFile(Utilities.newBlob(b1,'image/jpeg',it.id+'_Anh1.jpg'));}if(folder&&it.img2&&it.img2.indexOf('base64,')>-1){var b2=Utilities.base64Decode(it.img2.split('base64,')[1]);folder.createFile(Utilities.newBlob(b2,'image/jpeg',it.id+'_Anh2.jpg'));}});return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
+      downloadText('Code_AppsScript_Sync.gs', gas, 'text/plain;charset=utf-8');
+      toast('Đã tải mã Google Apps Script (.gs)');
+    });
+
+    // Init
+    (async () => {
+      updateNetworkBadge();
+      await loadState();
+      await saveState();
+      renderItems();
+      loadCfgForm();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
